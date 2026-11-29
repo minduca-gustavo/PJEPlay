@@ -557,6 +557,7 @@ async function iniciar(){
 	function _popularSelectTarefas(){
 		selTarefa.innerHTML = ''
 		tarefas.forEach(tarefa => {
+			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), LOG.aviso, 'color:inherit')
 			let op = document.createElement('option')
 			op.value = tarefa.nome; op.textContent = tarefa.nome
 			if(tarefa.nome === nomeAtivo) op.selected = true
