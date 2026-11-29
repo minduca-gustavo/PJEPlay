@@ -574,9 +574,9 @@ async function _rota_aoClicarTarefa(btnRef){
 	_rota_fecharPainelLista()
 
 	let store     = await obterArmazenamento(['tarefas', 'tarefaAtiva'])
-	let tarefas   = store?.tarefas     || {}
+	let tarefas   = store?.tarefas     || []
 	let nomeAtivo = store?.tarefaAtiva || ''
-	let nomes     = Object.keys(tarefas)
+	let nomes     = tarefas.map(d => d.nome)
 
 	let tarefasSistema = typeof catalogo_listar === 'function' ? catalogo_listar() : []
 

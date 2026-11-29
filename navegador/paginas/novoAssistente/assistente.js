@@ -76,7 +76,7 @@ async function novoAssistente() {
             }
             function trocaTarefa(tarefa) {
                 let ehSistema = tarefasDoSistema.some(d=> normalizar(tarefa).includes(normalizar(d.label)))
-                let tarefaAtiva = tarefasDoSistema.find(d=> normalizar(tarefa).includes(normalizar(d.label)))?.id || tarefas.find(d=> normalizar(tarefa).includes(normalizar(d.nome)))
+                let tarefaAtiva = tarefasDoSistema.find(d=> normalizar(tarefa).includes(normalizar(d.label)))?.id || tarefas.find(d=> normalizar(tarefa).includes(normalizar(d.nome))).nome
                 armazenar({ tarefaAtiva, tarefaAtivaIsSistema: ehSistema })
             }
         }
