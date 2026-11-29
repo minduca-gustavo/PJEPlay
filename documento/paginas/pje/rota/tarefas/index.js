@@ -195,7 +195,13 @@ async function catalogo_garantirTarefaAtiva(){
     let store   = await obterArmazenamento(['tarefas', 'tarefaAtiva', 'tarefaAtivaIsSistema'])
     let tarefas = store?.tarefas || []
     let mudou   = false
-
+    if (!Array.isArray(tarefas)){
+        let tarefasNovo = []
+        for(let [chave, valor] of Object.entries(tarefa)){
+            tarefasNovo.push({nome: chave, ...valor})
+        }
+        console.log('aqui tarefasNovo', tarefasNovo)
+    }
     if(!tarefas.length){
         tarefas.push(catalogo_tarefaPadrao('Padrão'))
         mudou = true
