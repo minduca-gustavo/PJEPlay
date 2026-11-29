@@ -628,7 +628,7 @@ async function rota_iniciarFluxo({ fila }){
 		}
 	} else {
         // Tarefa 👤 do usuário — busca no storage
-        tarefa = cfg?.tarefas?.[nomeAtivo]
+        tarefa = cfg?.tarefas?.find(t => t.nome == nomeAtivo) || null
     }
 
     if(!tarefa){
