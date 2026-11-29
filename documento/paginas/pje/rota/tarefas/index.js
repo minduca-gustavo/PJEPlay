@@ -169,8 +169,9 @@ const REGRAS_PADRAO = CORES.slice(0, 6).map(c => ({ cor: c.hex, termos: '' }))
 // regras (clone de REGRAS_PADRAO) — chamadas diferentes nunca
 // compartilham a mesma referência de array/objeto de regra.
 
-function catalogo_tarefaPadrao() {
+function catalogo_tarefaPadrao(nome) {
     return {
+        nome,
         tarefaUnica: '',
         slots: [{ posicao: 'esquerda', tipo: 'detalhes', tipoDoc: '', selecao: 'recente', orientacao: 'horizontal', ordem: 0 }],
         regras: REGRAS_PADRAO.map(r => ({ ...r })),
@@ -192,11 +193,11 @@ function catalogo_tarefaPadrao() {
 
 async function catalogo_garantirTarefaAtiva(){
     let store   = await obterArmazenamento(['tarefas', 'tarefaAtiva', 'tarefaAtivaIsSistema'])
-    let tarefas = store?.tarefas || {}
+    let tarefas = store?.tarefas || []
     let mudou   = false
 
-    if(!Object.keys(tarefas).length){
-        tarefas['Padrão'] = catalogo_tarefaPadrao()
+    if(!tarefas.length){
+        tarefas.push(catalogo_tarefaPadrao('Padrão'))
         mudou = true
     }
 
@@ -207,7 +208,7 @@ async function catalogo_garantirTarefaAtiva(){
     // (ROTA_CATALOGO) — antes só checava `tarefas`, então uma seleção de
     // tarefa 🤖 (ex: Triagem Inicial) era tratada como inválida a cada
     // reload do background e sobrescrita de volta pra 'Padrão'.
-    let valida = tarefaAtiva && (tarefas[tarefaAtiva] || catalogo_obter(tarefaAtiva))
+    let valida = tarefaAtiva && (tarefas.some(d=> d.nome == tarefaAtiva) || catalogo_obter(tarefaAtiva))
 
     if(!valida){
         tarefaAtiva          = Object.keys(tarefas)[0]

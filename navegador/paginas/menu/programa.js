@@ -34,7 +34,7 @@ const TIPOS_JANELA = [
 
 // ── Estado ────────────────────────────────────────────────────
 let paginaAtual  = 1
-let tarefas      = {}
+let tarefas      = []
 let nomeAtivo    = ''
 
 
@@ -197,7 +197,7 @@ async function iniciar(){
 	// globalmente for uma 🤖 de sistema, não há nada aqui pra editar —
 	// cai no primeiro item de usuário só pro editor, sem tocar no
 	// storage (o botão-rota continua respeitando a seleção real).
-	nomeAtivo = tarefas[resultado.tarefaAtiva] ? resultado.tarefaAtiva : (Object.keys(tarefas)[0] || '')
+	nomeAtivo = tarefas.some(d=> d.nome == resultado.tarefaAtiva) ? tarefas.find(d=> d.nome == resultado.tarefaAtiva).nome : tarefas[0]?.nome || ''
 
 	_popularSelectTarefas()
 	_carregarTarefaAtiva()
@@ -220,8 +220,8 @@ async function iniciar(){
 	btnSalvarNome.addEventListener('click', () => {
 		let nome = inputNomeTarefa.value.trim()
 		if(!nome){ mostrarStatus(statusTarefa,'Nome não pode estar vazio.','#e74c3c'); return }
-		if(tarefas[nome]){ mostrarStatus(statusTarefa,'Já existe uma tarefa com esse nome.','#e74c3c'); return }
-		tarefas[nome] = catalogo_tarefaPadrao()
+		if(tarefas.some(d => d.nome == nome)){ mostrarStatus(statusTarefa,'Já existe uma tarefa com esse nome.','#e74c3c'); return }
+		tarefas.push = catalogo_tarefaPadrao(nome)
 		nomeAtivo     = nome
 		_popularSelectTarefas()
 		_carregarTarefaAtiva()
@@ -233,13 +233,13 @@ async function iniciar(){
 	})
 
 	btnExcluirTarefa.addEventListener('click', () => {
-		if(Object.keys(tarefas).length <= 1){
+		if(tarefas.length <= 1){
 			mostrarStatus(statusTarefa,'Não é possível excluir a única tarefa.','#e74c3c')
 			return
 		}
 		if(!confirm('Excluir a tarefa "' + nomeAtivo + '"?')) return
-		delete tarefas[nomeAtivo]
-		nomeAtivo = Object.keys(tarefas)[0]
+		tarefas = tarefas.filter(d=> d.nome != nomeAtivo)
+		nomeAtivo = tarefas[0].nome
 		_popularSelectTarefas()
 		_carregarTarefaAtiva()
 		NAV.storage.local.set({ tarefas })
@@ -265,9 +265,10 @@ async function iniciar(){
 
 	btnSalvarTarefa.addEventListener('click', () => {
 		if(!nomeAtivo){ mostrarStatus(statusTarefa,'Crie ou selecione uma tarefa primeiro.','#e74c3c'); return }
-		tarefas[nomeAtivo].tarefaUnica = inputTarefaUnica.value.trim()
-		tarefas[nomeAtivo].slots       = _lerSlots()
-		tarefas[nomeAtivo].temporizador = {
+		let tarefaSalvar = tarefas.find(d=> d.nome == nomeAtivo)
+		tarefaSalvar.tarefaUnica = inputTarefaUnica.value.trim()
+		tarefaSalvar.slots       = _lerSlots()
+		tarefaSalvar.temporizador = {
 			ativo:    chkTemporizador.checked,
 			segundos: parseInt(inputTimerSegundos.value) || 30,
 			opcoes:   inputTimerOpcoes.value.trim(),
@@ -281,7 +282,8 @@ async function iniciar(){
 	btnSalvarPintura.addEventListener('click', () => {
 		if(!nomeAtivo) return
 		let regras = _lerRegras()
-		tarefas[nomeAtivo].regras = regras
+		let tarefaSalvar = tarefas.find(d=> d.nome == nomeAtivo)
+		tarefaSalvar.regras = regras
 		NAV.storage.local.set({ tarefas })
 		mostrarStatus(statusPintura,'✅ Pintura salva!','#2ecc71')
 	})
@@ -554,17 +556,17 @@ async function iniciar(){
 
 	function _popularSelectTarefas(){
 		selTarefa.innerHTML = ''
-		Object.keys(tarefas).forEach(nome => {
+		tarefas.forEach(tarefa => {
 			let op = document.createElement('option')
-			op.value = nome; op.textContent = nome
-			if(nome === nomeAtivo) op.selected = true
+			op.value = tarefa.nome; op.textContent = tarefa.nome
+			if(tarefa.nome === nomeAtivo) op.selected = true
 			selTarefa.appendChild(op)
 		})
 	}
 
 	function _carregarTarefaAtiva(){
-		if(!nomeAtivo || !tarefas[nomeAtivo]) return
-		let t = tarefas[nomeAtivo]
+		if(!nomeAtivo || !tarefas.find(d=> d.nome == nomeAtivo).nome) return
+		let t = tarefas.find(d=> d.nome == nomeAtivo)
 		selTarefa.value           = nomeAtivo
 		inputTarefaUnica.value    = t.tarefaUnica || ''
 

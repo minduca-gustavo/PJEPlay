@@ -1093,7 +1093,7 @@ async function enfileirar(telaOuLista){
 		let url = extensao_raiz('navegador/paginas/novoAssistente/assistente.htm')
 		let dimensoes = sistema ? {} : {centralizada: true, largura: 350, altura: 700}
 		console.log('%c[Rota PJE]%c {url, ...dimensoes}: ', LOG.info, 'color:inherit', {url, ...dimensoes})
-		armazenar({rotapje_filaEmExecucao: true})
+		armazenar({rotapje_filaEmExecucao: true, rotapje_filaTimestamp: Date.now()})
 		abrirURL({url, ...dimensoes})
 	}
 }

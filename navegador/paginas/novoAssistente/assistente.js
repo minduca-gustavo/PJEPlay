@@ -200,7 +200,14 @@ async function novoAssistente() {
     }
     async function abrirProcessoFila(parametro) {
         // mandar sinal para fechar todas as janelas
-        alert(parametro)
+        let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc: parametro})
+        if (!dadosBasicos.sucesso){
+            rota_avisoObrigatorio('Ocorreu um erro. Verifique se está conectado ao PJE e tente novamente.', 4)
+            return
+        }
+        let id = dadosBasicos?.dados?.id
+        
+        alert(dadosBasicos)
 
         
     }
@@ -259,24 +266,31 @@ async function novoAssistente() {
 
 novoAssistente()
 
-async function requisicoesAssistente(requisicao, id, idDocumento){
+async function requisicoesAssistente({requisicao, id, idDocumento, numProc}){
     
     async function linkPje() {
         let urlArmazenada = await obterArmazenamento('rotapje_ultimaOrigem')
-        let url = urlArmazenada?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br/'
-        
+        let urlPje = urlArmazenada?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br/'
+        let pje = {}
+        pje.origin = urlPje
+        pje.apis = {}
+        pje.apis.comum =    pje.origin + '/pje-comum-api/api'
+        pje.apis.gigs =     pje.origin + '/pje-gigs-api/api'
+        pje.apis.consulta = pje.origin + '/pje-consulta-api/api'
+        pje.dadosBasicos  = pje.apis.consulta + '/processos/dadosbasicos/'
+        return pje
     }
+    let link = await linkPje()
     let tipos = [
         {
             tipo: 'dadosBasicos',
-            urlPje: true,
-            complemento: ''
+            url: link.dadosBasicos + numProc
         }
     ]
+    let url = tipos.find(d=> d.tipo == requisicao).url
     
-
-    let criada = await NAVEGADOR.runtime.sendMessage({
-        requisicao,
+    let resposta = await NAVEGADOR.runtime.sendMessage({
+        requisicao: url,
         configuracao: {
             method: 'GET',
             mode: 'cors',
@@ -284,4 +298,5 @@ async function requisicoesAssistente(requisicao, id, idDocumento){
             headers: rota_cabecalhosApi()
         }
     })
+    return resposta
 }
