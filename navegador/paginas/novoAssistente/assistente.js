@@ -198,14 +198,23 @@ async function novoAssistente() {
             
         }
     }
-    async function abrirProcessoFila(parametro) {
+    async function abrirProcessoFila(numProc) {
         // mandar sinal para fechar todas as janelas
-        let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc: parametro})
+        let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc})
         if (!dadosBasicos.sucesso){
             rota_avisoObrigatorio('Ocorreu um erro. Verifique se está conectado ao PJE e tente novamente.', 4)
             return
         }
-        let id = dadosBasicos?.dados?.id
+        let armazenamento = await obterArmazenamento(['rotapje_dados_orgaosJulgadores'])
+        let orgaosJulgadores = armazenamento?.rotapje_dados_orgaosJulgadores || null
+        if (!orgaosJulgadores){
+            rota_avisoObrigatorio('Ocorreu um erro. Verifique se está conectado ao PJE e tente novamente.', 4)
+            return
+        }
+        let idDadosBasicos = dadosBasicos?.dados?.id
+        if (!idDadosBasicos.includes(String(orgaosJulgadores?.id))){
+
+        }
         
         alert(JSON.stringify(dadosBasicos))
 
@@ -277,6 +286,7 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc}){
         pje.apis.comum =    pje.origin + '/pje-comum-api/api'
         pje.apis.gigs =     pje.origin + '/pje-gigs-api/api'
         pje.apis.consulta = pje.origin + '/pje-consulta-api/api'
+        pje.apis.seguranca = pje.origin + '/pje-seguranca-api/api'
         pje.dadosBasicos  = pje.apis.consulta + '/processos/dadosbasicos/'
         return pje
     }
@@ -285,14 +295,19 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc}){
         {
             tipo: 'dadosBasicos',
             url: link.dadosBasicos + numProc
-        }
+        },
+        {
+            tipo: 'perfisTrocar',
+            url: '',
+            metodo: 'POST'
+        },
     ]
-    let url = tipos.find(d=> d.tipo == requisicao).url
+    let tipo = tipos.find(d=> d.tipo == requisicao)
     
     let resposta = await NAVEGADOR.runtime.sendMessage({
-        requisicao: url,
+        requisicao: tipo?.url,
         configuracao: {
-            method: 'GET',
+            method: tipo?.metodo ? tipo?.metodo : 'GET',
             mode: 'cors',
             credentials: 'include',
             headers: rota_cabecalhosApi()

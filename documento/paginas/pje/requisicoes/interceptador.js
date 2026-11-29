@@ -129,14 +129,14 @@ function interceptador_salvarMetaTag(rotulo = '', resposta = ''){
         // Espelha dados importantes no storage para o assistente ler
         const rotulosParaStorage = [
             'processo',
-            'processo_partes',
+            'processoPartes',
             'audiencias',
             'responsaveis',
             'documentos',
-            'orgaos_julgadores'
+            'orgaosJulgadores'
         ]
         if(rotulosParaStorage.includes(rotulo)){
-            let chaveStorage = 'rotaDados_' + rotulo.replaceAll('-', '_')
+            let chaveStorage = 'rotapje_dados_' + rotulo.replaceAll('-', '_')
             armazenar({ [chaveStorage]: dados }).catch(() => {})
         }
 
