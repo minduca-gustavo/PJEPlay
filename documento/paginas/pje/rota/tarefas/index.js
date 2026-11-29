@@ -197,10 +197,11 @@ async function catalogo_garantirTarefaAtiva(){
     let mudou   = false
     if (!Array.isArray(tarefas)){
         let tarefasNovo = []
-        for(let [chave, valor] of Object.entries(tarefa)){
+        for(let [chave, valor] of Object.entries(tarefas)){
             tarefasNovo.push({nome: chave, ...valor})
         }
         console.log('aqui tarefasNovo', tarefasNovo)
+        tarefas = tarefasNovo
     }
     if(!tarefas.length){
         tarefas.push(catalogo_tarefaPadrao('Padrão'))
@@ -217,7 +218,7 @@ async function catalogo_garantirTarefaAtiva(){
     let valida = tarefaAtiva && (tarefas.some(d=> d.nome == tarefaAtiva) || catalogo_obter(tarefaAtiva))
 
     if(!valida){
-        tarefaAtiva          = Object.keys(tarefas)[0]
+        tarefaAtiva          = tarefas[0].nome
         tarefaAtivaIsSistema = false
         mudou = true
     }
