@@ -49,7 +49,7 @@ async function novoAssistente() {
             console.log('%c[Rota PJE]%c tarefasSistema' + JSON.stringify(tarefasDoSistema), LOG.aviso, 'color:inherit', tarefasDoSistema)
             console.log('%c[Rota PJE]%c tarefas' + JSON.stringify(tarefas), LOG.aviso, 'color:inherit')
             console.log('%c[Rota PJE]%c tarefaAtiva' + JSON.stringify(tarefaAtiva), LOG.aviso, 'color:inherit')
-            let tarefasOpcoes = [...tarefasDoSistema.map(d=> '🤖 ' + d.label), ...Object.keys(tarefas).map(d=> '🧑‍🦱 ' + d)]
+            let tarefasOpcoes = [...tarefasDoSistema.map(d=> '🤖 ' + d.label), ...tarefas.map(d=> '🧑‍🦱 ' + d.nome)]
             let titulo = criaSubTitulo({
                 id: 'tarefaTitulo',
                 ancestral: 'corpoTarefa',
@@ -71,12 +71,12 @@ async function novoAssistente() {
                 console.log('%c[Rota PJE]%c 58' + JSON.stringify(58), LOG.aviso, 'color:inherit')
                 let tarefaSistema = tarefasDoSistema.find(d=> d.id == tarefaAtiva)
                 if (tarefaSistema) return ('🤖 ' + tarefaSistema.label)
-                let tarefaUsuario = Object.keys(tarefas).find(d=> d == tarefaAtiva)
+                let tarefaUsuario = tarefas.find(d=> d.nome == tarefaAtiva)
                 return ('🧑‍🦱 ' + tarefaUsuario)
             }
             function trocaTarefa(tarefa) {
                 let ehSistema = tarefasDoSistema.some(d=> normalizar(tarefa).includes(normalizar(d.label)))
-                let tarefaAtiva = tarefasDoSistema.find(d=> normalizar(tarefa).includes(normalizar(d.label)))?.id || Object.keys(tarefas).find(d=> normalizar(tarefa).includes(normalizar(d)))
+                let tarefaAtiva = tarefasDoSistema.find(d=> normalizar(tarefa).includes(normalizar(d.label)))?.id || tarefas.find(d=> normalizar(tarefa).includes(normalizar(d.nome)))
                 armazenar({ tarefaAtiva, tarefaAtivaIsSistema: ehSistema })
             }
         }
