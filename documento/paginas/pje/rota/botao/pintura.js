@@ -39,7 +39,7 @@ async function pintura_carregarRegras(){
     let nomeAtivo = cfg?.tarefaAtiva || ''
     if(!nomeAtivo) return []
     let store = await obterArmazenamento('tarefas')
-    let tarefa = store?.tarefas?.[nomeAtivo]
+    let tarefa = store?.tarefas?.find(d => d.nome == nomeAtivo)
     return tarefa?.regras || []
 }
 
