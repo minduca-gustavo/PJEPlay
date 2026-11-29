@@ -72,7 +72,7 @@ async function novoAssistente() {
                 let tarefaSistema = tarefasDoSistema.find(d=> d.id == tarefaAtiva)
                 if (tarefaSistema) return ('🤖 ' + tarefaSistema.label)
                 let tarefaUsuario = tarefas.find(d=> d.nome == tarefaAtiva)
-                return ('🧑‍🦱 ' + tarefaUsuario)
+                return ('🧑‍🦱 ' + tarefaUsuario.nome)
             }
             function trocaTarefa(tarefa) {
                 let ehSistema = tarefasDoSistema.some(d=> normalizar(tarefa).includes(normalizar(d.label)))
@@ -207,7 +207,7 @@ async function novoAssistente() {
         }
         let id = dadosBasicos?.dados?.id
         
-        alert(dadosBasicos)
+        alert(JSON.stringify(dadosBasicos))
 
         
     }

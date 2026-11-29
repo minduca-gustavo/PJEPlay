@@ -202,6 +202,7 @@ async function catalogo_garantirTarefaAtiva(){
         }
         console.log('aqui tarefasNovo', tarefasNovo)
         tarefas = tarefasNovo
+        await armazenar({tarefas})
     }
     if(!tarefas.length){
         tarefas.push(catalogo_tarefaPadrao('Padrão'))
