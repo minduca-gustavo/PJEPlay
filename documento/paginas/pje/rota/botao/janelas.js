@@ -1527,7 +1527,7 @@ async function _rota_salvarPosicaoSlot(pos, slotIndex, nomeTarefa){
 
 async function _rota_salvarOrientacaoWidget(orientacao, slotIndex, nomeTarefa){
 	let cfg  = await obterArmazenamento(['tarefas'])
-	let tarefas = cfg?.tarefas || {}
+	let tarefas = cfg?.tarefas || []
   let tarefa = tarefas.find(t=> t.nome == nomeTarefa) || null
 	if(!tarefa) return
 	let slots = tarefa.slots || []
