@@ -57,6 +57,8 @@ async function novoAssistenteAoAbrir(){
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
 	let novo = JSON.parse(window.name)
+        if (novo?.rotapje_perfilTrocar){
+    }
 	let mFuncoes = {
 
 	}
