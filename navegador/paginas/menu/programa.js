@@ -8,7 +8,7 @@ const TOTAL_PAGINAS = 4
 const SUBTITULOS    = ['Editor de Tarefa', 'Configurações de Pintura', 'Melhor Leitura', 'Desenvolvedores']
 
 const TIPOS_JANELA = [
-	{ valor:'detalhes',  label:'Detalhes do Processo' },
+	//{ valor:'detalhes',  label:'Detalhes do Processo' },
 	{ valor:'tarefa',    label:'Tarefa do Processo'        },
 	{ valor:'documento', label:'Documento do Processo' },
 	{ valor:'nao_apreciados', label:'Petições não apreciadas' },
@@ -557,7 +557,6 @@ async function iniciar(){
 	function _popularSelectTarefas(){
 		selTarefa.innerHTML = ''
 		tarefas.forEach(tarefa => {
-			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), LOG.aviso, 'color:inherit')
 			let op = document.createElement('option')
 			op.value = tarefa.nome; op.textContent = tarefa.nome
 			if(tarefa.nome === nomeAtivo) op.selected = true
@@ -640,10 +639,10 @@ async function iniciar(){
 		Object.assign(posLabel.style, { fontSize:'11px', color:'#5e84a8', marginRight:'4px' })
 		let posGrupo = document.createElement('div')
 		posGrupo.className = 'pos-grupo'
-		;['esquerda','direita','tela-cheia'].forEach(p => {
+		;['esquerda','direita','telaCheia'].forEach(p => {
 			let btn = document.createElement('button')
 			btn.className = 'pos-btn' + (posicao===p ? ' ativo' : '')
-			btn.textContent = p==='tela-cheia' ? 'Tela Cheia' : p.charAt(0).toUpperCase()+p.slice(1)
+			btn.textContent = p==='telaCheia' ? 'Tela Cheia' : p.charAt(0).toUpperCase()+p.slice(1)
 			btn.dataset.pos = p
 			btn.addEventListener('click', () => {
 				posGrupo.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('ativo'))

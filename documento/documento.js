@@ -48,3 +48,13 @@ async function otimizar(){
 	janela()
 
 }
+
+async function novoAssistenteAoAbrir(){
+	let url = new URL(location.href)
+	let params = Object.fromEntries(url.searchParams)
+	if (params.rotapje_novoAssistente = 'true'){
+		window.name = JSON.stringify(params)
+	}
+	if (!window.name.includes('rotapje_novoAssistente')) return
+	
+}

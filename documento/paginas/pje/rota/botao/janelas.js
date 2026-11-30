@@ -71,12 +71,12 @@ const ROTA_TIPOS_JANELA = {
 		montarUrl: (id, idTarefa) =>
 			location.origin + '/pjekz/processo/' + id + '/tarefa/' + idTarefa,
 	},
-	'detalhes': {
-		label:    'Detalhes do Processo',
-		requerTarefa: false,
-		montarUrl: (id) =>
-			location.origin + '/pjekz/processo/' + id + '/detalhe',
-	},
+	//'detalhes': {
+	//	label:    'Detalhes do Processo',
+	//	requerTarefa: false,
+	//	montarUrl: (id) =>
+	//		location.origin + '/pjekz/processo/' + id + '/detalhe',
+	//},
 	'pericias': {
 		label:    'Perícias',
 		requerTarefa: false,

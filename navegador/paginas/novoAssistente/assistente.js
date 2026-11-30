@@ -205,8 +205,11 @@ async function novoAssistente() {
             confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
         }
-        let armazenamento = await obterArmazenamento(['rotapje_dados_orgaos_julgadores'])
+        let armazenamento = await obterArmazenamento(['rotapje_dados_orgaos_julgadores', 'tarefaAtiva', 'tarefas', 'rotapje_ultimaOrigem'])
         let orgaosJulgadores = armazenamento?.rotapje_dados_orgaos_julgadores || null
+        let tarefaAtiva = armazenamento?.tarefaAtiva || null
+        let tarefas = armazenamento?.tarefas || null
+        let rotapje_ultimaOrigem = armazenamento?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br/'
         if (!orgaosJulgadores){
             confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
@@ -217,11 +220,77 @@ async function novoAssistente() {
             return
         }
         let orgaoJulgador = processo?.dados?.orgaoJulgador
+        let perfilTrocar = null
         if (!String(orgaoJulgador?.id).includes(String(orgaosJulgadores?.id))){
-            let troca = await irParaAOJDoProcesso(orgaoJulgador)
+            perfilTrocar = orgaoJulgador?.id
         }
+        let aguardar = null
+        if (perfilTrocar){
+            await armazenar({rota_trocaPerfil: false})
+            aguardar = new Promise(resolver => {
+                NAVEGADOR.storage.onChanged.addListener(function ouvirDados(mudancas) {
+                    if (mudancas['rota_trocaPerfil']?.newValue === true) {
+                        NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
+                        resolver()
+                    }
+                })
+            })
+        }
+        let execucao = Date.now()
+        await armazenar({rotapje_execucaoAtual: execucao})
+        let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
+        console.log('%c[Rota PJE]%c tarefa: ' + JSON.stringify(tarefa), LOG.info, 'color:inherit')
+        let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
+        let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('telaCheia')
+        let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva) + '&rotapje_janela=detalhes' + complementoPerfil
+        //let url = new URL(location.href); // ou new URL("https://exemplo.com/?a=1&b=2")
+        //let params = Object.fromEntries(url.searchParams);
         
-        alert(JSON.stringify(dadosBasicos))
+        abrirURL({url, largura, altura, horizontal, vertical})
+        
+        function calcularDimensoesDaJanela(modo){
+            let alturaTela = window.screen.availHeight
+            let larguraTela = window.screen.availWidth
+            let modos = [
+                {
+                    nome: 'esquerda',
+                    dimensoes: {
+                        largura: Math.floor(larguraTela * 0.45),
+                        altura: Math.floor(alturaTela * 0.8),
+                        horizontal: 0,
+                        vertical: Math.floor((alturaTela - alturaTela * 0.8) / 2)
+                    }
+                },
+                {
+                    nome: 'direita',
+                    dimensoes: {
+                        largura: Math.floor(larguraTela * 0.45),
+                        altura: Math.floor(alturaTela * 0.8),
+                        horizontal: Math.floor(larguraTela - larguraTela * 0.45),
+                        vertical: Math.floor((alturaTela - alturaTela * 0.8) / 2)
+                    }
+                },
+                {
+                    nome: 'telaCheia',
+                    dimensoes: {
+                        largura: Math.floor(larguraTela * 0.9),
+                        altura: Math.floor(alturaTela * 0.98),
+                        horizontal: Math.floor((larguraTela - larguraTela * 0.9) / 2),
+                        vertical: 0
+                    }
+                },
+                {
+                    nome: 'esquerdaAssistida',
+                    dimensoes: {
+                        largura: Math.floor(larguraTela * 0.9),
+                        altura: Math.floor(alturaTela * 0.98),
+                        horizontal: Math.floor((larguraTela - larguraTela * 0.9) / 2),
+                        vertical: 0
+                    }
+                },
+            ]
+            return modos.find(d=> d.nome == modo).dimensoes
+        }
 
         
     }
@@ -307,7 +376,6 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
         pje.apis.seguranca =    pje.origin + '/pje-seguranca/api'
         pje.apis.token =        pje.apis.seguranca + '/token'
         pje.apis.perfis =       pje.apis.token + '/perfis'
-        pje.apis.perfisTrocar = pje.apis.perfis + '/trocar'
         pje.apis.dadosBasicos = pje.apis.consulta + '/processos/dadosbasicos/'
         pje.apis.processo =     pje.apis.comum + '/processos/id/'
         return pje
@@ -325,13 +393,7 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
         {
             tipo: 'perfis',
             url: link.apis.perfis
-        },
-        {
-            tipo: 'perfisTrocar',
-            url: link.apis.perfisTrocar,
-            metodo: 'POST',
-            body: body
-        },
+        }
     ]
     let tipo = tipos.find(d=> d.tipo == requisicao) || null
     if (!tipo) return null
@@ -357,3 +419,4 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
     })
     return resposta
 }
+

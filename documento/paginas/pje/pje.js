@@ -295,7 +295,7 @@ async function rota_aoAbrir(){
 	pautaEletronicaAbriu()
 
 	pautaAudienciasMeses()
-
+	novoAssistenteAoAbrir()
 	pinturaInicio().catch(e => relatar('Pintura:', e, 'erro'))
 	botaoRotaIniciar().catch(e => relatar('Botão Rota:', e, 'erro'))
 
