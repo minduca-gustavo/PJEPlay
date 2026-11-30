@@ -52,9 +52,18 @@ async function otimizar(){
 async function novoAssistenteAoAbrir(){
 	let url = new URL(location.href)
 	let params = Object.fromEntries(url.searchParams)
-	if (params.rotapje_novoAssistente = 'true'){
+	if (params.rotapje_novoAssistente == 'true'){
 		window.name = JSON.stringify(params)
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
-	
+	let novo = JSON.parse(window.name)
+	let mFuncoes = {
+
+	}
+	let mapaParams = [
+		{
+			
+		}
+	]
+	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 }
