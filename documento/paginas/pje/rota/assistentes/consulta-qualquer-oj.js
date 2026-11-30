@@ -297,7 +297,7 @@ async function consulta_qualquer_ojConsultar(numeroDoProcesso) {
                 'Accept': 'application/json, text/plain, */*',
                 'X-XSRF-TOKEN': cookie_obter('Xsrf-Token') || cookie_obter('XSRF-TOKEN'),
             },
-            body: JSON.stringify({ id_perfil: perfil.idPerfil })
+            body: JSON.stringify({ id_perfil: String(perfil.idPerfil) })
         })
     }
     await armazenar({rotapje_consulta_qualquer_oj: dadosBasicos?.id})

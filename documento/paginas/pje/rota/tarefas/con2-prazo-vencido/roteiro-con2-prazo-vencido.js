@@ -303,7 +303,7 @@ async function con2_prazo_vencido_acoesDespachar(recursos){
     console.log('%c[Rota PJE]%c recursosProcessar: ', LOG.info, 'color:inherit', recursosProcessar)
     for (let recurso of recursosProcessar){
         let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
-        recorrente.push('id ' + recurso.idUnicoDocumento + ',  por ' + recurso.recorrente[0]?.nome + ', ' + recurso.participacaoProcesso?.split(',')[0].trim().toLowerCase())
+        recorrente.push('id ' + recurso.idUnicoDocumento + ',  por ' + recurso.recorrente[0]?.nome)
         movimentos.push({checkbox: {incluir: 'recebido', naoIncluir: 'nao'}, opcoes: [{nomeDoCampo: 'nome do recurso', selecionar: tipo}, {nomeDoCampo: 'nome da parte', selecionar: recurso.recorrente[0]?.nome}]})
     }
     if (recursosProcessar.some(d => d.preparo == 'recolhidas')){

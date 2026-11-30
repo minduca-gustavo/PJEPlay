@@ -202,23 +202,41 @@ async function novoAssistente() {
         // mandar sinal para fechar todas as janelas
         let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc})
         if (!dadosBasicos.sucesso){
-            rota_avisoObrigatorio('Ocorreu um erro. Verifique se está conectado ao PJE e tente novamente.', 4)
+            confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
         }
-        let armazenamento = await obterArmazenamento(['rotapje_dados_orgaosJulgadores'])
-        let orgaosJulgadores = armazenamento?.rotapje_dados_orgaosJulgadores || null
+        let armazenamento = await obterArmazenamento(['rotapje_dados_orgaos_julgadores'])
+        let orgaosJulgadores = armazenamento?.rotapje_dados_orgaos_julgadores || null
         if (!orgaosJulgadores){
-            rota_avisoObrigatorio('Ocorreu um erro. Verifique se está conectado ao PJE e tente novamente.', 4)
+            confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
         }
-        let idDadosBasicos = dadosBasicos?.dados?.id
-        if (!idDadosBasicos.includes(String(orgaosJulgadores?.id))){
-
+        let processo = await requisicoesAssistente({requisicao: 'processo', id: dadosBasicos?.dados[0].id})
+        if (!processo.sucesso){
+            confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
+            return
+        }
+        let orgaoJulgador = processo?.dados?.orgaoJulgador
+        if (!String(orgaoJulgador?.id).includes(String(orgaosJulgadores?.id))){
+            let troca = await irParaAOJDoProcesso(orgaoJulgador)
         }
         
         alert(JSON.stringify(dadosBasicos))
 
         
+    }
+    async function irParaAOJDoProcesso(orgaoJulgador) {
+        console.log('%c[Rota PJE]%c orgaoJulgador: ' + JSON.stringify(orgaoJulgador), LOG.info, 'color:inherit', orgaoJulgador)
+        let perfis = await requisicoesAssistente({requisicao: 'perfis'})
+        if (!perfis.sucesso) return null
+        let dados = perfis?.dados
+        let perfil = dados.find(d=> d.idOrgaoJulgador == orgaoJulgador.id) || null
+        if (!perfil) return null
+        let body = {id_perfil: perfil.idPerfil}
+        let troca = await requisicoesAssistente({requisicao: 'perfisTrocar', body})
+        console.log('%c[Rota PJE]%c troca.sucesso: ' + JSON.stringify(troca), LOG.info, 'color:inherit')
+        console.log('%c[Rota PJE]%c perfil: ' + JSON.stringify(perfil), LOG.info, 'color:inherit')
+        alert('irParaAOJDoProcesso')
     }
     async function acoesFila(parametro, checks) {
         console.log('%c[Rota PJE]%c parametro' + JSON.stringify(parametro), LOG.aviso, 'color:inherit')
@@ -275,7 +293,7 @@ async function novoAssistente() {
 
 novoAssistente()
 
-async function requisicoesAssistente({requisicao, id, idDocumento, numProc}){
+async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null}){
     
     async function linkPje() {
         let urlArmazenada = await obterArmazenamento('rotapje_ultimaOrigem')
@@ -283,35 +301,59 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc}){
         let pje = {}
         pje.origin = urlPje
         pje.apis = {}
-        pje.apis.comum =    pje.origin + '/pje-comum-api/api'
-        pje.apis.gigs =     pje.origin + '/pje-gigs-api/api'
-        pje.apis.consulta = pje.origin + '/pje-consulta-api/api'
-        pje.apis.seguranca = pje.origin + '/pje-seguranca-api/api'
-        pje.dadosBasicos  = pje.apis.consulta + '/processos/dadosbasicos/'
+        pje.apis.comum =        pje.origin + '/pje-comum-api/api'
+        pje.apis.gigs =         pje.origin + '/pje-gigs-api/api'
+        pje.apis.consulta =     pje.origin + '/pje-consulta-api/api'
+        pje.apis.seguranca =    pje.origin + '/pje-seguranca/api'
+        pje.apis.token =        pje.apis.seguranca + '/token'
+        pje.apis.perfis =       pje.apis.token + '/perfis'
+        pje.apis.perfisTrocar = pje.apis.perfis + '/trocar'
+        pje.apis.dadosBasicos = pje.apis.consulta + '/processos/dadosbasicos/'
+        pje.apis.processo =     pje.apis.comum + '/processos/id/'
         return pje
     }
     let link = await linkPje()
     let tipos = [
         {
             tipo: 'dadosBasicos',
-            url: link.dadosBasicos + numProc
+            url: link.apis.dadosBasicos + numProc
+        },
+        {
+            tipo: 'processo',
+            url: link.apis.processo + id
+        },
+        {
+            tipo: 'perfis',
+            url: link.apis.perfis
         },
         {
             tipo: 'perfisTrocar',
-            url: '',
-            metodo: 'POST'
+            url: link.apis.perfisTrocar,
+            metodo: 'POST',
+            body: body
         },
     ]
-    let tipo = tipos.find(d=> d.tipo == requisicao)
+    let tipo = tipos.find(d=> d.tipo == requisicao) || null
+    if (!tipo) return null
+    console.log('%c[Rota PJE]%c tipo: ' + JSON.stringify(tipo), LOG.info, 'color:inherit')
+    //if (tipo?.tipo == 'perfisTrocar') return
+
+    let configuracao = tipo?.body ? {
+        method: tipo?.metodo ? tipo?.metodo : 'GET',
+        mode: 'cors',
+        credentials: 'include',
+        headers: rota_cabecalhosApi(),
+        body: JSON.stringify(tipo?.body)
+    } : {
+        method: tipo?.metodo ? tipo?.metodo : 'GET',
+        mode: 'cors',
+        credentials: 'include',
+        headers: rota_cabecalhosApi()
+    }
     
     let resposta = await NAVEGADOR.runtime.sendMessage({
         requisicao: tipo?.url,
-        configuracao: {
-            method: tipo?.metodo ? tipo?.metodo : 'GET',
-            mode: 'cors',
-            credentials: 'include',
-            headers: rota_cabecalhosApi()
-        }
+        configuracao
     })
     return resposta
 }
