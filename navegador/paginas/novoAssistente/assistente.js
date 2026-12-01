@@ -272,7 +272,7 @@ async function novoAssistente() {
         
         let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
         for (let slot of tarefa.slots){
-            let urlSlot = definirURLDoSlot(slot?.tipo)
+            let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id})
             console.log('%c[Rota PJE]%c slot' + JSON.stringify(slot), LOG.info, 'color:inherit', slot)
         }
 
@@ -321,12 +321,122 @@ async function novoAssistente() {
             ]
             return modos.find(d=> d.nome == modo).dimensoes
         }
-        function definirURLDoSlot(tipo){
+        async function definirURLDoSlot(tipo, {ultimaOrigem, idProc}){
+            
             let urls = [
                 {
-                    
-                }
+                    tipo: 'tarefa',
+                    requerTarefa: true,
+                    montarUrl: (id, idTarefa) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/tarefa/' + idTarefa,
+                },
+                {
+                    tipo: 'pericias',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/pericias',
+                },
+                {
+                    tipo: 'gigs',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/gigs/abrir-gigs/' + id,
+                },
+                {
+                    tipo: 'anexar_documentos',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/documento/anexar',
+                },
+                {
+                    tipo: 'audiencias_e_sessoes',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/audiencias-sessoes',
+                },
+                {
+                    tipo: 'bndt',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/bndt',
+                },
+                {
+                    tipo: 'calculo',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/detalhe/calculo',
+                },
+                {
+                    tipo: 'comunicacoes_e_expedientes',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/comunicacoesprocessuais/minutas',
+                },
+                {
+                    tipo: 'homologacaoAcordo',
+                    requerTarefa: false,
+                    montarUrl: (id, docId) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + docId + '/conteudo',
+                },
+                {
+                    tipo: 'obrigacao_de_pagar',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/obrigacao-pagar/' + id,
+                },
+                {
+                    tipo: 'pagamento',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/pagamento/' + id,
+                },
+                {
+                    tipo: 'retificaAutuacao',
+                    requerTarefa: false,
+                    montarUrl: (id) =>
+                        ultimaOrigem + '/pjekz/processo/' + id + '/retificar',
+                },
+                {
+                    tipo: 'sif',
+                    requerTarefa: false,
+                    montarUrl: (numProc) =>
+                        ultimaOrigem + '/sif/consultar/' + numProc + '/saldo'
+                },
+                {
+                    tipo: 'siscondj',
+                    requerTarefa: false,
+                    montarUrl: (numProc) =>
+                        'https://siscondj.trt15.jus.br/portaltrt15/pages/movimentacao/conta/new?numeroDoProcesso=' + numProc
+                },
+                {
+                    tipo: 'documento',
+                    requerTarefa: false,
+                    montarUrl: (id, _idTarefa, extra, docs) => {
+                        if(!docs || !docs.length) return null
+                        return docs.map(d =>
+                            ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d.id + '/conteudo'
+                        )
+                    },
+                },
+                {
+                    tipo: 'nao_apreciados',
+                    requerTarefa: false,
+                    montarUrl: (id, docs) => {
+                        if(!docs || !docs.length) return null
+                        return docs.map(d =>
+                            location.origin + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
+                        )
+                    },
+                },
             ]
+            let tipoSelecionado = urls.find(d=> d?.tipo == tipo)
+            let complementoTarefa = null
+            if (tipoSelecionado?.requerTarefa){
+                let tarefaMaisRecente = await requisicoesAssistente({requisicao: processo, complemento: '/tarefas?maisRecente=true'})
+                if (!tarefaMaisRecente.sucesso) return null
+                let tarefa = Array.isArray(tarefaMaisRecente) ? tarefaMaisRecente[0] : tarefaMaisRecente
+
+            }
         }
 
         
@@ -393,7 +503,7 @@ async function novoAssistente() {
 
 novoAssistente()
 
-async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null}){
+async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null, complemento = ''}){
     
     async function linkPje() {
         let urlArmazenada = await obterArmazenamento('rotapje_ultimaOrigem')
@@ -445,7 +555,7 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
     }
     
     let resposta = await NAVEGADOR.runtime.sendMessage({
-        requisicao: tipo?.url,
+        requisicao: tipo?.url + complemento,
         configuracao
     })
     return resposta
