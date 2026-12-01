@@ -46,9 +46,9 @@ async function novoAssistente() {
             secao.replaceChildren('')
             let tarefasArmazenadas = await obterArmazenamento(['tarefas', 'tarefaAtiva', 'tarefasDoSistema'])
             let {tarefas, tarefaAtiva, tarefasDoSistema} = tarefasArmazenadas
-            console.log('%c[Rota PJE]%c tarefasSistema' + JSON.stringify(tarefasDoSistema), LOG.aviso, 'color:inherit', tarefasDoSistema)
-            console.log('%c[Rota PJE]%c tarefas' + JSON.stringify(tarefas), LOG.aviso, 'color:inherit')
-            console.log('%c[Rota PJE]%c tarefaAtiva' + JSON.stringify(tarefaAtiva), LOG.aviso, 'color:inherit')
+            //console.log('%c[Rota PJE]%c tarefasSistema' + JSON.stringify(tarefasDoSistema), LOG.aviso, 'color:inherit', tarefasDoSistema)
+            //console.log('%c[Rota PJE]%c tarefas' + JSON.stringify(tarefas), LOG.aviso, 'color:inherit')
+            //console.log('%c[Rota PJE]%c tarefaAtiva' + JSON.stringify(tarefaAtiva), LOG.aviso, 'color:inherit')
             let tarefasOpcoes = [...tarefasDoSistema.map(d=> '🤖 ' + d.label), ...tarefas.map(d=> '🧑‍🦱 ' + d.nome)]
             let titulo = criaSubTitulo({
                 id: 'tarefaTitulo',
@@ -65,10 +65,10 @@ async function novoAssistente() {
             })
             menu.style.width = '160px'
             menu.addEventListener('change', () => trocaTarefa(document.getElementById(menu.id).value))
-            console.log('%c[Rota PJE]%c resolverTarefa(tarefaAtiva)' + JSON.stringify(resolverTarefa(tarefaAtiva)), LOG.aviso, 'color:inherit')
+            //console.log('%c[Rota PJE]%c resolverTarefa(tarefaAtiva)' + JSON.stringify(resolverTarefa(tarefaAtiva)), LOG.aviso, 'color:inherit')
             titulo.style.color = '#feb81c'
             function resolverTarefa(tarefaAtiva){
-                console.log('%c[Rota PJE]%c 58' + JSON.stringify(58), LOG.aviso, 'color:inherit')
+                //console.log('%c[Rota PJE]%c 58' + JSON.stringify(58), LOG.aviso, 'color:inherit')
                 let tarefaSistema = tarefasDoSistema.find(d=> d.id == tarefaAtiva)
                 if (tarefaSistema) return ('🤖 ' + tarefaSistema.label)
                 let tarefaUsuario = tarefas.find(d=> d.nome == tarefaAtiva)
@@ -91,8 +91,10 @@ async function novoAssistente() {
             let {numProc} = item
             console.log('%c[Rota PJE]%c numProc: ' + JSON.stringify(numProc), LOG.info, 'color:inherit')
             let ancestral = 'fila_' + numProc.replace(/\.?\-?/g, '')
+            let itemId = 'fila_' + numProc.replace(/\.?\-?/g, '')
+            if (document.getElementById(itemId)) continue
             let div = criaDiv({
-                id: 'fila_' + numProc.replace(/\.?\-?/g, ''),
+                id: itemId,
                 ancestral: 'divFila',
                 rowColumn: 'row'
             })
@@ -200,26 +202,42 @@ async function novoAssistente() {
     }
     async function abrirProcessoFila(numProc) {
         // mandar sinal para fechar todas as janelas
-        let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc})
-        if (!dadosBasicos.sucesso){
-            confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
-            return
-        }
+        
+        await armazenar({rotapje_fecharJanelas: true})
+        
+        // obtém informações do armazenamento
+
         let armazenamento = await obterArmazenamento(['rotapje_dados_orgaos_julgadores', 'tarefaAtiva', 'tarefas', 'rotapje_ultimaOrigem'])
         let orgaosJulgadores = armazenamento?.rotapje_dados_orgaos_julgadores || null
         let tarefaAtiva = armazenamento?.tarefaAtiva || null
         let tarefas = armazenamento?.tarefas || null
-        let rotapje_ultimaOrigem = armazenamento?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br/'
+        let rotapje_ultimaOrigem = armazenamento?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br'
+        
+        // obtém dados do processo, e confirma a OJ para posterior troca, se necessário
+        
+        let dadosBasicos = await requisicoesAssistente({requisicao: 'dadosBasicos', numProc})
+        if (!dadosBasicos.sucesso){
+            console.log('%c[Rota PJE]%c dadosBasicos' + JSON.stringify(dadosBasicos), 'background:#ffb730;color:black', 'color:inherit')
+            confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
+            return
+        }
         if (!orgaosJulgadores){
+            console.log('%c[Rota PJE]%c orgaosJulgadores' + JSON.stringify(orgaosJulgadores), 'background:#ffb730;color:black', 'color:inherit')
             confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
         }
         let processo = await requisicoesAssistente({requisicao: 'processo', id: dadosBasicos?.dados[0].id})
         if (!processo.sucesso){
+            console.log('%c[Rota PJE]%c processo' + JSON.stringify(processo), 'background:#ffb730;color:black', 'color:inherit')
             confirm('Ocorreu um erro. Verifique se está conectado ao PJE, atualize a página e tente novamente.', 4)
             return
         }
         let orgaoJulgador = processo?.dados?.orgaoJulgador
+        console.log('%c[Rota PJE]%c orgaoJulgador' + JSON.stringify(orgaoJulgador), LOG.info, 'color:inherit', orgaoJulgador)
+        console.log('%c[Rota PJE]%c orgaosJulgadores' + JSON.stringify(orgaosJulgadores), LOG.info, 'color:inherit', orgaosJulgadores)
+        
+        // se precisar trocar o perfil, lança uma promise para ser resolvida posteriormente aguardando a troca de perfil na janela de detalhes
+        
         let perfilTrocar = null
         if (!String(orgaoJulgador?.id).includes(String(orgaosJulgadores?.id))){
             perfilTrocar = orgaoJulgador?.id
@@ -236,18 +254,30 @@ async function novoAssistente() {
                 })
             })
         }
+
+        // armazena a execução, e o fechamento de janelas
+
         let execucao = Date.now()
-        await armazenar({rotapje_execucaoAtual: execucao})
-        let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
-        console.log('%c[Rota PJE]%c tarefa: ' + JSON.stringify(tarefa), LOG.info, 'color:inherit')
+        await armazenar({rotapje_execucaoAtual: execucao, rotapje_fecharJanelas: false})
+
+        // abre a url de detalhes primeiro e aguarda a resposta da troca de perfil, se o caso
+        
         let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
         let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('telaCheia')
         let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva) + '&rotapje_janela=detalhes' + complementoPerfil
-        //let url = new URL(location.href); // ou new URL("https://exemplo.com/?a=1&b=2")
-        //let params = Object.fromEntries(url.searchParams);
-        
         abrirURL({url, largura, altura, horizontal, vertical})
+        if (aguardar) await aguardar
         
+        // busca a tarefa ativa e os slots
+        
+        let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
+        for (let slot of tarefa.slots){
+            let urlSlot = definirURLDoSlot(slot?.tipo)
+            console.log('%c[Rota PJE]%c slot' + JSON.stringify(slot), LOG.info, 'color:inherit', slot)
+        }
+
+        
+
         function calcularDimensoesDaJanela(modo){
             let alturaTela = window.screen.availHeight
             let larguraTela = window.screen.availWidth
@@ -291,11 +321,17 @@ async function novoAssistente() {
             ]
             return modos.find(d=> d.nome == modo).dimensoes
         }
+        function definirURLDoSlot(tipo){
+            let urls = [
+                {
+                    
+                }
+            ]
+        }
 
         
     }
     async function irParaAOJDoProcesso(orgaoJulgador) {
-        console.log('%c[Rota PJE]%c orgaoJulgador: ' + JSON.stringify(orgaoJulgador), LOG.info, 'color:inherit', orgaoJulgador)
         let perfis = await requisicoesAssistente({requisicao: 'perfis'})
         if (!perfis.sucesso) return null
         let dados = perfis?.dados
@@ -303,14 +339,9 @@ async function novoAssistente() {
         if (!perfil) return null
         let body = {id_perfil: perfil.idPerfil}
         let troca = await requisicoesAssistente({requisicao: 'perfisTrocar', body})
-        console.log('%c[Rota PJE]%c troca.sucesso: ' + JSON.stringify(troca), LOG.info, 'color:inherit')
-        console.log('%c[Rota PJE]%c perfil: ' + JSON.stringify(perfil), LOG.info, 'color:inherit')
         alert('irParaAOJDoProcesso')
     }
     async function acoesFila(parametro, checks) {
-        console.log('%c[Rota PJE]%c parametro' + JSON.stringify(parametro), LOG.aviso, 'color:inherit')
-        console.log('%c[Rota PJE]%c checks' + JSON.stringify(checks), LOG.aviso, 'color:inherit')
-        console.log('%c[Rota PJE]%c 173' + JSON.stringify(173), LOG.aviso, 'color:inherit', document.getElementById(checks[0]))
         if (parametro == 'remover_selecionados'){
             let checksSelecionados = checks.filter(d => 
                 document.getElementById(d).dataset.marcado == 1

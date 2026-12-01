@@ -219,9 +219,11 @@ async function iniciar(){
 
 	btnSalvarNome.addEventListener('click', () => {
 		let nome = inputNomeTarefa.value.trim()
+		console.log('%c[Rota PJE]%c nome' + JSON.stringify(nome), 'background:#ffb730;color:black', 'color:inherit')
 		if(!nome){ mostrarStatus(statusTarefa,'Nome não pode estar vazio.','#e74c3c'); return }
 		if(tarefas.some(d => d.nome == nome)){ mostrarStatus(statusTarefa,'Já existe uma tarefa com esse nome.','#e74c3c'); return }
-		tarefas.push = catalogo_tarefaPadrao(nome)
+		tarefas.push(catalogo_tarefaPadrao(nome))
+		console.log('%c[Rota PJE]%c tarefas' + JSON.stringify(tarefas), 'background:#ffb730;color:black', 'color:inherit')
 		nomeAtivo     = nome
 		_popularSelectTarefas()
 		_carregarTarefaAtiva()
@@ -565,7 +567,7 @@ async function iniciar(){
 	}
 
 	function _carregarTarefaAtiva(){
-		if(!nomeAtivo || !tarefas.find(d=> d.nome == nomeAtivo).nome) return
+		if(!nomeAtivo || !tarefas.find(d=> d.nome == nomeAtivo)?.nome) return
 		let t = tarefas.find(d=> d.nome == nomeAtivo)
 		selTarefa.value           = nomeAtivo
 		inputTarefaUnica.value    = t.tarefaUnica || ''

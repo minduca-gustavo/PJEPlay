@@ -101,6 +101,7 @@ var JANELA = {
 	pautaAudiencias:        /\/pjekz\/pauta-audiencias/,
 	atasAudiencias:         /\/pjekz\/atas-audiencias/,
 	aud:                    /\/aud\/#\/audiencia/,
+	quadro:                 /\/pjekz\/quadro-avisos/,
 	gim:					/\/pjekz\/painel\/gim\/?$/i,
 	gimAssinarTodos: 		/\/pjekz\/painel\/gim\/todos\/oj\/\d*\/lista-processos\?assinarTodos=true/
 }
@@ -382,20 +383,21 @@ let USUARIO = {
 	perfil: null
 }
 
-let paginasConfereUSUARIO = [
-	'.jus.br/pjekz/painel',
-	'.jus.br/pjekz/pdpj',
-	'.jus.br/pjekz/comunicacoesprocessuais',
-	'.jus.br/pjekz/configuracao',
-	'.jus.br/pjekz/escaninho',
-	'.jus.br/pjekz/atas-audiencias',
-	'.jus.br/pjekz/pauta-audiencias',
-	'.jus.br/gigs/meu-painel',
-	'.jus.br/gigs/relatorios',
-	'.jus.br/exe-pje'
-]
 
 async function identificaUsuario(){
+	let paginasConfereUSUARIO = [
+		'.jus.br/pjekz/painel',
+		'.jus.br/pjekz/pdpj',
+		'.jus.br/pjekz/comunicacoesprocessuais',
+		'.jus.br/pjekz/configuracao',
+		'.jus.br/pjekz/escaninho',
+		'.jus.br/pjekz/atas-audiencias',
+		'.jus.br/pjekz/pauta-audiencias',
+		'.jus.br/gigs/meu-painel',
+		'.jus.br/gigs/relatorios',
+		'.jus.br/exe-pje',
+		'pjekz/quadro-avisos/'
+	]
 	if(!paginasConfereUSUARIO.some(p => LOCAL.includes(p))) return
 	await aguardarElemento('.nome-usuario')
 	await suspender()

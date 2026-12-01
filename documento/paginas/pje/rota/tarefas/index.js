@@ -198,6 +198,8 @@ async function catalogo_garantirTarefaAtiva(){
     if (!Array.isArray(tarefas)){
         let tarefasNovo = []
         for(let [chave, valor] of Object.entries(tarefas)){
+            let slotsSemDetalhes = valor.slots.filter(d=> !d.tipo.includes('detalhes'))
+            valor.slots = slotsSemDetalhes
             tarefasNovo.push({nome: chave, ...valor})
         }
         console.log('aqui tarefasNovo', tarefasNovo)

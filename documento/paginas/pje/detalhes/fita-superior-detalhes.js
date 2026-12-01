@@ -417,26 +417,25 @@ async function irParaAOJDesteProcessoCriaBotao() {
     estiloBotaoFitaSuperior(botaoTarefa)
 }
 
-async function irParaAOJDesteProcesso() {
-    let id = location.href.match(/\/pjekz\/processo\/(\d+)\/detalhe/)?.[1]
-    let dados = await buscarProcesso(id)
-    let oj = dados?.orgaoJulgador?.id || null
-    if(!oj) {
-        rota_avisoTemporario('Ocorreu um erro.', 'erro', 4000)
-        return
+async function irParaAOJDesteProcesso(idOj = null, recarrega = true) {
+    if(!idOj){
+        let id = location.href.match(/\/pjekz\/processo\/(\d+)\/detalhe/)?.[1]
+        let dados = await buscarProcesso(id)
+        idOj = dados?.orgaoJulgador?.id || null
+        if(!idOj) {
+            rota_avisoTemporario('Ocorreu um erro.', 'erro', 4000)
+            return
+        }
     }
-    //if(document.querySelector('pje-cabecalho-processo').textContent.includes(dados?.orgaoJulgador?.descricao)) {
-    //    rota_avisoTemporario('Você já está na OJ deste processo.', 'info', 4000)
-    //    return
-    //}
     let perfis = await rota_fetch(location.origin + '/pje-seguranca/api/token/perfis')
-    //console.log('%c[Rota PJE]%c perfis' + JSON.stringify(perfis), LOG.info, 'color:inherit')
-    //return
-    let perfil = perfis.find(el => el.idOrgaoJulgador === oj)
+    let perfil = perfis.find(el => el.idOrgaoJulgador == idOj)
     if (!perfil) {
-        rota_avisoTemporario('Ocorreu um erro.', 'erro', 4000)
+        console.log('%c[Rota PJE]%c perfis' + JSON.stringify(perfis), LOG.info, 'color:inherit', perfis)
+        rota_avisoTemporario('Ocorreu um erro. Perfil.', 'erro', 4000)
         return
     }
+
+
     await fetch(location.origin + '/pje-seguranca/api/token/perfis/trocar', {
         method: 'POST',
         mode: 'cors',
@@ -446,9 +445,11 @@ async function irParaAOJDesteProcesso() {
             'Accept': 'application/json, text/plain, */*',
             'X-XSRF-TOKEN': cookie_obter('Xsrf-Token') || cookie_obter('XSRF-TOKEN'),
         },
-        body: JSON.stringify({ id_perfil: perfil.idPerfil })
+        body: JSON.stringify({ id_perfil: typeof perfil == 'string' ? perfil : perfil.idPerfil })
     })
-    window.location.reload()
+    if (recarrega){
+        window.location.reload()
+    }
 }
 
 // ___________________________________________________

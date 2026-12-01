@@ -52,13 +52,28 @@ async function otimizar(){
 async function novoAssistenteAoAbrir(){
 	let url = new URL(location.href)
 	let params = Object.fromEntries(url.searchParams)
-	if (params.rotapje_novoAssistente == 'true'){
+	if (params.rotapje_novoAssistente == 'true' && !window.name.includes('rotapje_novoAssistente')){
 		window.name = JSON.stringify(params)
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
 	let novo = JSON.parse(window.name)
-        if (novo?.rotapje_perfilTrocar){
+	novo = acertarValores(novo)
+	// garante OJ se estiver trocada
+    if (novo?.rotapje_perfilTrocar){
+		let idOj = novo?.rotapje_perfilTrocar
+		novo.rotapje_perfilTrocar = false
+		window.name = JSON.stringify(novo)
+		irParaAOJDesteProcesso(novo?.idOj)
     }
+	// dupla garantia
+	await aguardarElemento('pje-timeline')
+	await suspender()
+	if (!document.querySelector('.texto-tarefa-processo')){
+		novo.rotapje_perfilTrocar = false
+		window.name = JSON.stringify(novo)
+		irParaAOJDesteProcesso()
+	}
+	await armazenar({rota_trocaPerfil: true})
 	let mFuncoes = {
 
 	}
@@ -68,4 +83,16 @@ async function novoAssistenteAoAbrir(){
 		}
 	]
 	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
+	function acertarValores(objeto){
+		let resultado = {}
+		for(let [chave, valor] of Object.entries(objeto)){
+			console.log('%c[Rota PJE]%c chave' + JSON.stringify(chave), LOG.info, 'color:inherit')
+			console.log('%c[Rota PJE]%c valor' + JSON.stringify(valor), LOG.info, 'color:inherit')
+			if (valor == 'true') {resultado[chave] = true; continue}
+			if (valor == 'false') {resultado[chave]= false; continue}
+			if (Number(valor)) {resultado[chave]= Number(valor); continue}
+			resultado[chave]= valor
+		}
+		return resultado
+	}
 }

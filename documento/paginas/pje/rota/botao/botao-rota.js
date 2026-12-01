@@ -1079,7 +1079,7 @@ async function enfileirar(telaOuLista){
 		return js
 	})?.seletor ?? 'pje-descricao-processo [role="link"]'
 	console.log('%c[Rota PJE]%c seletor: ' + JSON.stringify(seletor), LOG.info, 'color:inherit')
-	let processos = [...document.querySelectorAll(seletor)].map(d=> d.textContent.match(ROTA_REGEX_CNJ)[0]).filter(d => !!d)
+	let processos = [...document.querySelectorAll(seletor)].filter(d=> d.textContent.match(ROTA_REGEX_CNJ)).map(d=> d.textContent.match(ROTA_REGEX_CNJ)[0])
 	if (!processos.length){
 		rota_avisoObrigatorio ('Não foram encontrados processos na tela', 2)
 		return
