@@ -157,6 +157,7 @@ async function novoAssistente() {
                 } else {
                     bot.dataset.marcado = 1
                     trocarCorDoBotao(bot, '#81d55a', '#51a851')
+                    armazenar({rotapje_filaPosicao: bot.dataset.processo})
                     abrirProcessoFila(bot.dataset.processo)
                 }
                 alternaCheckBox(botao, ...botFilas)
@@ -233,7 +234,7 @@ async function novoAssistente() {
             return
         }
         let orgaoJulgador = processo?.dados?.orgaoJulgador
-        console.log('%c[Rota PJE]%c orgaoJulgador' + JSON.stringify(orgaoJulgador), LOG.info, 'color:inherit', orgaoJulgador)
+        console.log('%c[Rota PJE]%c processo' + JSON.stringify(processo), LOG.info, 'color:inherit', orgaoJulgador)
         console.log('%c[Rota PJE]%c orgaosJulgadores' + JSON.stringify(orgaosJulgadores), LOG.info, 'color:inherit', orgaosJulgadores)
         
         // se precisar trocar o perfil, lança uma promise para ser resolvida posteriormente aguardando a troca de perfil na janela de detalhes
@@ -264,7 +265,9 @@ async function novoAssistente() {
         
         let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
         let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('telaCheia')
-        let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva) + '&rotapje_janela=detalhes' + complementoPerfil
+        let janelaPje = '&rotapje_janela=detalhe'
+        let complementoUrl = '?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva) + complementoPerfil
+        let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe' + complementoUrl + janelaPje
         abrirURL({url, largura, altura, horizontal, vertical})
         if (aguardar) await aguardar
         
@@ -272,8 +275,12 @@ async function novoAssistente() {
         
         let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
         for (let slot of tarefa.slots){
-            let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id})
-            console.log('%c[Rota PJE]%c slot' + JSON.stringify(slot), LOG.info, 'color:inherit', slot)
+            await suspender(200)
+            let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc})
+            let janelaPje = '&rotapje_janela=' + slot?.tipo
+            let url = urlSlot + complementoUrl + janelaPje
+            let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(slot?.posicao || 'esquerda')
+            abrirURL({url, largura, altura, horizontal, vertical})
         }
 
         
@@ -281,23 +288,25 @@ async function novoAssistente() {
         function calcularDimensoesDaJanela(modo){
             let alturaTela = window.screen.availHeight
             let larguraTela = window.screen.availWidth
+            let multiplicadorLargura = 0.48
+            let multiplicadorAltura = 0.9
             let modos = [
                 {
                     nome: 'esquerda',
                     dimensoes: {
-                        largura: Math.floor(larguraTela * 0.45),
-                        altura: Math.floor(alturaTela * 0.8),
+                        largura: Math.floor(larguraTela * multiplicadorLargura),
+                        altura: Math.floor(alturaTela * multiplicadorAltura),
                         horizontal: 0,
-                        vertical: Math.floor((alturaTela - alturaTela * 0.8) / 2)
+                        vertical: Math.floor((alturaTela - alturaTela * multiplicadorAltura) / 2)
                     }
                 },
                 {
                     nome: 'direita',
                     dimensoes: {
-                        largura: Math.floor(larguraTela * 0.45),
-                        altura: Math.floor(alturaTela * 0.8),
-                        horizontal: Math.floor(larguraTela - larguraTela * 0.45),
-                        vertical: Math.floor((alturaTela - alturaTela * 0.8) / 2)
+                        largura: Math.floor(larguraTela * multiplicadorLargura),
+                        altura: Math.floor(alturaTela * multiplicadorAltura),
+                        horizontal: Math.floor(larguraTela - larguraTela * multiplicadorLargura),
+                        vertical: Math.floor((alturaTela - alturaTela * multiplicadorAltura) / 2)
                     }
                 },
                 {
@@ -321,97 +330,83 @@ async function novoAssistente() {
             ]
             return modos.find(d=> d.nome == modo).dimensoes
         }
-        async function definirURLDoSlot(tipo, {ultimaOrigem, idProc}){
+        async function definirURLDoSlot(tipo, {ultimaOrigem, idProc, numProc}){
+            console.log('%c[Rota PJE]%c idProc: ' + JSON.stringify(idProc), 'background:#ffb730; color:black', 'color:inherit')
             
             let urls = [
                 {
                     tipo: 'tarefa',
-                    requerTarefa: true,
-                    montarUrl: (id, idTarefa) =>
+                    montarUrl: ({id, idTarefa}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/tarefa/' + idTarefa,
                 },
                 {
                     tipo: 'pericias',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/pericias',
                 },
                 {
                     tipo: 'gigs',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/gigs/abrir-gigs/' + id,
                 },
                 {
                     tipo: 'anexar_documentos',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/documento/anexar',
                 },
                 {
                     tipo: 'audiencias_e_sessoes',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/audiencias-sessoes',
                 },
                 {
                     tipo: 'bndt',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/bndt',
                 },
                 {
                     tipo: 'calculo',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/detalhe/calculo',
                 },
                 {
                     tipo: 'comunicacoes_e_expedientes',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/comunicacoesprocessuais/minutas',
                 },
                 {
                     tipo: 'homologacaoAcordo',
-                    requerTarefa: false,
-                    montarUrl: (id, docId) =>
+                    montarUrl: ({id, docId}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + docId + '/conteudo',
                 },
                 {
                     tipo: 'obrigacao_de_pagar',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/obrigacao-pagar/' + id,
                 },
                 {
                     tipo: 'pagamento',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/pagamento/' + id,
                 },
                 {
                     tipo: 'retificaAutuacao',
-                    requerTarefa: false,
-                    montarUrl: (id) =>
+                    montarUrl: ({id}) =>
                         ultimaOrigem + '/pjekz/processo/' + id + '/retificar',
                 },
                 {
                     tipo: 'sif',
-                    requerTarefa: false,
-                    montarUrl: (numProc) =>
+                    montarUrl: ({numProc}) =>
                         ultimaOrigem + '/sif/consultar/' + numProc + '/saldo'
                 },
                 {
                     tipo: 'siscondj',
-                    requerTarefa: false,
-                    montarUrl: (numProc) =>
+                    montarUrl: ({numProc}) =>
                         'https://siscondj.trt15.jus.br/portaltrt15/pages/movimentacao/conta/new?numeroDoProcesso=' + numProc
                 },
                 {
                     tipo: 'documento',
-                    requerTarefa: false,
-                    montarUrl: (id, _idTarefa, extra, docs) => {
+                    montarUrl: ({id, _idTarefa, extra, docs}) => {
                         if(!docs || !docs.length) return null
                         return docs.map(d =>
                             ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d.id + '/conteudo'
@@ -420,23 +415,37 @@ async function novoAssistente() {
                 },
                 {
                     tipo: 'nao_apreciados',
-                    requerTarefa: false,
-                    montarUrl: (id, docs) => {
+                    montarUrl: ({id, docs}) => {
                         if(!docs || !docs.length) return null
                         return docs.map(d =>
-                            location.origin + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
+                            ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
                         )
                     },
                 },
             ]
             let tipoSelecionado = urls.find(d=> d?.tipo == tipo)
             let complementoTarefa = null
-            if (tipoSelecionado?.requerTarefa){
-                let tarefaMaisRecente = await requisicoesAssistente({requisicao: processo, complemento: '/tarefas?maisRecente=true'})
-                if (!tarefaMaisRecente.sucesso) return null
-                let tarefa = Array.isArray(tarefaMaisRecente) ? tarefaMaisRecente[0] : tarefaMaisRecente
-
+            if (tipoSelecionado?.tipo == 'tarefa'){
+                let tarefaMaisRecente = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/tarefas?maisRecente=true'})
+                if (!tarefaMaisRecente?.sucesso) return null
+                let tarefa = Array.isArray(tarefaMaisRecente.dados) ? tarefaMaisRecente.dados[0] : tarefaMaisRecente.dados
+                console.log('%c[Rota PJE]%c tarefa: ' + JSON.stringify(tarefa), 'background:#ffb730; color:black', 'color:inherit')
+                let recursos = await requisicoesAssistente({requisicao: 'token', complemento: '/permissoes/recursos/' + tarefa.nomeRecurso})
+                console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), 'background:#ffb730; color:black', 'color:inherit')
+                if (!recursos?.sucesso) return null
+                complementoTarefa = tarefa?.idTarefa + recursos?.dados.split('{idTarefa}')?.[1]
+                return tipoSelecionado?.montarUrl({id: idProc, idTarefa: complementoTarefa})
             }
+            if (tipoSelecionado?.tipo == 'homologacaoAcordo'){
+                return
+            }
+            if (tipoSelecionado?.tipo == 'documento'){
+                return
+            }
+            if (tipoSelecionado?.tipo == 'nao_apreciados'){
+                return
+            }
+            return tipoSelecionado?.montarUrl({id: idProc, numProc})
         }
 
         
@@ -478,7 +487,7 @@ async function novoAssistente() {
             ancestral: 'rota-rodape_proximoEncerrar',
             id: normalizar(sohTexto),
             texto: botao,
-            acao: () => proximoOuEncerrar(normalizar(sohTexto))
+            acao: async () => await proximoOuEncerrar(normalizar(sohTexto))
         })
     }
 
@@ -492,8 +501,16 @@ async function novoAssistente() {
         
     }
 
-    function proximoOuEncerrar(){
-
+    async function proximoOuEncerrar(escolha){
+        if (escolha == 'proximo'){
+            let armazenamento = await obterArmazenamento(['rotapje_filaPosicao'])
+            let posicao = armazenamento?.rotapje_filaPosicao || null
+            if (!posicao) return
+            
+        } else {
+            await armazenar({rotapje_fecharJanelas: true})
+            return
+        }
     }
 
     function rotinaFinalizar(){
@@ -534,11 +551,15 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
         {
             tipo: 'perfis',
             url: link.apis.perfis
-        }
+        },
+        {
+            tipo: 'token',
+            url: link.apis.token
+        },
     ]
     let tipo = tipos.find(d=> d.tipo == requisicao) || null
     if (!tipo) return null
-    console.log('%c[Rota PJE]%c tipo: ' + JSON.stringify(tipo), LOG.info, 'color:inherit')
+    console.log('%c[Rota PJE]%c tipo?.url + complemento: ' + JSON.stringify(tipo?.url + complemento), 'background:#ffb730; color:black', 'color:inherit')
     //if (tipo?.tipo == 'perfisTrocar') return
 
     let configuracao = tipo?.body ? {

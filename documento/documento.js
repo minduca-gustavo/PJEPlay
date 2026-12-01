@@ -56,6 +56,12 @@ async function novoAssistenteAoAbrir(){
 		window.name = JSON.stringify(params)
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
+	NAVEGADOR.storage.onChanged.addListener(function ouvirDados(mudancas) {
+		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
+			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
+			window.close()
+		}
+	})
 	let novo = JSON.parse(window.name)
 	novo = acertarValores(novo)
 	// garante OJ se estiver trocada
@@ -66,14 +72,21 @@ async function novoAssistenteAoAbrir(){
 		irParaAOJDesteProcesso(novo?.idOj)
     }
 	// dupla garantia
-	await aguardarElemento('pje-timeline')
-	await suspender()
-	if (!document.querySelector('.texto-tarefa-processo')){
-		novo.rotapje_perfilTrocar = false
-		window.name = JSON.stringify(novo)
-		irParaAOJDesteProcesso()
+	if (novo?.rotapje_janela == 'detalhe'){
+		await new Promise.race([
+			await aguardarElemento('pje-timeline'),
+			await suspender(2000)
+		])
+		await aguardarElemento('pje-timeline')
+		await suspender()
+		if (!document.querySelector('.texto-tarefa-processo')){
+			novo.rotapje_perfilTrocar = false
+			window.name = JSON.stringify(novo)
+			irParaAOJDesteProcesso()
+		}
+		await armazenar({rota_trocaPerfil: true})
 	}
-	await armazenar({rota_trocaPerfil: true})
+
 	let mFuncoes = {
 
 	}

@@ -280,12 +280,12 @@ function _rota_criarBotaoDOM(id){
 
 	// Cliques
 	zTela.addEventListener('click',   e => {
-		if(location.href.includes('pje-web-hm')){
+		//if(location.href.includes('pje-web-hm')){
 			enfileirar('tela')
 			return
-		}
-		e.stopPropagation()
-		_rota_aoClicarTela() 
+		//}
+		//e.stopPropagation()
+		//_rota_aoClicarTela() 
 
 	})
 	zLista.addEventListener('click',  e => {
@@ -897,10 +897,10 @@ function _rota_aoClicarLista(btnRef){
 		}
 
 		_rota_fecharPainelLista()
-		if (location.href.includes('pje-web-hm')){
+		//if (location.href.includes('pje-web-hm')){
 			enfileirar(fila)
 			return
-		}
+		//}
 
 		rota_avisoTemporario('▶ ' + fila.length + ' processo(s) na lista. Iniciando…', 'info', 4000)
 		rota_iniciarFluxo({ fila })
@@ -1087,7 +1087,7 @@ async function enfileirar(telaOuLista){
 	let fila = processos.map(d=> {return {numProc: d}})
 	armazenarFilaEAbrirAssistente(fila)
 	async function armazenarFilaEAbrirAssistente(fila) {
-		armazenar({rotapje_fila: fila, rotapje_filaPosicao: 0})
+		armazenar({rotapje_fila: fila, rotapje_filaPosicao: fila[0].numProc})
 		let sistemaArmazenado = await obterArmazenamento('tarefaAtivaIsSistema')
 		let sistema = sistemaArmazenado?.tarefaAtivaIsSistema || false
 		let url = extensao_raiz('navegador/paginas/novoAssistente/assistente.htm')
