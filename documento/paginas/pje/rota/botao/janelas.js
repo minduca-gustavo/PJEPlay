@@ -830,6 +830,7 @@ async function rota_processarCursor(slots, tarefaUnica, temporizador){
 // ── Widget nota+botões injetado nas janelas filhas ─────────────
 
 async function rota_injetarWidget(ctxSalvo = null){
+	console.log('%c[Rota PJE]%c 833 widget' + JSON.stringify(833), LOG.info, 'color:inherit')
 	let sessao, tarefaUnica, numProc, slotIndex, nomeTarefa,
 	    totalJanelas, widgetParams, temporizador, posSalva
 	

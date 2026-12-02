@@ -141,6 +141,17 @@ async function novoAssistente() {
             botFila.dataset.processo = numProc
             trocarCorDoBotao(botFila, '#dddddd', '#999999')
             
+            let anotacao = criaTexto({
+                id: ancestral + '_anotacao',
+                ancestral,
+                texto: '',
+                // acao: () => alert('Armazenar o novo da fila e recriar')
+            })
+            anotacao.style.padding = '2px 4px'
+            anotacao.style.borderRadius = '6px'
+            anotacao.dataset.processoAnotacao = numProc
+            
+            
             criaTooltip({
                 id: ancestral + '_fila_tip',
                 texto: 'Executar este',
@@ -503,10 +514,23 @@ async function novoAssistente() {
 
     async function proximoOuEncerrar(escolha){
         if (escolha == 'proximo'){
-            let armazenamento = await obterArmazenamento(['rotapje_filaPosicao'])
+            let armazenamento = await obterArmazenamento(['rotapje_filaPosicao', 'rotapje_fila'])
+            let fila = armazenamento?.rotapje_fila || []
             let posicao = armazenamento?.rotapje_filaPosicao || null
-            if (!posicao) return
-            
+            if (!posicao || !fila.length) return
+            let filaPos = fila.findIndex(d => d.numProc == posicao)
+            if (fila.filaPos.anotacao){
+                let divFila = document.getElementById('divFila')
+                let anotacao = [...divFila.querySelectorAll('div')].find(d => d?.dataset?.processoAnotacao == posicao)
+                anotacao.textContent = '📒'
+                criaTooltip({
+                    id: 'anotacao_' + posicao.replace(/\.\-/g,'') + '_tip',
+                    texto: filaPos.anotacao,
+                    elemento: anotacao
+                })
+            }
+            let proximo = fila[filaPos + 1].numProc
+            abrirProcessoFila(proximo)
         } else {
             await armazenar({rotapje_fecharJanelas: true})
             return
