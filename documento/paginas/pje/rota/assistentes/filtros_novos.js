@@ -493,6 +493,67 @@ async function criaWidgetfiltrosNovos(ancestral) {
                 }
             },
             {
+                id: idg(secao, 'botao', 'listagem_tarefa'),
+                texto: 'Busca menores na data da autuação',
+                inputs: [
+                    {
+                        id: idg(secao, 'input', 'listagem_tarefa_nome'),
+                        textoEmCima: 'Nome da tarefa (ou TODAS)',
+                        placeholder: 'TODAS',
+                        tipoInput: 'criaInput',
+                    }
+                ],
+                funcao: async (valores, ancestral) => {
+                    let valorTarefa = valores[0]?.trim() || 'TODAS'
+                    let idsx = [], tx = []
+                    let tarefas = await rota_fetch(location.origin + '/pje-comum-api/api/tarefas/ativas?presenteEmProcesso=true')
+                    if (valorTarefa !== 'TODAS') {
+                        tarefas = [tarefas.find(t => t.nome.toLowerCase() === valorTarefa.toLowerCase())]
+                    }
+                    // Único estágio de rede: para cada tarefa (etapa), percorre
+                    // suas páginas (filtrando). Só se aplica quando "TODAS".
+                    for (let it = 0; it < tarefas.length; it++) {
+                        let tarefaNome = tarefas[it]?.nome
+                        if (!tarefaNome?.toLowerCase().includes('arquiv' || 'cartas devolvidas')) {
+                            let etapaTexto = tarefas.length > 1 ? (it + 1) + '/' + tarefas.length : 0
+                            let tarefa = await resolverTarefa(tarefaNome)
+                            if (!tarefa) continue
+                            let r = await buscarProcessosPorTarefaPagina(tarefa.id, 1)
+                            atualizar_contador(ancestral, etapaTexto, '1/' + r.paginas)
+                            idsx.push(...r.ids); tx.push(...r.t)
+                            for (let pagina = 2; pagina <= r.paginas; pagina++) {
+                                atualizar_contador(ancestral, etapaTexto, pagina + '/' + r.paginas)
+                                let rp = await buscarProcessosPorTarefaPagina(tarefa.id, pagina)
+                                idsx.push(...rp.ids); tx.push(...rp.t)
+                            }
+                        }
+                    }
+                    if (!idsx.length) return 'Nenhum processo encontrado.'
+                    let d = []
+                    for (let i = 0; i < idsx.length; i++) {
+                        let partes = buscarProcesso(idsx[i], '/partes') || {}
+                        let menores = []
+                        for (let parte of Object.entries(partes)){
+                            let menor = parte.find(p=> (new Date(tx[i]?.autuadoEm) - new Date(p?.pessoaFisica?.dataNascimento)) / (1000 * 60 * 60 * 24 * 365) < 18).map(d=> d?.nome)
+                            if (menor.length){
+                                menores.push(menor)
+                            }
+                        }
+                        d.push({
+                            Id:             idsx[i] || '',
+                            Processo:       tx[i]?.numero || '',
+                            Tipo:           tx[i]?.descricaoClasseJudicial || '',
+                            Reclamada:      tx[i]?.reu   || '',
+                            Reclamante:     tx[i]?.autor || '',
+                            'Autuadoem':    (new Date(tx[i]?.autuadoEm).toLocaleDateString('pt-BR')) || '',
+                            'Há Menores?':  menores.length ? 'SIM' : 'NÃO',
+                            'Menores':      menores.length ? menores.join(', ') : ''
+                        })
+                    }
+                    return d
+                }
+            },
+            {
                 id: idg(secao, 'botao', 'recebimento_execucao'),
                 texto: 'Lista processos na tarefa Recebimento em fase de execução, separando entre OJs',
                 inputs: [
