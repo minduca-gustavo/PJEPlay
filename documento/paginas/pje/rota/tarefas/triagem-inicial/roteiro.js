@@ -112,7 +112,7 @@ async function triagem_inicial_enviarParaRoteiroAssistente(){
     let peticaoInicialId = timeline[timeline.length - 1]?.idUnicoDocumento || ''
     let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
     let salaJuizes = []
-    let sala = juizSimetriaPeloGig ? salas.find(sala => sala?.nome.includes(juizSimetriaPeloGig.toUpperCase())) : null
+    let sala = juizSimetriaPeloGig ? salas.find(sala => normalizar(sala?.nome).includes(normalizar(juizSimetriaPeloGig))) : null
     console.log('%c[Rota PJE]%c sala 106: ' + JSON.stringify(sala), LOG.rosa, 'color:inherit')
     console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), LOG.rosa, 'color:inherit')
     let horariosVagos = []
