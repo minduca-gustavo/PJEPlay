@@ -139,15 +139,16 @@ async function novoAssistente() {
             botFila.style.cursor = 'pointer'
             botFila.dataset.marcado = 0
             botFila.dataset.processo = numProc
+            botFila.classList.add('botaoFila')
             trocarCorDoBotao(botFila, '#dddddd', '#999999')
             
             let anotacao = criaTexto({
                 id: ancestral + '_anotacao',
                 ancestral,
                 texto: '',
-                // acao: () => alert('Armazenar o novo da fila e recriar')
             })
             anotacao.style.padding = '2px 4px'
+            anotacao.style.cursor = 'default'
             anotacao.style.borderRadius = '6px'
             anotacao.dataset.processoAnotacao = numProc
             
@@ -216,6 +217,19 @@ async function novoAssistente() {
         // mandar sinal para fechar todas as janelas
         
         await armazenar({rotapje_fecharJanelas: true})
+        await armazenar({rotapje_proximoEncerrar: false})
+        await suspender()
+        NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
+            let mudanca = mudancas['rotapje_proximoEncerrar']?.newValue
+            console.log('%c[Rota PJE]%c mudanca' + JSON.stringify(mudanca), LOG.info, 'color:inherit')
+            if (typeof mudanca == 'string') {
+                NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
+                let armazenamento = await obterArmazenamento('rotapje_proximoEncerrar')
+                //console.log('%c[Rota PJE]%c 224' + JSON.stringify(224), LOG.info, 'color:inherit', armazenamento)
+                let parametro = armazenamento?.rotapje_proximoEncerrar || null
+                proximoOuEncerrar(parametro)
+            }
+        })
         
         // obtém informações do armazenamento
 
@@ -513,24 +527,31 @@ async function novoAssistente() {
     }
 
     async function proximoOuEncerrar(escolha){
+        console.log('%c[Rota PJE]%c escolha' + JSON.stringify(escolha), LOG.info, 'color:inherit')
         if (escolha == 'proximo'){
             let armazenamento = await obterArmazenamento(['rotapje_filaPosicao', 'rotapje_fila'])
             let fila = armazenamento?.rotapje_fila || []
+            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', fila)
             let posicao = armazenamento?.rotapje_filaPosicao || null
+            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', posicao)
             if (!posicao || !fila.length) return
             let filaPos = fila.findIndex(d => d.numProc == posicao)
-            if (fila.filaPos.anotacao){
+            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', filaPos)
+            if (fila[filaPos].anotacao){
                 let divFila = document.getElementById('divFila')
                 let anotacao = [...divFila.querySelectorAll('div')].find(d => d?.dataset?.processoAnotacao == posicao)
                 anotacao.textContent = '📒'
                 criaTooltip({
                     id: 'anotacao_' + posicao.replace(/\.\-/g,'') + '_tip',
-                    texto: filaPos.anotacao,
+                    texto: fila[filaPos].anotacao,
                     elemento: anotacao
                 })
             }
             let proximo = fila[filaPos + 1].numProc
-            abrirProcessoFila(proximo)
+            armazenar({rotapje_filaPosicao: proximo})
+            let botao = [...document.querySelectorAll('.botaoFila')].find(d=> d.dataset.processo == proximo)
+            botao.click()
+            //abrirProcessoFila(proximo)
         } else {
             await armazenar({rotapje_fecharJanelas: true})
             return

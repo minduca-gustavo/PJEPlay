@@ -152,7 +152,7 @@ async function novoInjetarWidget({id}) {
 			id: idWidget + '_' + normalizar(botao.split(' ')[1]),
 			ancestral: idWidget + '_botoes',
 			texto: botao,
-			acao: () => proximoOuEncerrar(normalizar(botao.split(' ')[1]), idWidget + '_input')
+			acao: () => proximoOuEncerrarContent(normalizar(botao.split(' ')[1]), idWidget + '_input')
 		})
 		if (botao == '■ Encerrar'){
 			trocarCorDoBotao(bot, '#dddddd', '#aaaaaa')
@@ -160,13 +160,14 @@ async function novoInjetarWidget({id}) {
 		}
 		bot.style.width = '50%'
 	}
-	async function proximoOuEncerrar(proxOuEnc, idInput) {
+	async function proximoOuEncerrarContent(proxOuEnc, idInput) {
 		let valor = document.getElementById(idInput)?.value || ''
 		console.log('%c[Rota PJE]%c idInput' + JSON.stringify(idInput), LOG.info, 'color:inherit')
 		console.log('%c[Rota PJE]%c valor' + JSON.stringify(valor), LOG.info, 'color:inherit')
 		if (valor) {
 			await buscarFilaEAnotar(valor)
 		}
+		armazenar({rotapje_proximoEncerrar: proxOuEnc})
 	}
 
 	async function buscarFilaEAnotar(valor){
