@@ -419,11 +419,11 @@ async function irParaAOJDesteProcessoCriaBotao() {
 
 async function irParaAOJDesteProcesso(idOj = null, recarrega = true) {
     if(!idOj){
-        let id = location.href.match(/\/pjekz\/processo\/(\d+)\/detalhe/)?.[1]
+        let id = location.pathname.match(/\/pjekz\/processo\/(\d+)\/detalhe$/)?.[1]
         let dados = await buscarProcesso(id)
         idOj = dados?.orgaoJulgador?.id || null
         if(!idOj) {
-            rota_avisoTemporario('Ocorreu um erro.', 'erro', 4000)
+            rota_avisoTemporario('Ocorreu um erro. Id.', 'erro', 4000)
             return
         }
     }

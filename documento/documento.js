@@ -75,13 +75,14 @@ async function novoAssistenteAoAbrir(){
 		window.name = JSON.stringify(novo)
 		irParaAOJDesteProcesso(novo?.idOj)
     }
+	console.log('%c[Rota PJE]%c novo 78:' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 	// dupla garantia
 	if (novo?.rotapje_janela == 'detalhe'){
+		console.log('%c[Rota PJE]%c novo?.rotapje_janela' + JSON.stringify(novo?.rotapje_janela), LOG.info, 'color:inherit')
 		await Promise.race([
 			await aguardarElemento('pje-timeline'),
 			await suspender(2000)
 		])
-		await aguardarElemento('pje-timeline')
 		await suspender()
 		if (!document.querySelector('.texto-tarefa-processo')){
 			novo.rotapje_perfilTrocar = false
