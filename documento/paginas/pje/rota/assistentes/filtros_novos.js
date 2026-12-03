@@ -1608,10 +1608,12 @@ async function criaWidgetfiltrosNovos(ancestral) {
                         let processo = dados?.numero || '-'
                         let autuacao = new Date(dados?.autuadoEm).toLocaleDateString('pt-BR') || '-'
                         d.push({
-                            Id:              idProcesso,
-                            Processo:        processo,
-                            Data_de_Autuacao: autuacao,
-                            Setor_atual:        dados?.orgaoJulgador?.descricao
+                            Id:                 idProcesso,
+                            Processo:           processo,
+                            Data_de_Autuacao:   autuacao,
+                            Setor_atual:        dados?.orgaoJulgador?.descricao,
+                            Fase:               dados?.faseProcessual,
+                            Classe:             dados?.classeJudicial?.descricao
                         })
                     }
                     return d.length ? d : 'Nenhum processo encontrado.'
