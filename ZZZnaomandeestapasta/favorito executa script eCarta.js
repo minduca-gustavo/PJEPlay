@@ -1,0 +1,1 @@
+javascript:(()=>{let tabelas = [...document.querySelectorAll('tbody')]; let tabela = tabelas[tabelas.length - 1]; let linhas = [...tabela.querySelectorAll('td [role="link"]')].filter(d=>d.textContent.includes('eCarta')); let texto = linhas.map(d=>d.textContent).join('\n'); navigator.clipboard.writeText(texto)})()

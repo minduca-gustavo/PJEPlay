@@ -14,7 +14,7 @@ async function novoAssistente() {
     window.addEventListener('focus', () => {
         criaFila(false, true)
 	})
-    
+    let textoContador = ''
     async function criaFila(primeiro = true, foco = false) {
         if (foco){
             await criaSecaoTarefa()
@@ -23,16 +23,17 @@ async function novoAssistente() {
         let dadosFila = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao']) || {}
         let fila = dadosFila?.rotapje_fila
         let posicao = dadosFila?.rotapje_filaPosicao
-        if (!fila.length) {
-            rotinaFinalizar()
-        }
-        
-    
         let corpo = document.getElementById('rota_corpo_assistente')
         corpo.replaceChildren('')
         corpo.style.overflowY = 'hidden'
         corpo.style.display = 'flex'
         corpo.style.flexDirection = 'column'
+        
+        if (!fila.length) {
+            await editarFila(null)
+            return
+        }
+
         let checks = []
         let divTarefa = criaDiv({
             id: 'corpoTarefa',
@@ -67,6 +68,14 @@ async function novoAssistente() {
             menu.addEventListener('change', () => trocaTarefa(document.getElementById(menu.id).value))
             //console.log('%c[Rota PJE]%c resolverTarefa(tarefaAtiva)' + JSON.stringify(resolverTarefa(tarefaAtiva)), LOG.aviso, 'color:inherit')
             titulo.style.color = '#feb81c'
+
+            let contador = criaSubTitulo({
+                id: 'contadorFila',
+                ancestral: 'corpoTarefa',
+                texto: textoContador
+            })
+            contador.style.color = '#feb81c'
+
             function resolverTarefa(tarefaAtiva){
                 //console.log('%c[Rota PJE]%c 58' + JSON.stringify(58), LOG.aviso, 'color:inherit')
                 let tarefaSistema = tarefasDoSistema.find(d=> d.id == tarefaAtiva)
@@ -192,7 +201,7 @@ async function novoAssistente() {
             ancestral: 'rota_corpo_assistente',
             rowColumn: 'row'
         })
-        let botoesFila = ['Remover selecionados', 'Remover todos', 'Copiar todos', 'Copiar selecionados', 'Nova fila']
+        let botoesFila = ['Remover selecionados', 'Remover todos', 'Copiar todos', 'Copiar selecionados', 'Editar fila']
         for (let botao of botoesFila){
             let removeEspacos = botao.replace(/\s/g, '_')
             let bot = criaBotaoAzul({
@@ -215,7 +224,10 @@ async function novoAssistente() {
     }
     async function abrirProcessoFila(numProc) {
         // mandar sinal para fechar todas as janelas
-        
+        let botoesFila = [...document.querySelectorAll('.botaoFila')]
+        let indice = botoesFila.findIndex(d=> d.dataset.processo == numProc)
+        document.getElementById('contadorFila').textContent = (indice + 1) + ' / ' + botoesFila.length
+        textoContador = (indice + 1) + ' / ' + botoesFila.length
         await armazenar({rotapje_fecharJanelas: true})
         await armazenar({rotapje_proximoEncerrar: false})
         await suspender()
@@ -291,8 +303,8 @@ async function novoAssistente() {
         let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
         let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('telaCheia')
         let janelaPje = '&rotapje_janela=detalhe'
-        let complementoUrl = '?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva) + complementoPerfil
-        let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe' + complementoUrl + janelaPje
+        let complementoUrl = '?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva)
+        let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe' + complementoUrl + janelaPje + complementoPerfil
         abrirURL({url, largura, altura, horizontal, vertical})
         if (aguardar) await aguardar
         
@@ -496,6 +508,9 @@ async function novoAssistente() {
             let checksSelecionados = checks.map(d=> document.getElementById(d).dataset.processo)
             removerDaFila(...checksSelecionados)
         }
+        if (parametro == 'editar_fila'){
+
+        }
     }
     criaDiv({
         id: 'rota-rodape_proximoEncerrar',
@@ -547,6 +562,12 @@ async function novoAssistente() {
                     elemento: anotacao
                 })
             }
+            console.log('%c[Rota PJE]%c filaPos' + JSON.stringify(filaPos), LOG.info, 'color:inherit')
+            console.log('%c[Rota PJE]%c fila.length' + JSON.stringify(fila.length), LOG.info, 'color:inherit')
+            if (filaPos + 1 == fila.length){
+                await armazenar({rotapje_fecharJanelas: true})
+                return
+            }
             let proximo = fila[filaPos + 1].numProc
             armazenar({rotapje_filaPosicao: proximo})
             let botao = [...document.querySelectorAll('.botaoFila')].find(d=> d.dataset.processo == proximo)
@@ -558,7 +579,17 @@ async function novoAssistente() {
         }
     }
 
-    function rotinaFinalizar(){
+    function editarFila(){
+        let ancestral = 'divEditarFila'
+        let div = criaDiv({
+            id: ancestral,
+            ancestral: 'rota_corpo_assistente'
+        })
+        
+        let input = criaInputAnotacao({
+            id: 'editarFila',
+            ancestral
+        })
         //rota_corpo_assistente
     }
 }
