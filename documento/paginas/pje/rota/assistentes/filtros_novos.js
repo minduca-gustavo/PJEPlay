@@ -271,6 +271,78 @@ async function criaWidgetfiltrosNovos(ancestral) {
                 }
             },
             {
+                id: idg(secao, 'botao', 'peritoNoPolo'),
+                texto: 'Diz se tem intimação via CORREIOS - por ID.',
+                inputs: [
+                    {
+                        id: idg(secao, 'input', 'peritoNoPolo'),
+                        textoEmCima: 'Digite/cole os ids, um por linha',
+                        placeholder: '1234567\n2345681\n',
+                        tipoInput: 'criaInputAnotacao',
+                    }
+                ],
+                funcao: async (valores, ancestral) => {
+                    let idsInput = valores[0]?.split(/\r?\n/)
+                    if (!idsInput.length) return 'Ids não informados.'
+
+                    let d = []
+                    for (let idx = 0; idx < idsInput.length; idx++) {
+                        atualizar_contador(ancestral, 0, (idx + 1) + '/' + idsInput.length)
+                        let soNumeros = /\d+/.test(idsInput[idx])
+                        if (!soNumeros){
+                            d.push({
+                                'Id':                   idsInput[idx],
+                                'Tem perito':           'Id incorreto',
+                                })
+                            continue
+                        }
+                        let expedientes = await buscarProcesso(idsInput[idx], '/expedientes?pagina=1&tamanhoPagina=1000&instancia=1') || {}
+                        let correios = expedientes?.resultado?.some(p => normalizar(p?.meioExpediente).includes('correios')) || null
+                        d.push({
+                            'Id':           idsInput[idx],
+                            'Tem intimação por Correios':   correios ? 'SIM' : 'NÃO'
+                        })
+                    }
+                    return d
+                }
+            },
+            {
+                id: idg(secao, 'botao', 'peritoNoPolo'),
+                texto: 'Diz se tem intimação via DOMICÍLIO EXPIRADA.',
+                inputs: [
+                    {
+                        id: idg(secao, 'input', 'peritoNoPolo'),
+                        textoEmCima: 'Digite/cole os ids, um por linha',
+                        placeholder: '1234567\n2345681\n',
+                        tipoInput: 'criaInputAnotacao',
+                    }
+                ],
+                funcao: async (valores, ancestral) => {
+                    let idsInput = valores[0]?.split(/\r?\n/)
+                    if (!idsInput.length) return 'Ids não informados.'
+
+                    let d = []
+                    for (let idx = 0; idx < idsInput.length; idx++) {
+                        atualizar_contador(ancestral, 0, (idx + 1) + '/' + idsInput.length)
+                        let soNumeros = /\d+/.test(idsInput[idx])
+                        if (!soNumeros){
+                            d.push({
+                                'Id':                   idsInput[idx],
+                                'Tem perito':           'Id incorreto',
+                                })
+                            continue
+                        }
+                        let expedientes = await buscarProcesso(idsInput[idx], '/expedientes?pagina=1&tamanhoPagina=1000&instancia=1') || {}
+                        let correios = expedientes?.resultado?.some(p => normalizar(p?.meioExpediente).includes('correios')) || null
+                        d.push({
+                            'Id':           idsInput[idx],
+                            'Tem intimação por Correios':   correios ? 'SIM' : 'NÃO'
+                        })
+                    }
+                    return d
+                }
+            },
+            {
                 id: idg(secao, 'botao', 'cnpjcpf_id'),
                 texto: 'Lista processos por CNPJ/CPF - com indicação de apenas órgão público,  — por ID',
                 inputs: [
@@ -1572,9 +1644,12 @@ async function criaWidgetfiltrosNovos(ancestral) {
                         let processo = dados?.numero || '-'
                         let autuacao = new Date(dados?.autuadoEm).toLocaleDateString('pt-BR') || '-'
                         d.push({
-                            Id:              idProcesso,
-                            Processo:        processo,
-                            Data_de_Autuacao: autuacao,
+                            Id:                 idProcesso,
+                            Processo:           processo,
+                            Data_de_Autuacao:   autuacao,
+                            Setor_atual:        dados?.orgaoJulgador?.descricao,
+                            Fase:               dados?.faseProcessual,
+                            Classe:             dados?.classeJudicial?.descricao
                         })
                     }
                     return d.length ? d : 'Nenhum processo encontrado.'
