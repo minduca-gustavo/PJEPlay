@@ -1611,6 +1611,7 @@ async function criaWidgetfiltrosNovos(ancestral) {
                             Id:              idProcesso,
                             Processo:        processo,
                             Data_de_Autuacao: autuacao,
+                            Setor_atual:        dados?.orgaoJulgador?.descricao
                         })
                     }
                     return d.length ? d : 'Nenhum processo encontrado.'
