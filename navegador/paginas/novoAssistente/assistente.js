@@ -29,11 +29,7 @@ async function novoAssistente() {
         corpo.style.display = 'flex'
         corpo.style.flexDirection = 'column'
         
-        if (!fila.length) {
-            await editarFila(null)
-            return
-        }
-
+        
         let checks = []
         let divTarefa = criaDiv({
             id: 'corpoTarefa',
@@ -42,6 +38,7 @@ async function novoAssistente() {
         })
         divTarefa.style.background = '#002d5b'
         await criaSecaoTarefa()
+        
         async function criaSecaoTarefa(){
             let secao = document.getElementById('corpoTarefa')
             secao.replaceChildren('')
@@ -95,6 +92,10 @@ async function novoAssistente() {
         })
         divFila.style.height = '100%'
         divFila.style.overflowY = 'auto'
+        if (!fila.length) {
+            await editarFila(false)
+            return
+        }
         let botFilas = []
         for (let item of fila){
             let {numProc} = item
@@ -184,7 +185,16 @@ async function novoAssistente() {
                 alternaCheckBox(botao, ...botFilas)
             })
         }
-        if (primeiro) document.getElementById(botFilas[0]).click()
+        if (primeiro){
+            document.getElementById(botFilas[0]).click()
+        } else {
+            let armazenamento = await obterArmazenamento(['rotapje_filaPosicao', 'rotapje_fila'])
+            let fila = armazenamento?.rotapje_fila || []
+            let posicao = armazenamento?.rotapje_filaPosicao || null
+            let filaPos = fila.findIndex(d => d.numProc == posicao)
+            if (!posicao || !fila.length || filaPos == -1) document.getElementById(botFilas[0]).click()
+            document.getElementById(botFilas[filaPos]).click()
+        }
         
         
         function corDoTexto (chk, texto){
@@ -196,12 +206,13 @@ async function novoAssistente() {
             }
         }
         let remover = document.getElementById('rota_corpo_acoesFila')?.remove()
-        criaDiv({
+        let divAcoes = criaDiv({
             id: 'rota_corpo_acoesFila',
             ancestral: 'rota_corpo_assistente',
             rowColumn: 'row'
         })
-        let botoesFila = ['Remover selecionados', 'Remover todos', 'Copiar todos', 'Copiar selecionados', 'Editar fila']
+        divAcoes.style.flexWrap = 'wrap'
+        let botoesFila = ['Remover selecionados', 'Remover todos', 'Copiar todos', 'Copiar anotados', 'Copiar selecionados', 'Editar fila']
         for (let botao of botoesFila){
             let removeEspacos = botao.replace(/\s/g, '_')
             let bot = criaBotaoAzul({
@@ -210,6 +221,7 @@ async function novoAssistente() {
                 texto: botao,
                 acao: () => acoesFila(normalizar(removeEspacos), checks)
             })
+            bot.style.flex = 'auto'
             let cores = {
                 remover: ['#c1121f', '#780000'],
                 copiar: ['#38b000', '#008000']
@@ -502,13 +514,17 @@ async function novoAssistente() {
             let checksSelecionados = checks.filter(d => 
                 document.getElementById(d).dataset.marcado == 1
             ).map(d=> document.getElementById(d).dataset.processo)
-            removerDaFila(...checksSelecionados)
+            await removerDaFila(...checksSelecionados)
         }
         if (parametro == 'remover_todos'){
             let checksSelecionados = checks.map(d=> document.getElementById(d).dataset.processo)
-            removerDaFila(...checksSelecionados)
+            await removerDaFila(...checksSelecionados)
+            await editarFila(true)
         }
         if (parametro == 'editar_fila'){
+            editarFila(true)
+        }
+        if (parametro == 'copiar_todos' || 'copiar_anotados'){
 
         }
     }
@@ -579,16 +595,64 @@ async function novoAssistente() {
         }
     }
 
-    function editarFila(){
+    async function editarFila(limpaDivFila){
+        let divFila = document.getElementById('divFila')
+        if (limpaDivFila) divFila.replaceChildren('')
+        //divFila.style.flex = '1 1 0'
+        //divFila.style.height = ''
+        //divFila.style.minHeight = '0'
+        //divFila.style.overflowY = 'hidden'
+        let armazenamento = await obterArmazenamento('rotapje_fila')
+        let fila = armazenamento?.rotapje_fila || []
         let ancestral = 'divEditarFila'
         let div = criaDiv({
             id: ancestral,
-            ancestral: 'rota_corpo_assistente'
+            ancestral: 'divFila'
         })
-        
+        //div.style.display = 'flex'
+        let texto = criaTexto({
+            id: 'editarFila_texto',
+            ancestral,
+            texto: 'Inclua/exclua processos (um por linha) e depois clique em salvar.'
+        })
         let input = criaInputAnotacao({
-            id: 'editarFila',
+            id: 'editarFila_input',
             ancestral
+        })
+        let conteudoFila = fila.map(d=> Object.values(d).map(c=> c).join('\t')).join('\n')
+        input.textarea.value = conteudoFila
+        divFila.style.flex = '1 1 0';
+        divFila.style.minHeight = '0';
+        divFila.style.height = '';             // remove o 100%
+        divFila.style.overflowY = 'hidden';    // quem rola é o textarea, não o bloco
+        divFila.style.display = 'flex';
+        divFila.style.flexDirection = 'column';
+        div.style.flex = '1 1 0';
+        div.style.minHeight = '0';
+        div.style.display = 'flex';
+        div.style.flexDirection = 'column';
+        input.style.flex = '1 1 0';
+        input.style.minHeight = '0';
+        input.style.height = '';      // remove o 100%
+        input.style.display = 'flex';
+        input.style.flexDirection = 'column';
+        input.textarea.style.flex = '1 1 0';
+        input.textarea.style.minHeight = '34px';     // ok manter
+        input.textarea.style.overflowY = 'auto';
+        criaBotaoAzul({
+            id: 'editarFila_salvar',
+            texto: 'Salvar',
+            ancestral,
+            acao: async () => {
+                let filaNova = document.getElementById('editarFila_input').value?.split(/\r?\n/)
+                let linhasFila = filaNova.map(d => {
+                    let processo = d.match(/\d{7}-\d{2}\.\d{4}\.\d\.\d\d\.\d{4}/)?.[0] || (/\d{20}/)?.[0] || ''
+                    let resto = d.replace(processo, '').trim() || ''
+                    if (processo) return {numProc: processo, anotacao: resto}
+                }).filter(d=>!!d)
+                await armazenar({rotapje_fila: linhasFila})
+                criaFila(false)
+            }
         })
         //rota_corpo_assistente
     }

@@ -1084,7 +1084,10 @@ async function enfileirar(telaOuLista){
 		rota_avisoObrigatorio ('Não foram encontrados processos na tela', 2)
 		return
 	}
-	let fila = processos.map(d=> {return {numProc: d}})
+	let fila = []
+	for (let processo of processos){
+		if (!fila.some(c=> c.numProc == processo)) fila.push({numProc: processo})
+	}
 	armazenarFilaEAbrirAssistente(fila)
 	async function armazenarFilaEAbrirAssistente(fila) {
 		armazenar({rotapje_fila: fila, rotapje_filaPosicao: fila[0].numProc})
