@@ -524,8 +524,39 @@ async function novoAssistente() {
         if (parametro == 'editar_fila'){
             editarFila(true)
         }
-        if (parametro == 'copiar_todos' || 'copiar_anotados'){
-
+        if (parametro.includes('copiar')){
+            let elementos = [...document.querySelectorAll('div [data-processo-anotacao]')].filter(d=> !!d)
+            let copiados = []
+            if (parametro.includes('todos')) {
+                navigator.clipboard.writeText(elementos.map(d=> d?.dataset?.processoAnotacao + '\t' + (d?.dataset?.anotacao || '')).join('\n'))
+                let texto = elementos.length ? '✅ Copiados' : '❌ Não há itens para copiar'
+                document.getElementById(parametro).textContent = texto
+                await suspender (2000)
+                document.getElementById(parametro).textContent = 'Copiar todos'
+            }
+            if (parametro.includes('anotados')) {
+                let anotados = elementos.filter(d=> !!d?.anotacao).map(d=> d?.dataset?.processoAnotacao + '\t' + (d?.dataset?.anotacao || '')).join('\n')
+                if (anotados){
+                    navigator.clipboard.writeText(anotados)
+                }
+                let texto = !!anotados ? '✅ Copiados' : '❌ Não há itens anotados para copiar'
+                document.getElementById(parametro).textContent = texto
+                await suspender (2000)
+                document.getElementById(parametro).textContent = 'Copiar todos'
+            }
+            if (parametro.includes('selecionados')) {
+                let checksSelecionados = checks.filter(d => 
+                    document.getElementById(d).dataset.marcado == 1
+                    ).map(d=> document.getElementById(d).dataset.processo)
+                let selecionados = elementos.filter(d=> checksSelecionados.some(c=> d?.dataset?.processoAnotacao.includes(c))).map(d=> d?.dataset?.processoAnotacao + '\t' + (d?.dataset?.anotacao || '')).join('\n')
+                if (selecionados){
+                    navigator.clipboard.writeText(selecionados)
+                }
+                let texto = !!selecionados ? '✅ Copiados' : '❌ Não há itens anotados para copiar'
+                document.getElementById(parametro).textContent = texto
+                await suspender (2000)
+                document.getElementById(parametro).textContent = 'Copiar todos'
+            }
         }
     }
     criaDiv({
