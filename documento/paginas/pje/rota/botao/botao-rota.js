@@ -1089,6 +1089,7 @@ async function enfileirar(telaOuLista){
 		if (!fila.some(c=> c.numProc == processo)) fila.push({numProc: processo})
 	}
 	armazenarFilaEAbrirAssistente(fila)
+	
 	async function armazenarFilaEAbrirAssistente(fila) {
 		armazenar({rotapje_fila: fila, rotapje_filaPosicao: fila[0].numProc})
 		let sistemaArmazenado = await obterArmazenamento('tarefaAtivaIsSistema')

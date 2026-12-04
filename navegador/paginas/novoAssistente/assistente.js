@@ -290,6 +290,8 @@ async function novoAssistente() {
         
         let perfilTrocar = null
         if (!String(orgaoJulgador?.id).includes(String(orgaosJulgadores?.id))){
+            console.log('%c[Rota PJE]%c String(orgaoJulgador?.id)' + JSON.stringify(String(orgaoJulgador?.id)), 'background:#ffb730;color:black', 'color:inherit')
+            console.log('%c[Rota PJE]%c String(orgaosJulgadores?.id)' + JSON.stringify(String(orgaosJulgadores?.id)), 'background:#ffb730;color:black', 'color:inherit')
             perfilTrocar = orgaoJulgador?.id
         }
         let aguardar = null
