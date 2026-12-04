@@ -307,6 +307,9 @@ async function criaWidgetfiltrosNovos(ancestral) {
                 }
             },
             {
+                // Notificação
+                // Prazo de Ciência Expirado 
+                //  Ciente via Domicílio Eletrônico 
                 id: idg(secao, 'botao', 'peritoNoPolo'),
                 texto: 'Diz se tem intimação via DOMICÍLIO EXPIRADA.',
                 inputs: [

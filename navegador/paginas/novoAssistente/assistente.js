@@ -535,14 +535,15 @@ async function novoAssistente() {
                 document.getElementById(parametro).textContent = 'Copiar todos'
             }
             if (parametro.includes('anotados')) {
-                let anotados = elementos.filter(d=> !!d?.anotacao).map(d=> d?.dataset?.processoAnotacao + '\t' + (d?.dataset?.anotacao || '')).join('\n')
+                console.log('%c[Rota PJE]%c elementos[0]?.dataset?.anotacao' + JSON.stringify(elementos[0]?.dataset?.anotacao), 'background:#ffb730;color:black', 'color:inherit')
+                let anotados = elementos.filter(d=> !!d?.dataset?.anotacao).map(d=> d?.dataset?.processoAnotacao + '\t' + (d?.dataset?.anotacao || '')).join('\n')
                 if (anotados){
                     navigator.clipboard.writeText(anotados)
                 }
                 let texto = !!anotados ? '✅ Copiados' : '❌ Não há itens anotados para copiar'
                 document.getElementById(parametro).textContent = texto
                 await suspender (2000)
-                document.getElementById(parametro).textContent = 'Copiar todos'
+                document.getElementById(parametro).textContent = 'Copiar anotados'
             }
             if (parametro.includes('selecionados')) {
                 let checksSelecionados = checks.filter(d => 
@@ -555,7 +556,7 @@ async function novoAssistente() {
                 let texto = !!selecionados ? '✅ Copiados' : '❌ Não há itens anotados para copiar'
                 document.getElementById(parametro).textContent = texto
                 await suspender (2000)
-                document.getElementById(parametro).textContent = 'Copiar todos'
+                document.getElementById(parametro).textContent = 'Copiar selecionados'
             }
         }
     }
@@ -590,31 +591,33 @@ async function novoAssistente() {
 
     async function proximoOuEncerrar(escolha){
         console.log('%c[Rota PJE]%c escolha' + JSON.stringify(escolha), LOG.info, 'color:inherit')
+        
+        let armazenamento = await obterArmazenamento(['rotapje_filaPosicao', 'rotapje_fila'])
+        let fila = armazenamento?.rotapje_fila || []
+        console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', fila)
+        let posicao = armazenamento?.rotapje_filaPosicao || null
+        console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', posicao)
+        if (!posicao || !fila.length) return
+        let filaPos = fila.findIndex(d => d.numProc == posicao)
+        console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', filaPos)
+        if (fila[filaPos].anotacao){
+            let divFila = document.getElementById('divFila')
+            let anotacao = [...divFila.querySelectorAll('div')].find(d => d?.dataset?.processoAnotacao == posicao)
+            anotacao.textContent = '📒'
+            anotacao.dataset.anotacao = fila[filaPos].anotacao
+            criaTooltip({
+                id: 'anotacao_' + posicao.replace(/\.\-/g,'') + '_tip',
+                texto: fila[filaPos].anotacao,
+                elemento: anotacao
+            })
+        }
+        console.log('%c[Rota PJE]%c filaPos' + JSON.stringify(filaPos), LOG.info, 'color:inherit')
+        console.log('%c[Rota PJE]%c fila.length' + JSON.stringify(fila.length), LOG.info, 'color:inherit')
+        if (filaPos + 1 == fila.length){
+            await armazenar({rotapje_fecharJanelas: true})
+            return
+        }
         if (escolha == 'proximo'){
-            let armazenamento = await obterArmazenamento(['rotapje_filaPosicao', 'rotapje_fila'])
-            let fila = armazenamento?.rotapje_fila || []
-            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', fila)
-            let posicao = armazenamento?.rotapje_filaPosicao || null
-            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', posicao)
-            if (!posicao || !fila.length) return
-            let filaPos = fila.findIndex(d => d.numProc == posicao)
-            console.log('%c[Rota PJE]%c 533' + JSON.stringify(533), LOG.info, 'color:inherit', filaPos)
-            if (fila[filaPos].anotacao){
-                let divFila = document.getElementById('divFila')
-                let anotacao = [...divFila.querySelectorAll('div')].find(d => d?.dataset?.processoAnotacao == posicao)
-                anotacao.textContent = '📒'
-                criaTooltip({
-                    id: 'anotacao_' + posicao.replace(/\.\-/g,'') + '_tip',
-                    texto: fila[filaPos].anotacao,
-                    elemento: anotacao
-                })
-            }
-            console.log('%c[Rota PJE]%c filaPos' + JSON.stringify(filaPos), LOG.info, 'color:inherit')
-            console.log('%c[Rota PJE]%c fila.length' + JSON.stringify(fila.length), LOG.info, 'color:inherit')
-            if (filaPos + 1 == fila.length){
-                await armazenar({rotapje_fecharJanelas: true})
-                return
-            }
             let proximo = fila[filaPos + 1].numProc
             armazenar({rotapje_filaPosicao: proximo})
             let botao = [...document.querySelectorAll('.botaoFila')].find(d=> d.dataset.processo == proximo)
