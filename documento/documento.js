@@ -10,6 +10,16 @@
 // Deve ser o ÚLTIMO script da lista do manifest.
 // ============================================================
 
+/*
+Vou construir a ideia do novo assistente.
+Ao abrir a página de detalhes, o novo assistente continua precisando dos dados prontos.
+Então, precisa (setar dados prontos = null ou remover se for tarefa do sistema) E incluir listener no assistente.
+O novo dados prontos pode ser com a CHAVE do que ele vai buscar tipo {dadosProntos: 'triagem_inicial'}
+Quando abrir a página de detalhes, resolvida a questão da OJ, identificada a tarefa, pela window.name, chama a função que vai encaminhar os dados com await.
+Dados prontos vai ser automaticamente lido no listener do assistente.
+Prontos os dados, insere o listener de TAREFAEXECUTAR.
+*/
+
 obterArmazenamento().then(async armazenamento => {
 
 	// modulos/definicoes.js
@@ -64,6 +74,10 @@ async function novoAssistenteAoAbrir(){
 			if (execucao && window.name.includes(execucao)){
 				window.close()
 			}
+		}
+		if (mudancas['rotapje_tarefaExecutar']){
+			let tarefa = mudancas['rotapje_tarefaExecutar'].newValue
+			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), 'background:#ffb730;color:black', 'color:inherit', tarefa)
 		}
 	})
 	let novo = JSON.parse(window.name)

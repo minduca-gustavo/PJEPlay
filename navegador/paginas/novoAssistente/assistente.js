@@ -338,11 +338,11 @@ async function novoAssistente() {
             }
         }
         if(sistema){
+            await armazenar({dadosProntos: null})
             let url = location.origin + '/documento/paginas/pje/rota/assistente-janela/pagina.htm' + '?rotapje_execucaoAtual=' + execucao + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva)
             let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('assistente')
             console.log(JSON.stringify(url),{url, largura, altura, horizontal, vertical})
             abrirURL({url, largura, altura, horizontal, vertical})
-            
         }
         
 
