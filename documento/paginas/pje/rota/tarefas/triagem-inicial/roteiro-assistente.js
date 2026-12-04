@@ -18,7 +18,7 @@ async function triagem_assistente_iniciar() {
     let tarefaNome = 'triagem_inicial'
     
     // ── Filtra pelo parâmetro da URL ──────────────────────────
-    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefa')
+    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
     if (tarefa !== 'triagem_inicial') return
     console.log('%c[Rota PJE]%c 13', LOG.teste, 'color:inherit')
     // ── Aguarda sinal de dados prontos via storage ────────────

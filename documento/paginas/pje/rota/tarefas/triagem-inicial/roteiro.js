@@ -30,7 +30,7 @@ async function triagem_inicial_aoAbrirDetalhesDoProcesso(){
     if (!armazenamento) return
     let execucao = String(armazenamento?.rotaExecucaoAtual || '')
     if (!execucao) return
-    let tarefaParam = rota_buscarParametros('rotapje_tarefa')
+    let tarefaParam = rota_buscarParametros('rotapje_tarefaAtiva')
     if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
     if (!window.name.includes('rota') || !window.name.includes(tarefa)) return
     if (execucao !== window.name.split('-').pop()) return

@@ -1092,10 +1092,8 @@ async function enfileirar(telaOuLista){
 	
 	async function armazenarFilaEAbrirAssistente(fila) {
 		armazenar({rotapje_fila: fila, rotapje_filaPosicao: fila[0].numProc})
-		let sistemaArmazenado = await obterArmazenamento('tarefaAtivaIsSistema')
-		let sistema = sistemaArmazenado?.tarefaAtivaIsSistema || false
 		let url = extensao_raiz('navegador/paginas/novoAssistente/assistente.htm')
-		let dimensoes = sistema ? {} : {centralizada: true, largura: 350, altura: 700}
+		let dimensoes = /*sistema ? {} : */{centralizada: true, largura: 350, altura: 700}
 		console.log('%c[Rota PJE]%c {url, ...dimensoes}: ', LOG.info, 'color:inherit', {url, ...dimensoes})
 		armazenar({rotapje_filaEmExecucao: true, rotapje_filaTimestamp: Date.now()})
 		abrirURL({url, ...dimensoes})

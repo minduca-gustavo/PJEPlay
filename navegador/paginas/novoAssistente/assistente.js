@@ -313,9 +313,11 @@ async function novoAssistente() {
         await armazenar({rotapje_execucaoAtual: execucao, rotapje_fecharJanelas: false})
 
         // abre a url de detalhes primeiro e aguarda a resposta da troca de perfil, se o caso
-        
-        let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
-        let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('telaCheia')
+        let sistemaArmazenado = await obterArmazenamento('tarefaAtivaIsSistema')
+		let sistema = sistemaArmazenado?.tarefaAtivaIsSistema || false
+        let dimensao = sistema ? 'esquerdaAssistida' : 'telaCheia'
+		let complementoPerfil = perfilTrocar ? '&rotapje_perfilTrocar=' + perfilTrocar : ''
+        let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(dimensao)
         let janelaPje = '&rotapje_janela=detalhe'
         let complementoUrl = '?rotapje_execucaoAtual=' + execucao + '&rotapje_novoAssistente=true&rotapje_widget=true' + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva)
         let url = rotapje_ultimaOrigem + '/pjekz/processo/' + dadosBasicos?.dados[0].id + '/detalhe' + complementoUrl + janelaPje + complementoPerfil
@@ -324,21 +326,29 @@ async function novoAssistente() {
         
         // busca a tarefa ativa e os slots
         
-        let tarefa = tarefas.find(d=> d.nome == tarefaAtiva)
-        for (let slot of tarefa.slots){
-            await suspender(200)
-            let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc})
-            let janelaPje = '&rotapje_janela=' + slot?.tipo
-            let url = urlSlot + complementoUrl + janelaPje
-            let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(slot?.posicao || 'esquerda')
-            abrirURL({url, largura, altura, horizontal, vertical})
+        let tarefa = tarefas.find(d=> d.nome == tarefaAtiva) || {}
+        if (tarefa?.slots?.length){
+            for (let slot of tarefa?.slots){
+                await suspender(200)
+                let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc})
+                let janelaPje = '&rotapje_janela=' + slot?.tipo
+                let url = urlSlot + complementoUrl + janelaPje
+                let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(slot?.posicao || 'esquerda')
+                abrirURL({url, largura, altura, horizontal, vertical})
+            }
         }
-
+        if(sistema){
+            let url = location.origin + '/documento/paginas/pje/rota/assistente-janela/pagina.htm' + '?rotapje_execucaoAtual=' + execucao + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva)
+            let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela('assistente')
+            console.log(JSON.stringify(url),{url, largura, altura, horizontal, vertical})
+            abrirURL({url, largura, altura, horizontal, vertical})
+            
+        }
         
 
         function calcularDimensoesDaJanela(modo){
-            let alturaTela = window.screen.availHeight
-            let larguraTela = window.screen.availWidth
+            let alturaTela = window.screen.height
+            let larguraTela = window.screen.width
             let multiplicadorLargura = 0.48
             let multiplicadorAltura = 0.9
             let modos = [
@@ -372,9 +382,18 @@ async function novoAssistente() {
                 {
                     nome: 'esquerdaAssistida',
                     dimensoes: {
-                        largura: Math.floor(larguraTela * 0.9),
-                        altura: Math.floor(alturaTela * 0.98),
-                        horizontal: Math.floor((larguraTela - larguraTela * 0.9) / 2),
+                        largura: Math.floor(larguraTela * 0.8) - 5,
+                        altura: Math.floor(alturaTela),
+                        horizontal: 0,
+                        vertical: 0
+                    }
+                },
+                {
+                    nome: 'assistente',
+                    dimensoes: {
+                        largura: Math.floor(larguraTela * 0.2) - 5,
+                        altura: Math.floor(alturaTela),
+                        horizontal: (larguraTela - Math.floor(larguraTela * 0.2)) + 10,
                         vertical: 0
                     }
                 },

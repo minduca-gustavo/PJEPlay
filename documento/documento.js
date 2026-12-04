@@ -92,21 +92,26 @@ async function novoAssistenteAoAbrir(){
 		await armazenar({rota_trocaPerfil: true})
 	}
 
-	let mFuncoes = {
-		rota_injetarWidget
-	}
-	let mapaParams = [
+	novoInjetarWidget({id: novo?.rotapje_janela})
+
+	let funcoes = [
 		{
-			parametro: 'rotapje_widget',
-			funcao :'rota_injetarWidget'
-		}
+			tarefa: 'triagem_inicial',
+			janelaFuncao: [
+				{
+					janela: 'detalhe',
+					funcao: 'triagem_inicial_aoAbrirDetalhesDoProcesso'
+				}
+			]
+		},
 	]
+
+	
 	for (let par of mapaParams){
 		console.log('%c[Rota PJE]%c par' + JSON.stringify(par), LOG.info, 'color:inherit')
 		if (novo[par.parametro]){
 			console.log('%c[Rota PJE]%c par.parametro' + JSON.stringify(par.parametro), LOG.info, 'color:inherit')
 			console.log('%c[Rota PJE]%c par.funcao' + JSON.stringify(par.funcao), LOG.info, 'color:inherit')
-			novoInjetarWidget({id: novo?.rotapje_janela})
 			mFuncoes[par.funcao]()
 		}
 	}
