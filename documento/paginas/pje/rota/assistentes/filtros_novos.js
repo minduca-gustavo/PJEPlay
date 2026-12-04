@@ -311,7 +311,7 @@ async function criaWidgetfiltrosNovos(ancestral) {
                 // Prazo de Ciência Expirado 
                 //  Ciente via Domicílio Eletrônico 
                 id: idg(secao, 'botao', 'peritoNoPolo'),
-                texto: 'Diz se tem intimação via DOMICÍLIO EXPIRADA.',
+                texto: 'Detalha intimações.',
                 inputs: [
                     {
                         id: idg(secao, 'input', 'peritoNoPolo'),
@@ -331,16 +331,24 @@ async function criaWidgetfiltrosNovos(ancestral) {
                         if (!soNumeros){
                             d.push({
                                 'Id':                   idsInput[idx],
-                                'Tem perito':           'Id incorreto',
+                                'Id incorreto?':        'Sim',
                                 })
                             continue
                         }
                         let expedientes = await buscarProcesso(idsInput[idx], '/expedientes?pagina=1&tamanhoPagina=1000&instancia=1') || {}
-                        let correios = expedientes?.resultado?.some(p => normalizar(p?.meioExpediente).includes('correios')) || null
-                        d.push({
-                            'Id':           idsInput[idx],
-                            'Tem intimação por Correios':   correios ? 'SIM' : 'NÃO'
-                        })
+                        let resultado = expedientes?.resultado?.map(p => ({
+                            'Tipo de expediente: ': p?.tipoExpediente, 
+                            'Meio: ': p?.meioExpediente, 
+                            'Ciência: ': p?.pessoaCiencia, 
+                            'Data da criação: ': new Date(p?.dataCriacao).toLocaleDateString,
+                            'Data da ciência: ': new Date(p?.dataCiencia).toLocaleDateString
+                        })) || null
+                        for (let r of resultado){
+                            d.push({
+                                'Id':               idsInput[idx],
+                                ...r
+                            })
+                        }
                     }
                     return d
                 }
