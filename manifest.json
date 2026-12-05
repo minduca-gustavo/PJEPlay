@@ -71,9 +71,9 @@
 				"documento/paginas/pje/rota/tarefas/visualizador-de-documentos/roteiro-visualizador-de-documentos.js",
 				"documento/paginas/pje/rota/tarefas/visualizador-de-documentos/roteiro-assistente-visualizador-de-documentos.js",
 				"documento/paginas/pje/rota/tarefas/pos-triagem/roteiro.js",
-				"documento/paginas/pje/rota/assistente-janela/pagina.htm",
-				"documento/paginas/pje/rota/assistente-janela/assistente.js",
-				"documento/paginas/pje/rota/assistente-janela/conector.js",
+				"documento/paginas/pje/rota/assistente-tarefas/pagina.htm",
+				"documento/paginas/pje/rota/assistente-tarefas/assistente.js",
+				"documento/paginas/pje/rota/assistente-tarefas/conector.js",
 				"navegador/paginas/menu/menu-gestor.htm",
 				"navegador/paginas/novoAssistente/assistente.htm"
 			]
@@ -203,6 +203,7 @@
 				"documento/paginas/pje/rota/nucleo/teste.js",
 
 				"documento/paginas/pje/rota/tarefas/index.js",
+				"documento/paginas/pje/rota/assistente-tarefas/detalhes.js",
 				"documento/paginas/pje/rota/tarefas/balcao-virtual/roteiro.js",
 				"documento/paginas/pje/rota/tarefas/triagem-inicial/roteiro.js",
 				"documento/paginas/pje/rota/tarefas/con2-prazo-vencido/roteiro-con2-prazo-vencido.js",

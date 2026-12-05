@@ -81,6 +81,7 @@ async function novoAssistenteAoAbrir(){
 		}
 		if (mudancas['rotapje_tarefaExecutar']){
 			let tarefa = mudancas['rotapje_tarefaExecutar'].newValue
+			executarTarefa(tarefa)
 			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), 'background:#ffb730;color:black', 'color:inherit', tarefa)
 		}
 	})
@@ -112,28 +113,19 @@ async function novoAssistenteAoAbrir(){
 
 	novoInjetarWidget({id: novo?.rotapje_janela})
 
-	let funcoes = [
-		{
-			tarefa: 'triagem_inicial',
-			janelaFuncao: [
-				{
-					janela: 'detalhe',
-					funcao: 'triagem_inicial_aoAbrirDetalhesDoProcesso'
-				}
-			]
-		},
-	]
+	// JANELA DETALHES - deixa os dadosProntos e chama as funcoes iniciais
+	if (novo?.rotapje_janela == 'detalhe'){
+		janelaDetalhesTarefas(novo?.rotapje_tarefaAtiva)
+	}
 
 	
-	for (let par of mapaParams){
-		console.log('%c[Rota PJE]%c par' + JSON.stringify(par), LOG.info, 'color:inherit')
-		if (novo[par.parametro]){
-			console.log('%c[Rota PJE]%c par.parametro' + JSON.stringify(par.parametro), LOG.info, 'color:inherit')
-			console.log('%c[Rota PJE]%c par.funcao' + JSON.stringify(par.funcao), LOG.info, 'color:inherit')
-			mFuncoes[par.funcao]()
+	
+	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
+	function executarTarefa(tarefa){
+		if (tarefa?.janela == 'detalhe'){
+			(janelaDetalhesObedecer(tarefa))
 		}
 	}
-	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 	function acertarValores(objeto){
 		let resultado = {}
 		for(let [chave, valor] of Object.entries(objeto)){

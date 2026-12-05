@@ -21,7 +21,17 @@ async function novoAssistenteIniciar(){
 	})
 
     function montaAssistente(tarefa){
-        //if 
+        let corpo = document.getElementById('rota_corpo')
+        corpo.replaceChildren('')
+        if (tarefa == 'triagem_inicial') {
+
+        }
+        if (tarefa == 'con2_prazo_vencido'){
+
+        }
+        if (tarefa == 'con2_prazo_vencido'){
+
+        }
     }
     
     // RODAPE

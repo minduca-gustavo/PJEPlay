@@ -1,0 +1,129 @@
+async function janelaDetalhesTarefas(tarefa) {
+    if (tarefa == 'triagem_inicial'){
+        triagem_inicial_tarefas()
+    }
+    if (tarefa == 'con2_prazo_vencido'){
+        con2_prazo_vencido_tarefas()
+    }
+}
+
+async function janelaDetalhesObedecer(dados){
+    let {acao, parametros} = dados
+    if (acao == 'clicarEmDocumento'){
+        
+    }
+    if (acao == 'abrirAnexosDeDocumento'){
+
+    }
+    if (acao == 'inserirGig'){
+
+    }
+    if (acao == 'cancelarAudiencia'){
+
+    }
+}
+
+
+async function triagem_inicial_tarefas(){
+    triagem_inicial_dadosProntos()
+    triagem_inicial_acoesIniciais()
+}
+
+async function triagem_inicial_dadosProntos(){
+    // envia os dados para o armazenamento, avisa dadosProntos
+
+    let idURLMatch = location.href.match(/\/processo\/(\d+)\/detalhe/);
+    let idURL = idURLMatch?.[1]; // "2992885"
+    let [timeline, gigs, gigs_concluidos, processo, recursos] = await Promise.all([
+        interceptador_aguardar('timeline', 8000).then(()        => interceptador_lerTimeline()          || []),
+        interceptador_aguardar('gigs', 8000).then(()            => interceptador_lerGigs()              || []),
+        interceptador_aguardar('gigs_concluidos', 8000).then(() => interceptador_lerGigsConcluidos()    || []),
+        interceptador_aguardar('processo', 8000).then(()        => interceptador_lerProcesso()          || {}),
+        interceptador_aguardar('recursos', 8000).then(()        => interceptador_lerRecursos()          || []),
+    ])
+    gigs.push(...gigs_concluidos)
+    let gig = gigs.find(gig => /GAB.*JU.*/i.test(gig?.tipoAtividade?.descricaoConsulta || '')) ?? {}
+    if (!gig?.tipoAtividade) {
+        let gigsAPI = await buscarGigsPorId(idURL) || []
+        gig = gigsAPI.find(g => /GAB.*JU.*/i.test(g?.tipoAtividade?.descricaoConsulta || '')) ?? {}
+    }
+    if (!timeline.length) timeline = buscarDocumentos(idURL) || []
+    if (!processo.id) processo = await buscarProcesso(idURL) || {}
+    if (!recursos.length) recursos = await rota_fetch(location.origin + '/pje-seguranca/api/token/permissoes/recursos')
+    let gigNormalizado = normalizar(gig?.tipoAtividade?.descricao)
+    let juizSimetriaPeloGig = gigNormalizado.split(/ju[ií]za?/i, 2)[1]?.trim() || ''
+    console.log('%c[Rota PJE]%c juizSimetriaPeloGig 106: ' + JSON.stringify(juizSimetriaPeloGig), LOG.rosa, 'color:inherit')
+    let peticaoInicialId = timeline[timeline.length - 1]?.idUnicoDocumento || ''
+    let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
+    let salaJuizes = []
+    let sala = juizSimetriaPeloGig ? salas.find(sala => normalizar(sala?.nome).includes(normalizar(juizSimetriaPeloGig))) : null
+    console.log('%c[Rota PJE]%c sala 106: ' + JSON.stringify(sala), LOG.rosa, 'color:inherit')
+    console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), LOG.rosa, 'color:inherit')
+    let horariosVagos = []
+    if (sala) {
+        horariosVagos = await buscarSalasHorariosVagos(sala.id) || []
+    }
+    let idBusca = processo.id || idURL
+    if (!idBusca) return
+    let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
+    
+    dadosTriagemInicial.partes                  = partes
+    dadosTriagemInicial.processo                = processo
+    dadosTriagemInicial.gig                     = gig
+    dadosTriagemInicial.salas                   = salas
+    dadosTriagemInicial.sala                    = sala
+    dadosTriagemInicial.salaJuizes              = salaJuizes
+    dadosTriagemInicial.horariosVagos           = horariosVagos
+    dadosTriagemInicial.juizSimetriaPeloGig     = juizSimetriaPeloGig
+    dadosTriagemInicial.peticaoInicialId        = peticaoInicialId
+    dadosTriagemInicial.recursos                = recursos
+    
+    await armazenar({ rota_dadosTriagemInicial: dadosTriagemInicial })
+    await armazenar({ rota_dadosTriagemInicialNumero: processo.numero })
+    await armazenar({ dadosProntos: true })
+}
+
+async function triagem_inicial_acoesIniciais(){
+    await aguardarElemento('pje-descricao-processo .mat-tooltip-trigger')
+    await suspender (500)
+    if (!document.querySelector('.texto-tarefa-processo')){
+        await aguardarElemento('#rotapje-irParaAOJDesteProcesso_botao')
+        clicar('#rotapje-irParaAOJDesteProcesso_botao')
+    }
+    //await triagem_inicial_enviarParaRoteiroAssistente()
+    let executar = await obterArmazenamento(['rota_triagem_inicial_janelaDetalhes'])
+    //if (executar.rota_triagem_inicial_janelaDetalhes === sessao) return
+
+    
+    await aguardarElemento('.tl-documento')
+    let peticoes = [...document.getElementsByClassName('tl-documento')]
+    let peticaoInicial = peticoes.find(p => p.textContent.includes('Petição Inicial('))
+    let botaoAnexos    = document.querySelectorAll(seletorPorVersao('detalhesDoProcessoBotaoAbrirAnexos'))
+    if (!peticaoInicial) return
+    await suspender(1000)
+    clicar(peticaoInicial)
+    let encontrouCabecalho = false
+    for (let i = 0; i < 100; i++) {
+        let cabecalho = await rota_aguardarElemento('.mat-card-title')
+        if (cabecalho.textContent.includes(dadosTriagemInicial.peticaoInicialId)) {
+            encontrouCabecalho = true
+            break
+        }
+        await suspender(300)
+    }
+    if (!encontrouCabecalho) return
+    if (botaoAnexos[botaoAnexos.length - 1]){
+        await suspender(1000)
+        clicar(botaoAnexos[botaoAnexos.length - 1])
+    }
+    await rota_aguardarElemento('[aria-label*="Anexos"]')
+    let ultimoDoc = await selecionar('.tl-documento', '', true) || []
+    ultimoDoc[ultimoDoc.length - 1]?.scrollIntoView({ block: 'nearest' })
+    await armazenar({rota_triagem_inicial_janelaDetalhes: sessao})
+    await removerArmazenamento('rotapje_tarefa')
+}
+
+async function con2_prazo_vencido_tarefas(){
+    con2_prazo_vencido_dadosProntos()
+    con2_prazo_vencido_acoesIniciais()
+}

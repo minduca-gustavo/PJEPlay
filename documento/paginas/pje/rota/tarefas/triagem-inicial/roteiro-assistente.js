@@ -16,7 +16,7 @@
 
 async function triagem_assistente_iniciar() {
     let tarefaNome = 'triagem_inicial'
-    return    
+    //return    
     // ── Filtra pelo parâmetro da URL ──────────────────────────
     const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
     if (tarefa !== 'triagem_inicial') return
@@ -31,9 +31,9 @@ async function triagem_assistente_iniciar() {
         await Promise.race([
             new Promise(resolver => {
                 NAVEGADOR.storage.onChanged.addListener(function ouvir(mudancas) {
-                    if (mudancas['rota_dadosProntos']?.newValue === true) {
+                    if (mudancas['dadosProntos']?.newValue === true) {
                         NAVEGADOR.storage.onChanged.removeListener(ouvir)
-                        armazenar({ rota_dadosProntos: false })
+                        armazenar({ dadosProntos: false })
                         resolver()
                     }
                 })
