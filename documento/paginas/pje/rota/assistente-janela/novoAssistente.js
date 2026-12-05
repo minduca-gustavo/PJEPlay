@@ -1,0 +1,67 @@
+async function novoAssistenteIniciar(){
+    let janela = location.href.includes('/documento/paginas/pje/rota/assistente-janela/pagina.htm')
+    if (!janela) {
+        return
+    }
+    // LISTENER DO STORAGE
+
+    let url = new URL(location.href)
+	let params = Object.fromEntries(url.searchParams)
+	let tarefaAtiva = params.rotapje_tarefaAtiva
+    let execucao = params.rotapje_execucaoAtual
+
+    NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
+		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
+			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
+			window.close()
+		}
+		if (mudancas['dadosProntos']?.newValue=true){
+			montaAssistente(tarefaAtiva)
+		}
+	})
+
+    function montaAssistente(tarefa){
+        //if 
+    }
+    
+    // RODAPE
+    criaDiv({
+        id: 'rota-rodape_proximoEncerrar',
+        ancestral: 'rota-rodape_assistente',
+        rowColumn: 'row'
+    })
+    let rodape = document.getElementById('rota-rodape_assistente')
+    rodape.style.flexDirection = 'column'
+    rodape.style.gap = '4px'
+    let botoes = ['▶ Próximo', '■ Encerrar']
+    for (let botao of botoes){
+        let sohTexto = botao.split(' ')[1]
+        let bot = criaBotaoLaranja({
+            ancestral: 'rota-rodape_proximoEncerrar',
+            id: normalizar(sohTexto),
+            texto: botao,
+            acao: async () => await armazenar({rotapje_proximoEncerrar: normalizar(sohTexto)})
+        })
+    }
+    let corpo = document.getElementById('rota_corpo')
+    let texto = ''
+    criaTexto({
+        id: 'textoAguardando',
+        ancestral: 'rota_corpo',
+        texto
+    })
+    let erro = false
+    for (let i = 0; i < 20; i++){
+        let armazenamento = await obterArmazenamento('dadosProntos')
+        if (!armazenamento?.dadosProntos){
+            if (i % 4 == 0) texto = 'Aguarde. Carregando'
+            texto += '.'
+            document.getElementById('textoAguardando').textContent = texto
+        }
+        await suspender(500)
+        if (i == 19) erro = true
+    }
+    if (erro) confirm('Ocorreu um erro.')
+}
+
+novoAssistenteIniciar()

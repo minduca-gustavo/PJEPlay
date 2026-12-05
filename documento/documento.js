@@ -18,6 +18,10 @@ O novo dados prontos pode ser com a CHAVE do que ele vai buscar tipo {dadosPront
 Quando abrir a página de detalhes, resolvida a questão da OJ, identificada a tarefa, pela window.name, chama a função que vai encaminhar os dados com await.
 Dados prontos vai ser automaticamente lido no listener do assistente.
 Prontos os dados, insere o listener de TAREFAEXECUTAR.
+
+SETEI DADOS PRONTOS
+
+
 */
 
 obterArmazenamento().then(async armazenamento => {

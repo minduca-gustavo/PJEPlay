@@ -16,7 +16,7 @@
 
 async function triagem_assistente_iniciar() {
     let tarefaNome = 'triagem_inicial'
-    
+    return    
     // ── Filtra pelo parâmetro da URL ──────────────────────────
     const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
     if (tarefa !== 'triagem_inicial') return
