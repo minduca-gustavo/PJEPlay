@@ -31,15 +31,29 @@ async function triagem_inicial_tarefas(){
 
 async function triagem_inicial_dadosProntos(){
     // envia os dados para o armazenamento, avisa dadosProntos
-
+    let dadosTriagemInicial = {
+        partes: null,
+        processo: null,
+        gig: null,
+        salas: null,
+        salaJuizes: null,
+        horariosVagosPorSala: null,
+        juizSimetriaPeloGig: null,
+        peticaoInicialId: null,
+        execucaoAtual: null,
+        origin: location.origin,
+        tarefaMaisRecente: null,
+        recursos: null,
+    }
     let idURLMatch = location.href.match(/\/processo\/(\d+)\/detalhe/);
     let idURL = idURLMatch?.[1]; // "2992885"
+    let espera = 5000
     let [timeline, gigs, gigs_concluidos, processo, recursos] = await Promise.all([
-        interceptador_aguardar('timeline', 8000).then(()        => interceptador_lerTimeline()          || []),
-        interceptador_aguardar('gigs', 8000).then(()            => interceptador_lerGigs()              || []),
-        interceptador_aguardar('gigs_concluidos', 8000).then(() => interceptador_lerGigsConcluidos()    || []),
-        interceptador_aguardar('processo', 8000).then(()        => interceptador_lerProcesso()          || {}),
-        interceptador_aguardar('recursos', 8000).then(()        => interceptador_lerRecursos()          || []),
+        interceptador_aguardar('timeline', espera).then(()        => interceptador_lerTimeline()          || []),
+        interceptador_aguardar('gigs', espera).then(()            => interceptador_lerGigs()              || []),
+        interceptador_aguardar('gigs_concluidos', espera).then(() => interceptador_lerGigsConcluidos()    || []),
+        interceptador_aguardar('processo', espera).then(()        => interceptador_lerProcesso()          || {}),
+        interceptador_aguardar('recursos', espera).then(()        => interceptador_lerRecursos()          || []),
     ])
     gigs.push(...gigs_concluidos)
     let gig = gigs.find(gig => /GAB.*JU.*/i.test(gig?.tipoAtividade?.descricaoConsulta || '')) ?? {}
@@ -98,6 +112,7 @@ async function triagem_inicial_acoesIniciais(){
     await aguardarElemento('.tl-documento')
     let peticoes = [...document.getElementsByClassName('tl-documento')]
     let peticaoInicial = peticoes.find(p => p.textContent.includes('Petição Inicial('))
+    let idPeticaoInicial = peticaoInicial.textContent.split(/\)\s+-/)[1].trim()
     let botaoAnexos    = document.querySelectorAll(seletorPorVersao('detalhesDoProcessoBotaoAbrirAnexos'))
     if (!peticaoInicial) return
     await suspender(1000)
@@ -105,7 +120,7 @@ async function triagem_inicial_acoesIniciais(){
     let encontrouCabecalho = false
     for (let i = 0; i < 100; i++) {
         let cabecalho = await rota_aguardarElemento('.mat-card-title')
-        if (cabecalho.textContent.includes(dadosTriagemInicial.peticaoInicialId)) {
+        if (cabecalho.textContent.includes(idPeticaoInicial)) {
             encontrouCabecalho = true
             break
         }

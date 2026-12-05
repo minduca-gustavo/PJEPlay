@@ -4,20 +4,7 @@
 
 
 
-const dadosTriagemInicial = {
-    partes: null,
-    processo: null,
-    gig: null,
-    salas: null,
-    salaJuizes: null,
-    horariosVagosPorSala: null,
-    juizSimetriaPeloGig: null,
-    peticaoInicialId: null,
-    execucaoAtual: null,
-    origin: location.origin,
-    tarefaMaisRecente: null,
-    recursos: null,
-}
+
 //__________________________________________________
 //                      FUNÇÃO INICIAL
 //__________________________________________________
