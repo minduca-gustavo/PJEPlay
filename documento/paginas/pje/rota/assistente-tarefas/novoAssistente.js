@@ -15,14 +15,14 @@ async function novoAssistenteIniciar(){
 			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
 			window.close()
 		}
-		if (mudancas['dadosProntos']?.newValue=true){
+		if (mudancas['dadosProntos']?.newValue === true){
 			montaAssistente(tarefaAtiva)
 		}
 	})
 
     function montaAssistente(tarefa){
         let corpo = document.getElementById('rota_corpo')
-        corpo.replaceChildren('')
+        //corpo.replaceChildren('')
         if (tarefa == 'triagem_inicial') {
 
         }

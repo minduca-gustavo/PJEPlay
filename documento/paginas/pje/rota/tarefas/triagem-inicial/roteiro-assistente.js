@@ -48,6 +48,7 @@ async function triagem_assistente_iniciar() {
     // ── Remove o carregando ───────────────────────────────────
     removerCarregando()
     let dados = await obterArmazenamento(['rota_dadosTriagemInicial'])
+    removerArmazenamento('rota_dadosTriagemInicial')
     console.log('%c[Rota PJE]%c 38: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.processo?.numero, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c 39: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala?.nome, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c atual: ' + dados?.rota_dadosTriagemInicial?.execucaoAtual, LOG.info, 'color:inherit')
@@ -328,7 +329,8 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
     //   "Executar" (grupo_designacao).
     // Pode ser chamada de novo (troca de sala) sem duplicar nada, pois sempre limpa antes de recriar.
     async function renderizarHorariosVagos(dadosAtual) {
-        let horariosVagos = dadosAtual?.rota_dadosTriagemInicial?.horariosVagos
+        console.log('%c[Rota PJE]%c dadosAtual' + JSON.stringify(dadosAtual), LOG.info, 'color:inherit', dadosAtual)
+        let horariosVagos = dadosAtual?.rota_dadosTriagemInicial?.horariosVagos || dadosAtual?.atualizaHorariosVagos?.horariosVagos
         console.log('%c[Rota PJE]%c horariosVagos: ' + JSON.stringify(horariosVagos), LOG.rosa, 'color:inherit')
         console.log('%c[Rota PJE]%c dadosAtual?.rota_dadosTriagemInicial?.sala?.nome: ' + JSON.stringify(dadosAtual?.rota_dadosTriagemInicial?.sala?.nome), LOG.rosa, 'color:inherit')
         let idLista = idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios')
@@ -418,12 +420,13 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'))?.style.setProperty('opacity', '0.5')
         
         await renderizarModelos()
-        comandar(['triagem_inicial_atualiza_horarios_vagos'], [{ salaId: selectSala.value }])
+        comandar(['triagem_inicial_atualiza_horarios_vagos'], [{ salaId: selectSala.value, salas: dados?.rota_dadosTriagemInicial?.salas }])
     })
 
     NAVEGADOR.storage.onChanged.addListener(async (mudancas) => {
-        if (!mudancas['rota_triagem_inicial_horariosAtualizados']) return
-        let dadosAtualizados = await obterArmazenamento(['rota_dadosTriagemInicial'])
+        if (!mudancas['atualizaHorariosVagos']) return
+        let dadosAtualizados = await obterArmazenamento(['atualizaHorariosVagos'])
+        //removerArmazenamento('atualizaHorariosVagos')
         await renderizarHorariosVagos(dadosAtualizados)
         if (selectSala) {
             selectSala.style.pointerEvents = ''

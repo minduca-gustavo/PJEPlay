@@ -19,7 +19,30 @@ async function janelaDetalhesObedecer(dados){
 
     }
     if (acao == 'cancelarAudiencia'){
+        cancelarAudienciaDesignada(parametros?.confirmar)
+    }
+}
 
+async function cancelarAudienciaDesignada(confirmar = false){
+    await aguardarElemento('pje-resumo-processo .mat-card')
+    let botao = document.querySelector('pje-link-cancelamento-pauta-audiencia a') || null
+    if (!botao){
+        rota_avisoObrigatorio('Não há audiência designada.', 2)
+        return
+    }
+    await suspender(500)
+    clicar('pje-link-cancelamento-pauta-audiencia a')
+    let dialogo = await aguardarElemento('mat-dialog-container .mat-dialog-actions')
+    await suspender(500)
+    let botaoSim = [...document.querySelectorAll('mat-dialog-container button')].find(d=> d.textContent.includes('Sim'))
+    if (confirmar) {clicar(botaoSim)
+        while(dialogo.isConnected){
+            await suspender(1000)
+        }
+        await aguardarElemento('mat-dialog-container .icone-sucesso')
+        await suspender(500)
+        clicar([...document.querySelectorAll('mat-dialog-container button')].find(d=> d.textContent.includes('OK')))
+        await suspender(500)
     }
 }
 
@@ -31,6 +54,8 @@ async function triagem_inicial_tarefas(){
 
 async function triagem_inicial_dadosProntos(){
     // envia os dados para o armazenamento, avisa dadosProntos
+    //obedecer provisório para testes
+    NAVEGADOR.storage.onChanged.addListener(obedecer) // provisório
     let dadosTriagemInicial = {
         partes: null,
         processo: null,
@@ -134,7 +159,7 @@ async function triagem_inicial_acoesIniciais(){
     await rota_aguardarElemento('[aria-label*="Anexos"]')
     let ultimoDoc = await selecionar('.tl-documento', '', true) || []
     ultimoDoc[ultimoDoc.length - 1]?.scrollIntoView({ block: 'nearest' })
-    await armazenar({rota_triagem_inicial_janelaDetalhes: sessao})
+    await armazenar({rota_triagem_inicial_janelaDetalhes: 'sessao'})
     await removerArmazenamento('rotapje_tarefa')
 }
 

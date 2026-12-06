@@ -82,6 +82,7 @@ async function novoAssistenteAoAbrir(){
 		if (mudancas['rotapje_tarefaExecutar']){
 			let tarefa = mudancas['rotapje_tarefaExecutar'].newValue
 			executarTarefa(tarefa)
+			await removerArmazenamento('rotapje_tarefaExecutar')
 			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), 'background:#ffb730;color:black', 'color:inherit', tarefa)
 		}
 	})
@@ -122,6 +123,7 @@ async function novoAssistenteAoAbrir(){
 	
 	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 	function executarTarefa(tarefa){
+		//rotapje_tarefaExecutar
 		if (tarefa?.janela == 'detalhe'){
 			(janelaDetalhesObedecer(tarefa))
 		}

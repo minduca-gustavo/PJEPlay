@@ -245,7 +245,7 @@ async function novoAssistente() {
         await suspender()
         NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
             let mudanca = mudancas['rotapje_proximoEncerrar']?.newValue
-            console.log('%c[Rota PJE]%c mudanca' + JSON.stringify(mudanca), LOG.info, 'color:inherit')
+            //console.log('%c[Rota PJE]%c mudanca' + JSON.stringify(mudanca), LOG.info, 'color:inherit')
             if (typeof mudanca == 'string') {
                 NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
                 let armazenamento = await obterArmazenamento('rotapje_proximoEncerrar')

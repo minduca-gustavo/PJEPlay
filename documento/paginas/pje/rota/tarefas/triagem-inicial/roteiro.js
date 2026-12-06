@@ -42,15 +42,15 @@ async function triagem_inicial_atualizaJanelaDetalhes(){
 }
 
 async function triagem_inicial_atualizaHorariosVagos(p){
-    let novaSala = dadosTriagemInicial.salas?.find(sala => String(sala.id) === String(p?.salaId)) || {}
+    console.log('%c[Rota PJE]%c p' + JSON.stringify(p), LOG.info, 'color:inherit', p)
+    let novaSala = p.salas?.find(sala => String(sala.id) === String(p?.salaId)) || {}
     let horariosVagos = []
     if (novaSala.id) {
         horariosVagos = await buscarSalasHorariosVagos(novaSala.id) || []
     }
-    dadosTriagemInicial.sala          = novaSala
-    dadosTriagemInicial.horariosVagos = horariosVagos
+    
 
-    await armazenar({ rota_dadosTriagemInicial: dadosTriagemInicial })
+    await armazenar({ atualizaHorariosVagos: {novaSala, horariosVagos} })
     // Sinal próprio (não reaproveita rota_dadosProntos, que dispara o carregamento completo
     // do assistente). Usamos Date.now() em vez de true/false pra garantir onChanged sempre disparar,
     // mesmo que duas trocas de sala terminem gerando o "mesmo" valor.
