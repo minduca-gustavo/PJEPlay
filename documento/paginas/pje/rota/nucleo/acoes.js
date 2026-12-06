@@ -98,6 +98,43 @@ async function inserirGigsNaTelaDeDetalhesDoProcesso({tipoAtividade = '', dataPr
 
 }
 
+async function clicarEmDocumento(parametros){
+    let {id, idUnicoDocumento, idDocumentoPai, soAnexo} = parametros
+    let botao = selecionar('[id="anexo_' + id + '"]')
+    console.log('%c[Rota PJE]%c botao 125: ' + JSON.stringify(botao.textContent), LOG.rosa, 'color:inherit')
+    if (!botao) {
+        // Tenta pelo id simples (anexo com pai já expandido)
+        botao = selecionar('[id="abrirdoc_' + idUnicoDocumento + '"]')
+        console.log('%c[Rota PJE]%c botao.textContent 126: ' + JSON.stringify(botao.textContent), LOG.rosa, 'color:inherit')
+    }
+
+    if (!botao || soAnexo) {
+        // Pai não expandido — abre o pai primeiro
+        let idSelecionar = soAnexo ? id : idDocumentoPai
+        let pai = selecionar('#doc_' + idSelecionar)
+        console.log('%c[Rota PJE]%c pai.textContent 125: ' + JSON.stringify(pai.textContent), LOG.rosa, 'color:inherit')
+        if (!pai) {
+            rota_avisoObrigatorio('Documento não encontrado.116', 5)
+            console.log('%c[Rota PJE]%c 138: ' + JSON.stringify(138), LOG.rosa, 'color:inherit')
+            return
+        }
+        let botaoPai = selecionar('.botao-anexos', pai)
+        console.log('%c[Rota PJE]%c botaoPai.textContent 125: ' + JSON.stringify(botaoPai.textContent), LOG.rosa, 'color:inherit')
+        if (!botaoPai) {
+            rota_avisoObrigatorio('Documento não encontrado.123', 5)
+            console.log('%c[Rota PJE]%c 139: ' + JSON.stringify(139), LOG.rosa, 'color:inherit')
+            return
+        }
+        clicar(botaoPai)
+        if (soAnexo) return
+        await aguardarElemento('[id$="' + id + '"]')
+        botao = selecionar('[id$="' + id + '"]')
+    }
+    console.log('%c[Rota PJE]%c botao.textContent 125: ' + JSON.stringify(botao.textContent), LOG.rosa, 'color:inherit')
+    clicar(botao)
+    rota_avisoTemporario(JSON.stringify(idUnicoDocumento), '', 4000)
+}
+
 /*
 corridosOuUteis: "diasUteis"
 ​dataInicio: "02/09/2026"
