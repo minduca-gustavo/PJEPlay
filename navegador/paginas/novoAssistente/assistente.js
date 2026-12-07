@@ -328,15 +328,29 @@ async function novoAssistente() {
         
         let tarefa = tarefas.find(d=> d.nome == tarefaAtiva) || {}
         if (tarefa?.slots?.length){
+            console.log('%c[Rota PJE]%c 331, tá dentro do slot' + JSON.stringify(331), 'background:#ffb730;color:black', 'color:inherit')
+            console.log('%c[Rota PJE]%c sistema' + JSON.stringify(sistema), 'background:#ffb730;color:black', 'color:inherit')
             for (let slot of tarefa?.slots){
+                let {posicao, tipo, tipoDoc, selecao} = slot
                 await suspender(200)
-                let urlSlot = await definirURLDoSlot(slot?.tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc})
-                let janelaPje = '&rotapje_janela=' + slot?.tipo
-                let url = urlSlot + complementoUrl + janelaPje
-                let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(slot?.posicao || 'esquerda')
-                abrirURL({url, largura, altura, horizontal, vertical})
+                let urlSlot = await definirURLDoSlot(tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc, tipoDoc, selecao})
+                console.log('%c[Rota PJE]%c urlSlot' + JSON.stringify(urlSlot), 'background:#ffb730;color:black', 'color:inherit', urlSlot)
+                let janelaPje = '&rotapje_janela=' + tipo
+                if (Array.isArray(urlSlot)){
+                    for (let u of urlSlot){
+                        let url = u + complementoUrl + janelaPje
+                        let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(posicao || 'esquerda')
+                        abrirURL({url, largura, altura, horizontal, vertical})        
+                        await suspender(200)
+                    }
+                } else {
+                    let url = urlSlot + complementoUrl + janelaPje
+                    let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(posicao || 'esquerda')
+                    abrirURL({url, largura, altura, horizontal, vertical})
+                }
             }
         }
+        console.log('%c[Rota PJE]%c sistema' + JSON.stringify(sistema), 'background:#ffb730;color:black', 'color:inherit')
         if(sistema){
             await armazenar({dadosProntos: null})
             let url = location.origin + '/documento/paginas/pje/rota/assistente-tarefas/pagina.htm' + '?rotapje_execucaoAtual=' + execucao + '&rotapje_tarefaAtiva=' + encodeURIComponent(tarefaAtiva)
@@ -400,123 +414,7 @@ async function novoAssistente() {
             ]
             return modos.find(d=> d.nome == modo).dimensoes
         }
-        async function definirURLDoSlot(tipo, {ultimaOrigem, idProc, numProc}){
-            console.log('%c[Rota PJE]%c idProc: ' + JSON.stringify(idProc), 'background:#ffb730; color:black', 'color:inherit')
-            
-            let urls = [
-                {
-                    tipo: 'tarefa',
-                    montarUrl: ({id, idTarefa}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/tarefa/' + idTarefa,
-                },
-                {
-                    tipo: 'pericias',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/pericias',
-                },
-                {
-                    tipo: 'gigs',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/gigs/abrir-gigs/' + id,
-                },
-                {
-                    tipo: 'anexar_documentos',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/documento/anexar',
-                },
-                {
-                    tipo: 'audiencias_e_sessoes',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/audiencias-sessoes',
-                },
-                {
-                    tipo: 'bndt',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/bndt',
-                },
-                {
-                    tipo: 'calculo',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/detalhe/calculo',
-                },
-                {
-                    tipo: 'comunicacoes_e_expedientes',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/comunicacoesprocessuais/minutas',
-                },
-                {
-                    tipo: 'homologacaoAcordo',
-                    montarUrl: ({id, docId}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + docId + '/conteudo',
-                },
-                {
-                    tipo: 'obrigacao_de_pagar',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/obrigacao-pagar/' + id,
-                },
-                {
-                    tipo: 'pagamento',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/pagamento/' + id,
-                },
-                {
-                    tipo: 'retificaAutuacao',
-                    montarUrl: ({id}) =>
-                        ultimaOrigem + '/pjekz/processo/' + id + '/retificar',
-                },
-                {
-                    tipo: 'sif',
-                    montarUrl: ({numProc}) =>
-                        ultimaOrigem + '/sif/consultar/' + numProc + '/saldo'
-                },
-                {
-                    tipo: 'siscondj',
-                    montarUrl: ({numProc}) =>
-                        'https://siscondj.trt15.jus.br/portaltrt15/pages/movimentacao/conta/new?numeroDoProcesso=' + numProc
-                },
-                {
-                    tipo: 'documento',
-                    montarUrl: ({id, _idTarefa, extra, docs}) => {
-                        if(!docs || !docs.length) return null
-                        return docs.map(d =>
-                            ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d.id + '/conteudo'
-                        )
-                    },
-                },
-                {
-                    tipo: 'nao_apreciados',
-                    montarUrl: ({id, docs}) => {
-                        if(!docs || !docs.length) return null
-                        return docs.map(d =>
-                            ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
-                        )
-                    },
-                },
-            ]
-            let tipoSelecionado = urls.find(d=> d?.tipo == tipo)
-            let complementoTarefa = null
-            if (tipoSelecionado?.tipo == 'tarefa'){
-                let tarefaMaisRecente = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/tarefas?maisRecente=true'})
-                if (!tarefaMaisRecente?.sucesso) return null
-                let tarefa = Array.isArray(tarefaMaisRecente.dados) ? tarefaMaisRecente.dados[0] : tarefaMaisRecente.dados
-                console.log('%c[Rota PJE]%c tarefa: ' + JSON.stringify(tarefa), 'background:#ffb730; color:black', 'color:inherit')
-                let recursos = await requisicoesAssistente({requisicao: 'token', complemento: '/permissoes/recursos/' + tarefa.nomeRecurso})
-                console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), 'background:#ffb730; color:black', 'color:inherit')
-                if (!recursos?.sucesso) return null
-                complementoTarefa = tarefa?.idTarefa + recursos?.dados.split('{idTarefa}')?.[1]
-                return tipoSelecionado?.montarUrl({id: idProc, idTarefa: complementoTarefa})
-            }
-            if (tipoSelecionado?.tipo == 'homologacaoAcordo'){
-                return
-            }
-            if (tipoSelecionado?.tipo == 'documento'){
-                return
-            }
-            if (tipoSelecionado?.tipo == 'nao_apreciados'){
-                return
-            }
-            return tipoSelecionado?.montarUrl({id: idProc, numProc})
-        }
+        
 
         
     }
@@ -714,6 +612,142 @@ async function novoAssistente() {
 }
 
 novoAssistente()
+
+async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tipoDoc, selecao}){
+    if (!ultimaOrigem){
+        let armazenamento = await obterArmazenamento('rotapje_ultimaOrigem')
+        ultimaOrigem = armazenamento?.rotapje_ultimaOrigem ? armazenamento?.rotapje_ultimaOrigem : 'https://pje.trt15.jus.br'
+    }
+    console.log('%c[Rota PJE]%c ultimaOrigem' + JSON.stringify(ultimaOrigem), 'background:#ffb730;color:black', 'color:inherit')
+    //console.log('%c[Rota PJE]%c idProc: ' + JSON.stringify(idProc), 'background:#ffb730; color:black', 'color:inherit')
+
+    let urls = [
+        {
+            tipo: 'tarefa',
+            montarUrl: ({id, idTarefa}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/tarefa/' + idTarefa,
+        },
+        {
+            tipo: 'pericias',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/pericias',
+        },
+        {
+            tipo: 'gigs',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/gigs/abrir-gigs/' + id,
+        },
+        {
+            tipo: 'anexar_documentos',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/documento/anexar',
+        },
+        {
+            tipo: 'audiencias_e_sessoes',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/audiencias-sessoes',
+        },
+        {
+            tipo: 'bndt',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/bndt',
+        },
+        {
+            tipo: 'calculo',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/detalhe/calculo',
+        },
+        {
+            tipo: 'comunicacoes_e_expedientes',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/comunicacoesprocessuais/minutas',
+        },
+        {
+            tipo: 'homologacaoAcordo',
+            montarUrl: ({id, docId}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + docId + '/conteudo',
+        },
+        {
+            tipo: 'obrigacao_de_pagar',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/obrigacao-pagar/' + id,
+        },
+        {
+            tipo: 'pagamento',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/pagamento/' + id,
+        },
+        {
+            tipo: 'retificaAutuacao',
+            montarUrl: ({id}) =>
+                ultimaOrigem + '/pjekz/processo/' + id + '/retificar',
+        },
+        {
+            tipo: 'sif',
+            montarUrl: ({numProc}) =>
+                ultimaOrigem + '/sif/consultar/' + numProc + '/saldo'
+        },
+        {
+            tipo: 'siscondj',
+            montarUrl: ({numProc}) =>
+                'https://siscondj.trt15.jus.br/portaltrt15/pages/movimentacao/conta/new?numeroDoProcesso=' + numProc
+        },
+        {
+            tipo: 'documento',
+            montarUrl: ({id, docs}) => {
+                if(!docs || !docs.length) return null
+                return docs.map(d =>
+                    ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d.id + '/conteudo'
+                )
+            },
+        },
+        {
+            tipo: 'nao_apreciados',
+            montarUrl: ({id, docs}) => {
+                if(!docs || !docs.length) return null
+                return docs.map(d =>
+                    ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
+                )
+            },
+        },
+    ]
+    let tipoSelecionado = urls.find(d=> d?.tipo == tipo)
+    let complementoTarefa = null
+    if (tipoSelecionado?.tipo == 'tarefa'){
+        let tarefaMaisRecente = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/tarefas?maisRecente=true'})
+        if (!tarefaMaisRecente?.sucesso) return null
+        let tarefa = Array.isArray(tarefaMaisRecente.dados) ? tarefaMaisRecente.dados[0] : tarefaMaisRecente.dados
+        console.log('%c[Rota PJE]%c tarefa: ' + JSON.stringify(tarefa), 'background:#ffb730; color:black', 'color:inherit')
+        let recursos = await requisicoesAssistente({requisicao: 'token', complemento: '/permissoes/recursos/' + tarefa.nomeRecurso})
+        console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), 'background:#ffb730; color:black', 'color:inherit')
+        if (!recursos?.sucesso) return null
+        complementoTarefa = tarefa?.idTarefa + recursos?.dados.split('{idTarefa}')?.[1]
+        return tipoSelecionado?.montarUrl({id: idProc, idTarefa: complementoTarefa})
+    }
+    if (tipoSelecionado?.tipo == 'homologacaoAcordo'){
+        let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/acordos/?codigoAcordoJudicialTipo=A'})
+        if (!busca.sucesso) return null
+        let idAcordo = busca?.dados?.[0].idAcordoJudicial || null
+        console.log('%c[Rota PJE]%c idAcordo' + JSON.stringify(idAcordo), 'background:#ffb730;color:black', 'color:inherit')
+        if (idAcordo) return null
+        let buscaDocHom = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/acordos/id/' + idAcordo + '/documentohomologatorio'})
+        if (!buscaDocHom.sucesso) return null
+        return tipoSelecionado?.montarUrl({id: idProc, docId: buscaDocHom?.dados?.id})
+    }
+    if (tipoSelecionado?.tipo == 'documento' || tipoSelecionado?.tipo == 'nao_apreciados'){
+        ///timeline?somenteDocumentosAssinados=true&buscarMovimentos=false&buscarDocumentos=true
+        let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/timeline?somenteDocumentosAssinados=true&buscarMovimentos=false&buscarDocumentos=true'})
+        if (!busca.sucesso) return null
+        let docs = []
+        if (tipoSelecionado?.tipo == 'documento')       docs = busca?.dados.filter(d=> normalizar(d?.tipo).includes(normalizar(tipoDoc)) || normalizar(d?.titulo).includes(normalizar(tipoDoc)))
+        if (tipoSelecionado?.tipo == 'nao_apreciados')  docs = busca?.dados.filter(d=> d?.documentoApreciavel)
+        if (tipoSelecionado?.tipo == 'nao_apreciados')   return tipoSelecionado?.montarUrl({id: idProc, docs: docs})
+        if (selecao == 'recente')   return tipoSelecionado?.montarUrl({id: idProc, docs: [docs[0]]})
+        if (selecao == 'antigo')    return tipoSelecionado?.montarUrl({id: idProc, docs: [docs[docs.length-1]]})
+        if (selecao == 'ultimos5')  return tipoSelecionado?.montarUrl({id: idProc, docs: docs.slice(0,5)})
+    }
+    return tipoSelecionado?.montarUrl({id: idProc, numProc})
+}
 
 async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null, complemento = ''}){
     

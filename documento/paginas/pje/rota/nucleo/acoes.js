@@ -16,6 +16,11 @@
 
 // ── Utilitário interno ────────────────────────────────────────
 
+async function tarefa_abrirUrl({janela, tarefa, execucao, parametros}) {
+    
+}
+
+
 async function inserirGigsNaTelaDeDetalhesDoProcesso({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false}){
     let sucesso = true
     if (clicarEmNovaAtividade){

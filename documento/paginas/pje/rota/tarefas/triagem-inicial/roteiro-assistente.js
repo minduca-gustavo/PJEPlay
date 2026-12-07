@@ -47,7 +47,8 @@ async function triagem_assistente_iniciar() {
 
     // ── Remove o carregando ───────────────────────────────────
     removerCarregando()
-    let dados = await obterArmazenamento(['rota_dadosTriagemInicial'])
+    let dados = await obterArmazenamento(['rota_dadosTriagemInicial', 'rotapje_execucaoAtual'])
+    let execucaoAtual = dados?.rotapje_execucaoAtual
     removerArmazenamento('rota_dadosTriagemInicial')
     console.log('%c[Rota PJE]%c 38: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.processo?.numero, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c 39: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala?.nome, null, 2), LOG.teste, 'color:inherit')
@@ -112,10 +113,30 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         - Pedidos (líquidos/ilíquidos);`,
         ancestral: idg(tarefaNome, bloco)
     })
-    criaBotaoAzul({ id: idg(tarefaNome, bloco, 'retificar_partes'),          texto: 'Retificar autuação: partes',    ancestral: idg(tarefaNome, bloco), acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Partes'}])})
-    criaBotaoAzul({ id: idg(tarefaNome, bloco, 'retificar_rito'),            texto: 'Retificar autuação: rito',      ancestral: idg(tarefaNome, bloco), acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Dados Iniciais'}])})
-    criaBotaoAzul({ id: idg(tarefaNome, bloco, 'retificar_assuntos'),        texto: 'Retificar autuação: assuntos',  ancestral: idg(tarefaNome, bloco), acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Assuntos'}])})
-    criaBotaoAzul({ id: idg(tarefaNome, bloco, 'retificar_cem_por_cento'),   texto: 'Alternar Juízo 100% digital',   ancestral: idg(tarefaNome, bloco), acao: () => comandar(['triagem_inicial_retificar'], [{tipo: '100_Digital'}])})
+    criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'retificar_partes'),
+        texto: 'Retificar autuação: partes',
+        ancestral: idg(tarefaNome, bloco),
+        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Partes'}])
+    })
+    criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'retificar_rito'),
+        texto: 'Retificar autuação: rito',
+        ancestral: idg(tarefaNome, bloco),
+        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Dados Iniciais'}])
+    })
+    criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'retificar_assuntos'),
+        texto: 'Retificar autuação: assuntos',
+        ancestral: idg(tarefaNome, bloco),
+        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Assuntos'}])
+    })
+    criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'retificar_cem_por_cento'),
+        texto: 'Alternar Juízo 100% digital',
+        ancestral: idg(tarefaNome, bloco),
+        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: '100_Digital'}])
+    })
     criaBotaoLaranja({
         id: idg(tarefaNome, bloco, 'despacho_emenda_retificacao'), 
         texto: 'Despacho: retificar autuação/emendar a inicial', 
