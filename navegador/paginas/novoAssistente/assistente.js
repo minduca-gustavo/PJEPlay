@@ -613,6 +613,13 @@ async function novoAssistente() {
 
 novoAssistente()
 
+/**
+ * 
+ * @param {*} tipo 
+ * @param {*} param1 ultimaOrigem (opcional), idProc, numProc, tipoDoc, selecao
+ * @returns 
+ */
+
 async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tipoDoc, selecao}){
     if (!ultimaOrigem){
         let armazenamento = await obterArmazenamento('rotapje_ultimaOrigem')

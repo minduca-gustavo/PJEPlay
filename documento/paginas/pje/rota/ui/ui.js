@@ -1591,15 +1591,15 @@ function criaBotaoProximoEEncerrar({ id, ancestral }) {
     btnProximo.addEventListener('click', async () => {
         if (btnProximo.disabled) return
         btnProximo.disabled = btnEncerrar.disabled = true   // evita clique duplo
-        await armazenar({ rotaSinalAssistente: { execucao: execucao(), acao: 'proximo' } })
+        await armazenar({rotapje_proximoEncerrar: 'proximo'}/*{ rotaSinalAssistente: { execucao: execucao(), acao: 'proximo' } }*/)
     })
 
     btnEncerrar.addEventListener('click', async () => {
         if (btnEncerrar.disabled) return
         btnProximo.disabled = btnEncerrar.disabled = true
         await limparArmazenamento(Date.now())
-        await armazenar({ rotaSinalAssistente: { execucao: execucao(), acao: 'encerrar' } })
-        await armazenar({ rotaAssistenteFechar: true })
+        await armazenar({rotapje_proximoEncerrar: 'encerrar'}/*{ rotaSinalAssistente: { execucao: execucao(), acao: 'encerrar' } }*/)
+        //await armazenar({ rotaAssistenteFechar: true })
     })
     linha.appendChild(btnEncerrar)
     linha.appendChild(btnProximo)

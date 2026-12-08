@@ -159,6 +159,7 @@ NAVEGADOR.runtime.onMessage.addListener((
 			}
 			return
 		}
+		
 
 		if(tipo === 'EXTRAIR_PDF'){
 			try{

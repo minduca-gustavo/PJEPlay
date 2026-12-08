@@ -482,11 +482,27 @@ function comandar(acoes, parametros){
 	armazenar({ rota_comando: { acoes, parametros } })
 }
 
-async function enviar(janela, comando, parametros){
+/**
+ * 
+ * @param {*} janela 
+ * @param {*} acao 
+ * @param {*} parametros tem que ter idProc, numProc, tipoDoc para abrir, se for caso de outra janela que não detalhe
+ */
+
+async function enviar(janela, acao, parametros){
+	let {idProc, numProc} = parametros
 	if (janela == 'detalhe'){
-		await armazenar({rotapje_tarefaExecutar: {janela: 'detalhe', acao: comando, parametros}})
+		await armazenar({rotapje_tarefaExecutar: {janela: 'detalhe', acao, parametros}})
+	} else {
+		let {altura, largura, horizontal, vertical} = calcularDimensoesDaJanela('esquerdaAssistida')
+		let urlDefinida = await definirURLDoSlot(janela, {idProc, numProc})
+		let armazenamento = await obterArmazenamento(['rotapje_execucaoAtual'])
+		let execucaoAtual = armazenamento?.rotapje_execucaoAtual
+		await armazenar({rotapje_tarefaExecutar: {janela, acao, parametros}})
+		let complemento = '?rotapje_execucaoAtual' + execucaoAtual + '&rotapje_tarefaExecutar' + comando + '&rotapje_janela=' + janela
+		let url = urlDefinida + complemento
+		abrirURL({url, largura, altura, horizontal, vertical})
 	}
-	
 }
 
 

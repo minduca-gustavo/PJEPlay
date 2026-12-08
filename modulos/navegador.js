@@ -322,6 +322,22 @@ function abrirURL(configuracao={}){
 
 }
 
+/**
+ * Abre uma URL, por meio do ${NAVEGADOR.runtime} (navegador/segundo-plano.js), utilizando o método ${criarJanela()} (modulos/navegador.js).
+ * @param  {object}		configuracao
+ * @param  {string} 	tipo				
+ */
+function fecharEstaAba(){
+
+	
+	let opcoes = {
+		acao:	'FecharEstaAba'
+	}
+
+	NAVEGADOR.runtime.sendMessage(opcoes)
+
+}
+
 async function capturarImagem(configuracoes={}){
 
 	relatar('Capturando imagem…',configuracoes,'navegador')

@@ -71,12 +71,15 @@ async function novoAssistenteAoAbrir(){
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
 	NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
+		console.log('%c[Rota PJE]%c mudancas' + JSON.stringify(mudancas), 'background:#ffb730;color:black', 'color:inherit', mudancas)
 		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
+			console.log('%c[Rota PJE]%c 76' + JSON.stringify(76), 'background:#ffb730;color:black', 'color:inherit')
 			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
 			let armazenamento = await obterArmazenamento('rotapje_execucaoAtual')
 			let execucao = armazenamento?.rotapje_execucaoAtual || null
+			console.log('%c[Rota PJE]%c execucao' + JSON.stringify(execucao), 'background:#ffb730;color:black', 'color:inherit')
 			if (execucao && window.name.includes(execucao)){
-				window.close()
+				fecharEstaAba()
 			}
 		}
 		if (mudancas['rotapje_tarefaExecutar']){
