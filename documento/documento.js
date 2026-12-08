@@ -143,6 +143,10 @@ async function novoAssistenteAoAbrir(){
 }
 
 async function novoInjetarWidget({id}) {
+	let armazenamento = await obterArmazenamento(['tarefas', 'tarefaAtiva'])
+	let tarefas = armazenamento?.tarefas || []
+	let tarefaAtiva = armazenamento?.tarefaAtiva || []
+	let valor = tarefas.find(d=> d.nome == tarefaAtiva)?.tarefaUnica || null
 	let idWidget = 'rotapje_widget_' + id
 	let widget = await criaDivFlutuante({
 		id: idWidget,
@@ -159,6 +163,7 @@ async function novoInjetarWidget({id}) {
 	input.style.width = 'auto'
 	input.style.marginLeft = '5px'
 	input.style.marginRight = '5px'
+	input.value = valor ? valor : ''
 	criaDiv({
 		id: idWidget + '_botoes',
 		ancestral: widget.corpo.id,

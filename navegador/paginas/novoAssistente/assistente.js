@@ -472,7 +472,7 @@ async function novoAssistente() {
                 if (selecionados){
                     navigator.clipboard.writeText(selecionados)
                 }
-                let texto = !!selecionados ? '✅ Copiados' : '❌ Não há itens anotados para copiar'
+                let texto = !!selecionados ? '✅ Copiados' : '❌ Não há itens selecionados para copiar'
                 document.getElementById(parametro).textContent = texto
                 await suspender (2000)
                 document.getElementById(parametro).textContent = 'Copiar selecionados'
@@ -729,7 +729,7 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
         if (!busca.sucesso) return null
         let idAcordo = busca?.dados?.[0].idAcordoJudicial || null
         console.log('%c[Rota PJE]%c idAcordo' + JSON.stringify(idAcordo), 'background:#ffb730;color:black', 'color:inherit')
-        if (idAcordo) return null
+        if (!idAcordo) return null
         let buscaDocHom = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/acordos/id/' + idAcordo + '/documentohomologatorio'})
         if (!buscaDocHom.sucesso) return null
         return tipoSelecionado?.montarUrl({id: idProc, docId: buscaDocHom?.dados?.id})
@@ -750,12 +750,12 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
 }
 
 async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null, complemento = ''}){
-    console.log('%c[Rota PJE]%c requisicao' + JSON.stringify(requisicao), 'background:#ffb730;color:black', 'color:inherit')
-    console.log('%c[Rota PJE]%c id' + JSON.stringify(id), 'background:#ffb730;color:black', 'color:inherit')
-    console.log('%c[Rota PJE]%c idDocumento' + JSON.stringify(idDocumento), 'background:#ffb730;color:black', 'color:inherit')
-    console.log('%c[Rota PJE]%c numProc' + JSON.stringify(numProc), 'background:#ffb730;color:black', 'color:inherit')
-    console.log('%c[Rota PJE]%c body' + JSON.stringify(body), 'background:#ffb730;color:black', 'color:inherit')
-    console.log('%c[Rota PJE]%c complemento' + JSON.stringify(complemento), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 requisicao' + JSON.stringify(requisicao), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 id' + JSON.stringify(id), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 idDocumento' + JSON.stringify(idDocumento), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 numProc' + JSON.stringify(numProc), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 body' + JSON.stringify(body), 'background:#ffb730;color:black', 'color:inherit')
+    console.log('%c[Rota PJE]%c 753 complemento' + JSON.stringify(complemento), 'background:#ffb730;color:black', 'color:inherit')
     async function linkPje() {
         let urlArmazenada = await obterArmazenamento('rotapje_ultimaOrigem')
         let urlPje = urlArmazenada?.rotapje_ultimaOrigem || 'https://pje.trt15.jus.br/'

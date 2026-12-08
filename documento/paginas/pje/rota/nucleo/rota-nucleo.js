@@ -482,6 +482,15 @@ function comandar(acoes, parametros){
 	armazenar({ rota_comando: { acoes, parametros } })
 }
 
+async function enviar(janela, comando, parametros){
+	if (janela == 'detalhe'){
+		await armazenar({rotapje_tarefaExecutar: {janela: 'detalhe', acao: comando, parametros}})
+	}
+	
+}
+
+
+
 async function obedecer(mudancas){
 	const comando = mudancas['rota_comando']?.newValue
 	if(!comando) return

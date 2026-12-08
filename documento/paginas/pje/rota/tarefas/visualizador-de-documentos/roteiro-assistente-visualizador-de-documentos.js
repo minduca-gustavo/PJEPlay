@@ -15,7 +15,7 @@ async function visualizador_de_documentos_assistente_iniciar() {
     let tarefaNome = 'visualizador_de_documentos'
     
     // ── Filtra pelo parâmetro da URL ──────────────────────────
-    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefa')
+    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
     if (tarefa !== 'visualizador_de_documentos') return
     console.log('%c[Rota PJE]%c 13', LOG.teste, 'color:inherit')
     // ── Aguarda sinal de dados prontos via storage ────────────
@@ -241,7 +241,7 @@ Ao clicar nos botões "🎛️", o documento escolhido é detalhado na tabela cr
             ancestral: idDiv,
             timeline: dados?.rota_dadosVisualizadorDeDocumentos?.timeline,
             termos: valores,
-            abrir: (documento) => comandar(['visualizador_de_documentos_abrir_documentos'], [documento])
+            abrir: (documento) => enviar('detalhe', 'clicarEmDocumento', documento)
         })
     }
 }
