@@ -491,4 +491,4 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
 
 
 // Auto-executa ao carregar o script
-con2_prazo_vencido_assistente_iniciar()
+//con2_prazo_vencido_assistente_iniciar()

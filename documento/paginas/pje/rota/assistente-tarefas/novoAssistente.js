@@ -1,10 +1,10 @@
 async function novoAssistenteIniciar(){
-    let janela = location.href.includes('/documento/paginas/pje/rota/assistente-tarefas/pagina.htm')
+    let janela = location.href.includes('/documento/paginas/pje/rota/assistente-tarefas/pagina.htm')    
     if (!janela) {
         return
     }
     // LISTENER DO STORAGE
-    let armazenamento = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao', 'tarefaAtivaIsSistema'])
+    let armazenamento = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao', 'tarefaAtivaIsSistema', 'dadosProntos'])
     let {rotapje_fila, rotapje_filaPosicao, tarefaAtivaIsSistema} = armazenamento
     
     let posicao = (rotapje_fila.findIndex(d=> d.numProc == rotapje_filaPosicao) + 1) + '/' + rotapje_fila.length
@@ -16,13 +16,15 @@ async function novoAssistenteIniciar(){
 	let tarefaAtiva = params.rotapje_tarefaAtiva
     document.getElementById('assistente-tarefa').textContent = tarefaAtivaIsSistema ? tarefaAtiva.split('_').map(d=> d.slice(0,1).toUpperCase() + d.slice(1)).join(' ') : tarefaAtiva
     let execucao = params.rotapje_execucaoAtual
-    let prontos = false
+    let {dadosProntos} = armazenamento
+    let prontos = dadosProntos ?? false
+    if (prontos) montaAssistente(tarefaAtiva)
     NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
 		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
 			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
 			window.close()
 		}
-		if (mudancas['dadosProntos']?.newValue === true){
+		if (mudancas['dadosProntos']?.newValue === true && !prontos){
             prontos = true
 			montaAssistente(tarefaAtiva)
 		}
@@ -30,15 +32,15 @@ async function novoAssistenteIniciar(){
 
     function montaAssistente(tarefa){
         let corpo = document.getElementById('rota_corpo')
-        //corpo.replaceChildren('')
+        corpo.replaceChildren('')
         if (tarefa == 'triagem_inicial') {
-
+            triagem_assistente_iniciar()
         }
         if (tarefa == 'con2_prazo_vencido'){
-
+            con2_prazo_vencido_assistente_iniciar()
         }
-        if (tarefa == 'con2_prazo_vencido'){
-
+        if (tarefa == 'visualizador_de_documentos'){
+            visualizador_de_documentos_assistente_iniciar()
         }
     }
     

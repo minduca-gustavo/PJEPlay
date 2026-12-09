@@ -26,7 +26,7 @@ async function triagem_assistente_iniciar() {
     // O roteiro.js da página de detalhes salva rota_dadosProntos: true
     // quando termina de coletar todos os dados do processo.
     // Aqui ficamos ouvindo até esse sinal chegar.
-
+    /*
     try {
         await Promise.race([
             new Promise(resolver => {
@@ -44,7 +44,7 @@ async function triagem_assistente_iniciar() {
         rota_avisoTemporario('Ocorreu um erro ao carregar os dados. Tente novamente.', 'erro', 10000)
         return
     }
-
+    */
     // ── Remove o carregando ───────────────────────────────────
     removerCarregando()
     let dados = await obterArmazenamento(['rota_dadosTriagemInicial', 'rotapje_execucaoAtual'])
@@ -685,4 +685,4 @@ rotaRegistrarAcoes({
 })
 
 // Auto-executa ao carregar o script
-triagem_assistente_iniciar()
+//triagem_assistente_iniciar()

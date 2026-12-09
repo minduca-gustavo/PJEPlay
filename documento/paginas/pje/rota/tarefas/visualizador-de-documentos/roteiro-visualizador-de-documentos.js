@@ -32,7 +32,7 @@ async function visualizador_de_documentos_aoAbrirDetalhesDoProcesso(){
     let execucao = String(armazenamento?.rotaExecucaoAtual || '')
     if (!execucao) return
     let tarefaParam = rota_buscarParametros('rotapje_tarefa')
-    if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
+    //if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
     if (!window.name.includes('rota') || !window.name.includes(tarefa)) return
     if (execucao !== window.name.split('-').pop()) return
     dadosVisualizadorDeDocumentos.execucaoAtual = execucao

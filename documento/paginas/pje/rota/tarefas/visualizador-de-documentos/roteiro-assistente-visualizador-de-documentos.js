@@ -248,4 +248,4 @@ Ao clicar nos botões "🎛️", o documento escolhido é detalhado na tabela cr
 
 
 // Auto-executa ao carregar o script
-visualizador_de_documentos_assistente_iniciar()
+//visualizador_de_documentos_assistente_iniciar()
