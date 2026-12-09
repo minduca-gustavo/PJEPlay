@@ -1997,6 +1997,17 @@ async function criaSecaoMostraRecolhe({ id, idSempreAMostra, idRecolhe, ancestra
 }
 
 function rota_avisoObrigatorio(msg = '', segundos = 60) {
+  let mensagens = [
+    {
+        mensagem: '#manual',
+        texto: 'Ocorreu um erro. Prossiga manualmente.'
+    },
+    {
+        mensagem: '#atualize',
+        texto: 'Ocorreu um erro. Atualize a página e tente novamente.'
+    },
+  ]
+  if (mensagens.find(d => d.mensagem == msg)) msg = mensagens.find(d => d.mensagem == msg).texto
   return new Promise((resolve) => {
     const overlay = document.createElement('div')
     Object.assign(overlay.style, {

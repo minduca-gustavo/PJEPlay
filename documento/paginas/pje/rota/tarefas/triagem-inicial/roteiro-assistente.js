@@ -118,25 +118,25 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         id: idg(tarefaNome, bloco, 'retificar_partes'),
         texto: 'Retificar autuação: partes',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'partes'})//comandar(['triagem_inicial_retificar'], [{tipo: 'Partes'}])
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'partes'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_rito'),
         texto: 'Retificar autuação: rito',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Dados Iniciais'}])
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'Dados Iniciais'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_assuntos'),
         texto: 'Retificar autuação: assuntos',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Assuntos'}])
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'Assuntos'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_cem_por_cento'),
         texto: 'Alternar Juízo 100% digital',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: '100_Digital'}])
+        acao: () => enviar('retificaAutuacao', 'alternar100', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'alternar'})
     })
     criaBotaoLaranja({
         id: idg(tarefaNome, bloco, 'despacho_emenda_retificacao'), 
@@ -333,7 +333,17 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_detalhes'], [{tipo: 'triagem_inicial_gig_acompanhamento'}])
+            // ({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false})
+            let armazenamento = await obterArmazenamento('rotapje_usuario')
+            let {rotapje_usuario} = armazenamento || ''
+            let gig = {
+                tipoAtividade: 'Audiência',
+                dias: 10,
+                responsavel: rotapje_usuario?.nome,
+                observacao: 'Triagem Inicial - em ' + new Date().toLocaleDateString(),
+                salvar: true
+            }
+            enviar('detalhe', 'inserirGig', gig)//comandar(['triagem_inicial_detalhes'], [{tipo: 'triagem_inicial_gig_acompanhamento'}])
         },
         salvar: true
     })

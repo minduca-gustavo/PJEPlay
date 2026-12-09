@@ -1,4 +1,46 @@
-async function retificaAutuacaoAcoes(){
+async function retificaAutuacaoAcoes(acao, parametros){
+    if (acao == 'abrirAba'){
+        abrirAba(parametros?.parametro)
+    }
+    if (acao == 'alternar100'){
+        alternar100()
+    }
+    
+    async function abrirAba(aba) {
+        await aguardarElemento('mat-step-header')
+        await suspender()
+        let abaEncontrada = [...selecionar('mat-step-header', '', true)]?.find(d=> normalizar(d?.textContent).includes(normalizar(aba)))
+        console.log('%c[Rota PJE]%c abaEncontrada?.ariaSelected' + JSON.stringify(abaEncontrada?.ariaSelected), LOG.info, 'color:inherit')
+        clicar(abaEncontrada)
+    }
+
+    async function alternar100() {
+        await abrirAba('caracteristicas')
+        await aguardarElemento('.campo-caracteristica mat-slide-toggle')
+        await suspender()
+        let botao100 = selecionar('mat-slide-toggle[formcontrolname="juizoDigital"] input')
+        if (!botao100) {
+            rota_avisoObrigatorio('Ocorreu um erro. Prossiga manualmente', 4)
+            return
+        }
+        clicar(botao100)
+        await aguardarElemento('pje-modal-juizo-digital mat-expansion-panel-header[aria-expanded="true"]')
+        await suspender()
+        let panels = [...selecionar('pje-modal-juizo-digital mat-expansion-panel-header', '', true)]
+        for (let panel of panels){
+            await aguardarElemento('pje-modal-juizo-digital mat-expansion-panel-header[aria-expanded="true"]')
+            await suspender(500)            
+            let botao = [...[...document.querySelectorAll('pje-modal-juizo-digital mat-expansion-panel')].find(d => d.querySelector('[aria-expanded="true"]')).querySelectorAll('button')].find(b => normalizar(b.textContent).includes('sim'))
+            console.log('%c[Rota PJE]%c 34' + JSON.stringify(34), LOG.info, 'color:inherit', botao)
+            clicar(botao)
+            await suspender(500)
+        }
+        await enviar('detalhe', 'atualizarPagina', '')
+        fecharEstaAba()
+    }
+    
+    console.log('%c[Rota PJE]%c parametros' + JSON.stringify(parametros), 'background:#ffb730;color:black', 'color:inherit')
+    return
     let tipos = await obterArmazenamento(['rotapje_triagem_inicial_retificar_tipo']) || await rota_buscarParametros('rotapje_triagem_inicial_retificar_tipo')
     if (!tipos) return
     let tipo = tipos?.rotapje_triagem_inicial_retificar_tipo ?? tipos

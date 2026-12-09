@@ -1049,7 +1049,7 @@ async function _rota_garantirOJCorreta(numero, dadosBasicos = null){
 async function enfileirar(telaOuLista){
 	let filaEmExecucaoArmazenada = await obterArmazenamento('rotapje_filaEmExecucao')
 	if (filaEmExecucaoArmazenada?.rotapje_filaEmExecucao) {
-		rota_avisoObrigatorio('Já há uma fila em execuçao. Feche a janela assistente para iniciar uma nova.')
+		rota_avisoObrigatorio('Já há uma fila em execução. Feche a janela "Gerenciador da fila" para iniciar uma nova.')
 		return
 	}
 	if (telaOuLista !== 'tela'){

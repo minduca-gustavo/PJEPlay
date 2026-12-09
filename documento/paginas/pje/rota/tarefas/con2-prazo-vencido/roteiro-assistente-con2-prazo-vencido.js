@@ -12,40 +12,27 @@
 
 
 async function con2_prazo_vencido_assistente_iniciar() {
+    console.log('%c[Rota PJE]%c 15' + JSON.stringify(15), LOG.info, 'color:inherit')
     let tarefaNome = 'con2_prazo_vencido'
     
     // ── Filtra pelo parâmetro da URL ──────────────────────────
-    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefa')
+    const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
+    console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), LOG.info, 'color:inherit')
     if (tarefa !== 'con2_prazo_vencido') return
     console.log('%c[Rota PJE]%c 13', LOG.teste, 'color:inherit')
     // ── Aguarda sinal de dados prontos via storage ────────────
     //
-    // O roteiro.js da página de detalhes salva rota_dadosProntos: true
+    // O roteiro.js da página de detalhes salva dadosProntos: true
     // quando termina de coletar todos os dados do processo.
     // Aqui ficamos ouvindo até esse sinal chegar.
 
-    try {
-        await Promise.race([
-            new Promise(resolver => {
-                NAVEGADOR.storage.onChanged.addListener(function ouvir(mudancas) {
-                    if (mudancas['rota_dadosProntos']?.newValue === true) {
-                        NAVEGADOR.storage.onChanged.removeListener(ouvir)
-                        armazenar({ rota_dadosProntos: false })
-                        resolver()
-                    }
-                })
-            }),
-            new Promise((_, rejeitar) => setTimeout(() => rejeitar(), 30000))
-        ])
-    } catch {
-        rota_avisoTemporario('Ocorreu um erro ao carregar os dados. Tente novamente.', 'erro', 10000)
-        return
-    }
+    
 
     // ── Remove o carregando ───────────────────────────────────
     removerCarregando()
-    let dados = await obterArmazenamento(['rota_dadosCon2PrazoVencido'])
-    console.log('%c[Rota PJE]%c dados?.rota_dadosCon2PrazoVencido' + JSON.stringify(dados?.rota_dadosCon2PrazoVencido), LOG.rosa, 'color:inherit')
+    let armazenamento = await obterArmazenamento(['rota_dadosCon2PrazoVencido'])
+    let dados = armazenamento?.rota_dadosCon2PrazoVencido
+    console.log('%c[Rota PJE]%c dados' + JSON.stringify(dados), LOG.rosa, 'color:inherit', dados)
     let bloco = 'inicial'
 
     criaDiv({ id: idg(tarefaNome, bloco), ancestral: 'rota_corpo' })
@@ -73,8 +60,8 @@ Clique para fixar/desafixar.`,
     criaTitulo({ id: idg(tarefaNome, bloco, 'titulo'), texto: 'Solução(ões) do Processo', ancestral: idg(tarefaNome, bloco) })
     let i = 0
     
-    let solucoes = dados?.rota_dadosCon2PrazoVencido?.solucao || []
-    let expedientes = dados?.rota_dadosCon2PrazoVencido?.expedientes || []
+    let solucoes = dados?.solucao || []
+    let expedientes = dados?.expedientes || []
     console.log('%c[Rota PJE]%c solucoes.length: ' + JSON.stringify(solucoes.length), LOG.rosa, 'color:inherit')
     if (solucoes.length) {
         criaTabelaDeSolucoes(solucoes)
@@ -152,14 +139,14 @@ Clique para fixar/desafixar.`,
     criaDiv({ id: idg(tarefaNome, bloco), ancestral: 'rota_corpo' })
     criaTitulo({ id: idg(tarefaNome, bloco, 'titulo'), texto: 'Documentos do Processo', ancestral: idg(tarefaNome, bloco) })
     
-    let documentosTimeline = dados?.rota_dadosCon2PrazoVencido?.timeline || []
+    let documentosTimeline = dados?.timeline || []
     let valores = 'sentenca, recurso, deposito, custas, seguro, fianca, procuracao, substabelecimento, contrarrazoes, contrarrazao'
     criaVisualizadorDeDocumentos({
         id: idg(tarefaNome, bloco, 'visualizador'),
         ancestral: idg(tarefaNome, bloco),
         timeline: documentosTimeline,
         termos: valores,
-        abrir: (documento) => comandar(['con2_prazo_vencido_abrir_documentos'],[documento]),
+        abrir: (documento) => enviar('detalhe', 'clicarEmDocumento', documento)//comandar(['con2_prazo_vencido_abrir_documentos'],[documento]),
     })
 
     bloco = 'partes'
@@ -171,15 +158,15 @@ Clique para fixar/desafixar.`,
         texto: `Passe o mouse para ver os dados das partes.
 Clique para fixar/desafixar.`,
         textoBox: `Dados das partes:
-${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
+${formatarPartes(dados?.partes)}`,
         ancestral: idg(tarefaNome, bloco)
     })
-    console.log('%c[Rota PJE]%c dados?.rota_dadosCon2PrazoVencido?.partes: ' + JSON.stringify(dados?.rota_dadosCon2PrazoVencido?.partes), LOG.info, 'color:inherit')
+    console.log('%c[Rota PJE]%c dados?.partes: ' + JSON.stringify(dados?.partes), LOG.info, 'color:inherit')
     criaBotaoAzul({
          id: idg(tarefaNome, bloco, 'retificar_partes'),
          texto: 'Retificar autuação',
          ancestral: idg(tarefaNome, bloco),
-         acao: () => comandar(['con2_prazo_vencido_retificar'], [{tipo: 'Partes'}])
+         acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dados?.processo?.id, numProc: dados?.processo?.numero, parametro: 'partes'})//comandar(['con2_prazo_vencido_retificar'], [{tipo: 'Partes'}])
     })
 
     bloco = 'prazos'
@@ -194,7 +181,7 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
     let data = null
     let tipoPrazo = null
     let prazoLegal = null
-    let partesProcesso = dados?.rota_dadosCon2PrazoVencido?.partes
+    let partesProcesso = dados?.partes
     for (let expediente of expedientes){
         if (expediente.fimDoPrazoLegal != data){
             if (data){
@@ -270,7 +257,7 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
             elemento: textoAoLado
         })
         //let textoAoLado = document.querySelector('#' + ancestral + ' span')
-        textoAoLado.addEventListener('click', () => comandar(['con2_prazo_vencido_abrir_documentos'],[recurso]))
+        textoAoLado.addEventListener('click', () => enviar('detalhe', 'clicarEmDocumento', recurso))//comandar(['con2_prazo_vencido_abrir_documentos'],[recurso]))
         await definirPreparo(ancestral, check, coluna)
         
         async function definirPreparo(ancestral, check, coluna){
@@ -389,7 +376,7 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
             texto.style.padding = '0px 0px 0px 0px'
             texto.style.marginLeft = '35px'
             texto.style.cursor = 'pointer'
-            texto.addEventListener('click', () => comandar(['con2_prazo_vencido_abrir_documentos'],[anexo]))
+            texto.addEventListener('click', () => enviar('detalhe', 'clicarEmDocumento', anexo))//comandar(['con2_prazo_vencido_abrir_documentos'],[anexo]))
             criaTooltip({
                 id: ancestral + '_tip',
                 texto: 'Clique para abrir este anexo na janela do processo.',
@@ -420,7 +407,7 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
         ancestral: 'rota_corpo'
     })
 
-    let movimentos = dados?.rota_dadosCon2PrazoVencido?.movimentos
+    let movimentos = dados?.movimentos
     let processados = movimentos.filter(d=> d.titulo.includes('Recebido(s) o(s)'))
     console.log('%c[Rota PJE]%c processados: ' + JSON.stringify(processados), LOG.info, 'color:inherit')
     let k = 0
@@ -470,12 +457,80 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
 
     async function processarRecursosSelecionados(caixas) {
         let recursos = []
+        let recorrente = []
+        let movimentos = []
         for (caixa of caixas){
             let elemento = document.getElementById(caixa)
             let marcado = elemento.dataset.marcado == 1 ? true : false
             let dataset = JSON.parse(elemento.dataset.recurso)
             recursos.push({marcado, ...dataset})
         }
+        //console.log('%c[Rota PJE]%c recursos' + JSON.stringify(recursos), LOG.info, 'color:inherit', recursos)
+        //console.log('%c[Rota PJE]%c requisicao' + JSON.stringify(requisicao), 'background:#ffb730;color:black', 'color:inherit')
+        let recursosProcessar = recursos.filter(d => d?.marcado && !d?.naoProcessar)
+        let tipos = [
+            {
+                label: 'recurso ordinario (69)',
+                nome: 'Recurso Ordinário'
+            },
+            {
+                label: 'recurso adesivo (63)',
+                nome: 'Recurso Adesivo'
+            },
+        ]
+        console.log('%c[Rota PJE]%c recursosProcessar: ', LOG.info, 'color:inherit', recursosProcessar)
+        for (let recurso of recursosProcessar){
+            let requisicao = await requisicoesAssistente({requisicao: 'processo', id: dados?.processo?.id, complemento: '/partes/representadas?idRepresentante=' + recurso.idSignatario})
+            let reco = requisicao.sucesso ? requisicao.dados[0].nome : ''
+            let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
+            recorrente.push('id ' + recurso.idUnicoDocumento + ',  por ' + reco)
+            movimentos.push({checkbox: {incluir: 'recebido', naoIncluir: 'nao'}, opcoes: [{nomeDoCampo: 'nome do recurso', selecionar: tipo}, {nomeDoCampo: 'nome da parte', selecionar: reco}]})
+        }
+        if (recursosProcessar.some(d => d.preparo == 'recolhidas')){
+            preparo = 'Regular a representação, recolhidas as custas e efetivado o depósito recursal.'
+        } else if (recursosProcessar.some(d => d.preparo == 'dispensadas') && !recursosProcessar.some(d => d.preparo == 'recolhidas')){
+            preparo = 'Regular a representação, custas e depósito recursal dispensados.'
+        } else {
+            preparo = 'Regular a representação.'
+        }
+        let textoProcessar = `<p>Pressupostos extrínsecos:</p>
+<p>O(s) recurso(s) interposto(s), ` + recorrente.join(', ') + `, é(são) tempestivo(s).</p>
+<p>` + preparo + `</p>
+<p>Pressupostos intrínsecos:</p>
+<p>Todas as matérias debatidas preenchem o requisito de admissibilidade.</p>
+<p>Apresente(m) o(s) recorrido(s) contrarrazões no prazo legal e, após, remetam-se os autos ao segundo grau.</p>
+<p>Intimem-se ainda os patronos das partes para que efetuem, se for o caso, seu cadastramento junto ao sistema PJe na 2ª instância.</p>
+`
+        let recursosDenegar = recursos.filter(d => !d?.marcado && !d?.naoProcessar)
+        let recorrenteDenegar = []
+        let motivo = []
+        for (let recurso of recursosDenegar){
+            let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
+            if (recurso.intempestivo){
+                motivo.push('intempestivo')
+            }
+            if (recurso.custasAusentes){
+                motivo.push('ausente o pagamento das custas')
+            }
+            if (recurso.depositoAusente){
+                motivo.push('ausente a comprovação do depósito recursal/seguro fiança')
+            }
+            if (recurso.alcada){
+                motivo.push('de alçada exclusiva de Vara do Trabalho, nos termos dos §§ 3º e 4º do art. 2º da Lei 5.584/1970')
+            }
+            recorrenteDenegar.push('id ' + recurso.idUnicoDocumento + ',  interposto por ' + recurso.recorrente[0]?.nome + ', pois ' + motivo.join(','))
+            movimentos.push({checkbox: {incluir: 'nao recebido'}, opcoes: [{nomeDoCampo: 'nome do recurso', selecionar: tipo}, {nomeDoCampo: 'nome da parte', selecionar: recurso.recorrente[0]?.nome}]})
+        }
+        let textoDenegar = `<p>Denego seguimento ao(s) recurso(s) ordinário(s) ` + recorrenteDenegar.join(', ') + `.</p>`
+        let texto = (recursos.some(d => d?.marcado) ? textoProcessar : '') + '\n' + (recursos.some(d => !d?.marcado && !d?.naoProcessar) ? textoDenegar : '')
+
+        enviar('tarefa', 'movimentar', {idProc: dados?.processo?.id, numProc: dados?.processo?.numero, parametro: {
+            destino: 'Admissibilidade de Recursos', opcoes: {
+                'Elaborar decisão':{texto, movimentos, descricao: 'Decisão - Admissibilidade de Recursos', prazo: 8}
+            }
+        }})
+    
+        return
         comandar(['con2_prazo_vencido_processar_recursos'], [recursos])
         
     }
@@ -487,6 +542,77 @@ ${formatarPartes(dados?.rota_dadosCon2PrazoVencido?.partes)}`,
     
 }
 
+/*
+async function con2_prazo_vencido_acoesDespachar(recursos){
+    let movimentos = []
+    let recorrente = []
+    let preparo = ''
+    let recursosProcessar = recursos.filter(d => d?.marcado && !d?.naoProcessar)
+    let tipos = [
+        {
+            label: 'recurso ordinario (69)',
+            nome: 'Recurso Ordinário'
+        },
+        {
+            label: 'recurso adesivo (63)',
+            nome: 'Recurso Adesivo'
+        },
+    ]
+    console.log('%c[Rota PJE]%c recursosProcessar: ', LOG.info, 'color:inherit', recursosProcessar)
+    for (let recurso of recursosProcessar){
+        let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
+        recorrente.push('id ' + recurso.idUnicoDocumento + ',  por ' + recurso.recorrente[0]?.nome)
+        movimentos.push({checkbox: {incluir: 'recebido', naoIncluir: 'nao'}, opcoes: [{nomeDoCampo: 'nome do recurso', selecionar: tipo}, {nomeDoCampo: 'nome da parte', selecionar: recurso.recorrente[0]?.nome}]})
+    }
+    if (recursosProcessar.some(d => d.preparo == 'recolhidas')){
+        preparo = 'Regular a representação, recolhidas as custas e efetivado o depósito recursal.'
+    } else if (recursosProcessar.some(d => d.preparo == 'dispensadas') && !recursosProcessar.some(d => d.preparo == 'recolhidas')){
+        preparo = 'Regular a representação, custas e depósito recursal dispensados.'
+    } else {
+        preparo = 'Regular a representação.'
+    }
+    let textoProcessar = `<p>Pressupostos extrínsecos:</p>
+<p>O(s) recurso(s) interposto(s), ` + recorrente.join(', ') + `, é(são) tempestivo(s).</p>
+<p>` + preparo + `</p>
+<p>Pressupostos intrínsecos:</p>
+<p>Todas as matérias debatidas preenchem o requisito de admissibilidade.</p>
+<p>Apresente(m) o(s) recorrido(s) contrarrazões no prazo legal e, após, remetam-se os autos ao segundo grau.</p>
+<p>Intimem-se ainda os patronos das partes para que efetuem, se for o caso, seu cadastramento junto ao sistema PJe na 2ª instância.</p>
+`
+    let recursosDenegar = recursos.filter(d => !d?.marcado && !d?.naoProcessar)
+    let recorrenteDenegar = []
+    let motivo = []
+    for (let recurso of recursosDenegar){
+        let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
+        if (recurso.intempestivo){
+            motivo.push('intempestivo')
+        }
+        if (recurso.custasAusentes){
+            motivo.push('ausente o pagamento das custas')
+        }
+        if (recurso.depositoAusente){
+            motivo.push('ausente a comprovação do depósito recursal/seguro fiança')
+        }
+        if (recurso.alcada){
+            motivo.push('de alçada exclusiva de Vara do Trabalho, nos termos dos §§ 3º e 4º do art. 2º da Lei 5.584/1970')
+        }
+        recorrenteDenegar.push('id ' + recurso.idUnicoDocumento + ',  interposto por ' + recurso.recorrente[0]?.nome + ', pois ' + motivo.join(','))
+        movimentos.push({checkbox: {incluir: 'nao recebido'}, opcoes: [{nomeDoCampo: 'nome do recurso', selecionar: tipo}, {nomeDoCampo: 'nome da parte', selecionar: recurso.recorrente[0]?.nome}]})
+    }
+    let textoDenegar = `<p>Denego seguimento ao(s) recurso(s) ordinário(s) ` + recorrenteDenegar.join(', ') + `.</p>`
+    let texto = (recursos.some(d => d?.marcado) ? textoProcessar : '') + '\n' + (recursos.some(d => !d?.marcado && !d?.naoProcessar) ? textoDenegar : '')
+
+    
+    await movimentar('Admissibilidade de Recursos', {
+        'Elaborar decisão':{texto, movimentos, descricao: 'Decisão - Admissibilidade de Recursos', prazo: 8}
+    })
+    
+    return
+    
+
+
+}
+*/
 
 
 

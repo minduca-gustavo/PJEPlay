@@ -81,7 +81,7 @@ async function novoAssistenteAoAbrir(){
 		}
 		if (mudancas['rotapje_tarefaExecutar']){
 			let tarefa = mudancas['rotapje_tarefaExecutar'].newValue
-			executarTarefa(tarefa)
+			await executarTarefa(tarefa)
 		}
 	})
 	let novo = JSON.parse(window.name)
@@ -117,13 +117,16 @@ async function novoAssistenteAoAbrir(){
 		let armazenamento = await obterArmazenamento('rotapje_tarefaExecutar')
 		let {janela, acao, parametros} = armazenamento?.rotapje_tarefaExecutar
 		if(novo?.rotapje_janela == janela){
-			executarTarefa({janela, acao, parametros})
+			await executarTarefa({janela, acao, parametros})
 		}
 	}
 
 	
 	
-	function executarTarefa(tarefa){
+	async function executarTarefa(tarefa){
+		let armazenamento = await obterArmazenamento('rotapje_execucaoAtual')
+		let {rotapje_execucaoAtual} = armazenamento
+		if (!window.name.includes('rotapje_execucaoAtual')) return
 		//rotapje_tarefaExecutar
 		if (tarefa?.janela == 'detalhe'){
 			janelaDetalhesObedecer(tarefa)

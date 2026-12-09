@@ -434,7 +434,7 @@ async function novoAssistente() {
     let rodape = document.getElementById('rota-rodape_assistente')
     rodape.style.flexDirection = 'column'
     rodape.style.gap = '4px'
-    let botoes = ['▶ Próximo', '■ Encerrar']
+    let botoes = ['■ Encerrar', '▶ Próximo']
     for (let botao of botoes){
         let sohTexto = botao.split(' ')[1]
         let bot = criaBotaoLaranja({
@@ -561,7 +561,7 @@ async function novoAssistente() {
 novoAssistente()
 
 
-
+/*
 async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body = null, complemento = ''}){
     console.log('%c[Rota PJE]%c 753 requisicao' + JSON.stringify(requisicao), 'background:#ffb730;color:black', 'color:inherit')
     console.log('%c[Rota PJE]%c 753 id' + JSON.stringify(id), 'background:#ffb730;color:black', 'color:inherit')
@@ -629,3 +629,4 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
     return resposta
 }
 
+*/

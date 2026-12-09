@@ -50,10 +50,12 @@ async function novoAssistenteIniciar(){
         ancestral: 'rota-rodape_assistente',
         rowColumn: 'row'
     })
+    document.getElementById('rota-rodape_proximoEncerrar').style.marginBottom = '0px'
     let rodape = document.getElementById('rota-rodape_assistente')
     rodape.style.flexDirection = 'column'
     rodape.style.gap = '4px'
-    let botoes = ['▶ Próximo', '■ Encerrar']
+    rodape.style.background = '#0076a8'
+    let botoes = ['■ Encerrar', '▶ Próximo']
     for (let botao of botoes){
         let sohTexto = botao.split(' ')[1]
         let bot = criaBotaoLaranja({
@@ -62,6 +64,10 @@ async function novoAssistenteIniciar(){
             texto: botao,
             acao: async () => await armazenar({rotapje_proximoEncerrar: normalizar(sohTexto)})
         })
+        if (botao.includes('ncerrar')){
+            trocarCorDoBotao(bot, '#ddd', '#aaa')
+            bot.style.color = '#333'
+        }
     }
     let corpo = document.getElementById('rota_corpo')
     let texto = ''

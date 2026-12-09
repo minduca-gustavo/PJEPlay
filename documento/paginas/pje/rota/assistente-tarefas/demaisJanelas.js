@@ -4,5 +4,7 @@ async function demaisJanelasObedecer(tarefa){
     if (janela == 'retificaAutuacao'){
         retificaAutuacaoAcoes(acao, parametros)
     }
-    
+    if (janela == 'tarefa'){
+        tarefaAcoes(acao, parametros)
+    }
 }

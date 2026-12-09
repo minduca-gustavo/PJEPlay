@@ -204,6 +204,8 @@
 
 				"documento/paginas/pje/rota/tarefas/index.js",
 				"documento/paginas/pje/rota/assistente-tarefas/detalhes.js",
+				"documento/paginas/pje/rota/assistente-tarefas/retificar.js",
+				"documento/paginas/pje/rota/assistente-tarefas/tarefa.js",
 				"documento/paginas/pje/rota/assistente-tarefas/demaisJanelas.js",
 				"documento/paginas/pje/rota/tarefas/balcao-virtual/roteiro.js",
 				"documento/paginas/pje/rota/tarefas/triagem-inicial/roteiro.js",

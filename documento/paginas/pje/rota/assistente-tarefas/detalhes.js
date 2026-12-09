@@ -1,4 +1,7 @@
 async function janelaDetalhesTarefas(tarefa) {
+    let armazenamento = await obterArmazenamento('rotapje_execucaoAtual')
+    let {rotapje_execucaoAtual} = armazenamento
+    if (!window.name.includes('rotapje_execucaoAtual')) return
     if (tarefa == 'triagem_inicial'){
         triagem_inicial_tarefas()
     }
@@ -29,6 +32,9 @@ async function janelaDetalhesObedecer(dados){
     }
     if (acao == 'cancelarAudiencia'){
         cancelarAudienciaDesignada(parametros?.confirmar)
+    }
+    if (acao == 'atualizarPagina'){
+        window.location.reload()
     }
 }
 
@@ -175,4 +181,67 @@ async function triagem_inicial_acoesIniciais(){
 async function con2_prazo_vencido_tarefas(){
     con2_prazo_vencido_dadosProntos()
     con2_prazo_vencido_acoesIniciais()
+}
+
+async function con2_prazo_vencido_dadosProntos(){
+    // OBTENDO SOLUÇÕES
+    let idURLMatch = location.href.match(/\/processo\/(\d+)\/detalhe/);
+    let idURL = idURLMatch?.[1]; // "2992885"
+    let movimentos = await buscarMovimentos(idURL) || null
+    let solucaoMovimento = null
+    let solucao = []
+    let solucoesPossiveis = ['Julgado(s)', 'Extinto', 'Arquivado o processo', 'Não acolhidos']
+    if (movimentos) {
+        solucaoMovimento = movimentos.filter(m=> solucoesPossiveis.some(d=> m?.titulo.includes(d))) || null
+    }
+    let dataSolucaoMaisAntiga = new Date()
+    console.log('%c[Rota PJE]%c solucaoMovimento: ' + JSON.stringify(solucaoMovimento), LOG.rosa, 'color:inherit')
+    for (let mov of solucaoMovimento) {
+        let {data} = mov
+        dataSolucaoMaisAntiga = new Date(data) < dataSolucaoMaisAntiga ? new Date(data) : dataSolucaoMaisAntiga
+        let movimento = ''
+        if (mov?.titulo.includes('Julgado(s) ')){
+            movimento = (mov?.titulo.split('Julgado(s) ')[1])
+                .replace("o(s) pedido(s) (", "- ")
+                .replaceAll(')', '')
+                .replaceAll('(', '')
+                .replaceAll('/', '')
+                .replaceAll(/\d*/g, '')
+                .replace(/\s+/g, ' ')
+                .trim().toUpperCase()
+        } else {
+            movimento = mov?.titulo
+        }
+        solucao.push({movimento, data: new Date(data).toLocaleDateString()})
+    }
+    console.log('%c[Rota PJE]%c solucao: ' + JSON.stringify(solucao), LOG.rosa, 'color:inherit')
+    
+    console.log('%c[Rota PJE]%c movimentos: ' + JSON.stringify(movimentos), LOG.rosa, 'color:inherit')
+    let [timeline, processo, recursos] = await Promise.all([
+        interceptador_aguardar('timeline').then(() => interceptador_lerTimeline() || []),
+        interceptador_aguardar('processo').then(() => interceptador_lerProcesso() || {}),
+        interceptador_aguardar('recursos').then(() => interceptador_lerRecursos() || {}),
+    ])
+    let idBusca = processo.id || idURL
+    if (!idBusca) return
+    let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
+    let buscaExpedientes = await buscarProcesso(idBusca, '/expedientes?pagina=1&tamanhoPagina=1000&instancia=1') || {}
+    let expedientes = buscaExpedientes?.resultado.filter(d => new Date(d.fimDoPrazoLegal) > dataSolucaoMaisAntiga)
+    movimentos = movimentos?.filter(d => new Date(d.data) > dataSolucaoMaisAntiga)
+    console.log('%c[Rota PJE]%c dataSolucaoMaisAntiga' + JSON.stringify(dataSolucaoMaisAntiga), LOG.aviso, 'color:inherit')
+    console.log('%c[Rota PJE]%c expedientes' + JSON.stringify(expedientes), LOG.aviso, 'color:inherit', expedientes)
+    
+    let dados = {
+        solucao:        solucao,
+        movimentos:     movimentos,
+        timeline:       timeline,
+        partes:         partes,
+        processo:       processo,
+        recursos:       recursos,
+        expedientes:    expedientes,
+    }
+    
+    await armazenar({ rota_dadosCon2PrazoVencido: dados })
+    await armazenar({ rota_dadosCon2PrazoVencidoNumero: processo.numero })
+    await armazenar({ dadosProntos: true })
 }

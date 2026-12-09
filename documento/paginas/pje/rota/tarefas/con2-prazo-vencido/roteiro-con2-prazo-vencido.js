@@ -32,7 +32,7 @@ async function con2_prazo_vencido_aoAbrirDetalhesDoProcesso(){
     let execucao = String(armazenamento?.rotapje_execucaoAtual || '')
     if (!execucao) return
     let tarefaParam = rota_buscarParametros('rotapje_tarefa')
-    if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
+    //if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
     if (!window.name.includes('rota') || !window.name.includes(tarefa)) return
     if (execucao !== window.name.split('-').pop()) return
     dadosCon2PrazoVencido.execucaoAtual = execucao

@@ -235,23 +235,23 @@ function rota_iniciarRetomadas(){
 function rota_iniciarRoteiros(){
 
 	// tarefas/triagem-inicial/roteiro.js
-	triagem_inicial_aoAbrirDetalhesDoProcesso()
-	triagem_inicial_aoAbrirRetificar()
-	triagem_inicial_aoAbrirDespachar()
-	triagem_inicial_aoAbrirDesignarAudiencia()
-	triagem_inicial_aoAbrirCertificar()
-	triagem_inicial_aoAbrirIntimar()
-	triagem_inicial_aoAbrirAguardandoAudiencia()
+	//triagem_inicial_aoAbrirDetalhesDoProcesso()
+	//triagem_inicial_aoAbrirRetificar()
+	//triagem_inicial_aoAbrirDespachar()
+	//triagem_inicial_aoAbrirDesignarAudiencia()
+	//triagem_inicial_aoAbrirCertificar()
+	//triagem_inicial_aoAbrirIntimar()
+	//triagem_inicial_aoAbrirAguardandoAudiencia()
 
 	// tarefas/con2-prazo-vencido/roteiro-con2-prazo-vencido.js
-	con2_prazo_vencido_aoAbrirDetalhesDoProcesso()
-	con2_prazo_vencido_aoAbrirRetificar()
-	con2_prazo_vencido_aoAbrirDespachar()
-	con2_prazo_vencido_aoAbrirAguardandoAudiencia()
-	con2_prazo_vencido_aoAbrirDevolver()
+	//con2_prazo_vencido_aoAbrirDetalhesDoProcesso()
+	//con2_prazo_vencido_aoAbrirRetificar()
+	//con2_prazo_vencido_aoAbrirDespachar()
+	//con2_prazo_vencido_aoAbrirAguardandoAudiencia()
+	//con2_prazo_vencido_aoAbrirDevolver()
 
 	// tarefas/visualizador-de-documentos/roteiro-visualizador-de-documentos.js
-	visualizador_de_documentos_aoAbrirDetalhesDoProcesso()
+	//visualizador_de_documentos_aoAbrirDetalhesDoProcesso()
 
 }
 
