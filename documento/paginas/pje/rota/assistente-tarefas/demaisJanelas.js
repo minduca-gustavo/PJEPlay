@@ -1,0 +1,8 @@
+async function demaisJanelasObedecer(tarefa){
+    console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), 'background:#ffb730;color:black', 'color:inherit')
+    let {janela, acao, parametros} = tarefa
+    if (janela == 'retificaAutuacao'){
+        retificaAutuacaoAcoes(acao, parametros)
+    }
+    
+}

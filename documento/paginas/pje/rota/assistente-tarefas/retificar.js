@@ -1,4 +1,4 @@
-async function triagem_inicial_acoesRetificar(){
+async function retificaAutuacaoAcoes(){
     let tipos = await obterArmazenamento(['rotapje_triagem_inicial_retificar_tipo']) || await rota_buscarParametros('rotapje_triagem_inicial_retificar_tipo')
     if (!tipos) return
     let tipo = tipos?.rotapje_triagem_inicial_retificar_tipo ?? tipos

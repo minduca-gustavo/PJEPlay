@@ -71,13 +71,10 @@ async function novoAssistenteAoAbrir(){
 	}
 	if (!window.name.includes('rotapje_novoAssistente')) return
 	NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
-		console.log('%c[Rota PJE]%c mudancas' + JSON.stringify(mudancas), 'background:#ffb730;color:black', 'color:inherit', mudancas)
 		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
-			console.log('%c[Rota PJE]%c 76' + JSON.stringify(76), 'background:#ffb730;color:black', 'color:inherit')
 			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
 			let armazenamento = await obterArmazenamento('rotapje_execucaoAtual')
 			let execucao = armazenamento?.rotapje_execucaoAtual || null
-			console.log('%c[Rota PJE]%c execucao' + JSON.stringify(execucao), 'background:#ffb730;color:black', 'color:inherit')
 			if (execucao && window.name.includes(execucao)){
 				fecharEstaAba()
 			}
@@ -85,8 +82,6 @@ async function novoAssistenteAoAbrir(){
 		if (mudancas['rotapje_tarefaExecutar']){
 			let tarefa = mudancas['rotapje_tarefaExecutar'].newValue
 			executarTarefa(tarefa)
-			await removerArmazenamento('rotapje_tarefaExecutar')
-			console.log('%c[Rota PJE]%c tarefa' + JSON.stringify(tarefa), 'background:#ffb730;color:black', 'color:inherit', tarefa)
 		}
 	})
 	let novo = JSON.parse(window.name)
@@ -98,10 +93,8 @@ async function novoAssistenteAoAbrir(){
 		window.name = JSON.stringify(novo)
 		irParaAOJDesteProcesso(novo?.idOj)
     }
-	console.log('%c[Rota PJE]%c novo 78:' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 	// dupla garantia
 	if (novo?.rotapje_janela == 'detalhe'){
-		console.log('%c[Rota PJE]%c novo?.rotapje_janela' + JSON.stringify(novo?.rotapje_janela), LOG.info, 'color:inherit')
 		await Promise.race([
 			await aguardarElemento('pje-timeline'),
 			await suspender(2000)
@@ -116,26 +109,35 @@ async function novoAssistenteAoAbrir(){
 	}
 
 	novoInjetarWidget({id: novo?.rotapje_janela})
-
+	
 	// JANELA DETALHES - deixa os dadosProntos e chama as funcoes iniciais
 	if (novo?.rotapje_janela == 'detalhe'){
 		janelaDetalhesTarefas(novo?.rotapje_tarefaAtiva)
+	} else {
+		let armazenamento = await obterArmazenamento('rotapje_tarefaExecutar')
+		let {janela, acao, parametros} = armazenamento?.rotapje_tarefaExecutar
+		if(novo?.rotapje_janela == janela){
+			executarTarefa({janela, acao, parametros})
+		}
 	}
 
 	
 	
-	console.log('%c[Rota PJE]%c novo: ' + JSON.stringify(novo), LOG.info, 'color:inherit', novo)
 	function executarTarefa(tarefa){
 		//rotapje_tarefaExecutar
 		if (tarefa?.janela == 'detalhe'){
-			(janelaDetalhesObedecer(tarefa))
+			janelaDetalhesObedecer(tarefa)
+			removerArmazenamento('rotapje_tarefaExecutar')
+		} else {
+			if (JSON.parse(window.name)?.rotapje_janela == tarefa?.janela){
+				demaisJanelasObedecer(tarefa)
+				removerArmazenamento('rotapje_tarefaExecutar')
+			}
 		}
 	}
 	function acertarValores(objeto){
 		let resultado = {}
 		for(let [chave, valor] of Object.entries(objeto)){
-			console.log('%c[Rota PJE]%c chave' + JSON.stringify(chave), LOG.info, 'color:inherit')
-			console.log('%c[Rota PJE]%c valor' + JSON.stringify(valor), LOG.info, 'color:inherit')
 			if (valor == 'true') {resultado[chave] = true; continue}
 			if (valor == 'false') {resultado[chave]= false; continue}
 			if (Number(valor)) {resultado[chave]= Number(valor); continue}
@@ -188,8 +190,6 @@ async function novoInjetarWidget({id}) {
 	}
 	async function proximoOuEncerrarContent(proxOuEnc, idInput) {
 		let valor = document.getElementById(idInput)?.value || ''
-		console.log('%c[Rota PJE]%c idInput' + JSON.stringify(idInput), LOG.info, 'color:inherit')
-		console.log('%c[Rota PJE]%c valor' + JSON.stringify(valor), LOG.info, 'color:inherit')
 		if (valor) {
 			await buscarFilaEAnotar(valor)
 		}
@@ -199,9 +199,7 @@ async function novoInjetarWidget({id}) {
 	async function buscarFilaEAnotar(valor){
 		let armazenamento = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao'])
 		let fila = armazenamento?.rotapje_fila || []
-		console.log('%c[Rota PJE]%c 175' + JSON.stringify(175), LOG.info, 'color:inherit', fila)
 		let posicao = armazenamento.rotapje_filaPosicao || ''
-		console.log('%c[Rota PJE]%c 175' + JSON.stringify(175), LOG.info, 'color:inherit', posicao)
 		if (!fila.length || !posicao) return
 		let filaPos = fila.find(d=> d.numProc == posicao)
 		filaPos.anotacao = valor

@@ -118,7 +118,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         id: idg(tarefaNome, bloco, 'retificar_partes'),
         texto: 'Retificar autuação: partes',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => comandar(['triagem_inicial_retificar'], [{tipo: 'Partes'}])
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'partes'})//comandar(['triagem_inicial_retificar'], [{tipo: 'Partes'}])
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_rito'),
