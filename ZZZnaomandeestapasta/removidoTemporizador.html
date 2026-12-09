@@ -1,0 +1,25 @@
+<div class="bloco" id="bloco-temporizador">
+    <div class="bloco-row">
+        <label class="bloco-label" style="flex:1;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chk-temporizador"
+                style="accent-color:var(--pje-laranja);width:14px;height:14px;cursor:pointer;">
+            Modo Temporizador
+        </label>
+    </div>
+    <div id="temporizador-config" style="display:none">
+        <div style="display:flex;align-items:center;gap:6px;">
+            <label class="bloco-hint" style="white-space:nowrap;">Segundos:</label>
+            <input id="input-timer-segundos" class="input-texto" type="number" min="1" max="3600" placeholder="Ex: 30"
+                style="width:70px;">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <label class="bloco-hint" style="white-space:nowrap;">Opções:</label>
+            <input id="input-timer-opcoes" class="input-texto" type="text"
+                placeholder="Ex: Despacho, Arquivar, Verificar" style="flex:1;">
+        </div>
+        <p class="bloco-hint" style="margin:0;line-height:1.4;">
+            Termos separados por vírgula viram botões no widget.
+            O temporizador avança ao zero; clique nele para pausar/retomar.
+        </p>
+    </div>
+</div>

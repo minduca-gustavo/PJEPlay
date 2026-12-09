@@ -175,7 +175,7 @@ function catalogo_tarefaPadrao(nome) {
         tarefaUnica: '',
         slots: [{ posicao: 'esquerda', tipo: 'tarefa', tipoDoc: '', selecao: 'recente', orientacao: 'horizontal', ordem: 0 }],
         regras: REGRAS_PADRAO.map(r => ({ ...r })),
-        temporizador: { ativo: false, segundos: 30, opcoes: '' },
+        //temporizador: { ativo: false, segundos: 30, opcoes: '' },
     }
 }
 

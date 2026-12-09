@@ -59,11 +59,11 @@ async function iniciar(){
 	let btnEvitaQueda    = document.getElementById('btn-evita-queda')
 	let statusEvitaQueda = document.getElementById('status-evita-queda')
 
-	// Referências temporizador (página 1)
-	let chkTemporizador      = document.getElementById('chk-temporizador')
-	let temporizadorConfig   = document.getElementById('temporizador-config')
-	let inputTimerSegundos   = document.getElementById('input-timer-segundos')
-	let inputTimerOpcoes     = document.getElementById('input-timer-opcoes')
+	//// Referências temporizador (página 1)
+	//let chkTemporizador      = document.getElementById('chk-temporizador')
+	//let temporizadorConfig   = document.getElementById('temporizador-config')
+	//let inputTimerSegundos   = document.getElementById('input-timer-segundos')
+	//let inputTimerOpcoes     = document.getElementById('input-timer-opcoes')
 
 	// Referências página 2
 	let regrasContainer = document.getElementById('regras-container')
@@ -248,15 +248,15 @@ async function iniciar(){
 		mostrarStatus(statusTarefa,'Tarefa excluída.','#F9B73F')
 	})
 
-	// ── Temporizador toggle ──────────────────────────────────
-	function _aplicarEstadoTemporizador(ativo){
-		if(ativo){
-			temporizadorConfig.style.display = 'flex'
-		} else {
-			temporizadorConfig.style.display = 'none'
-		}
-	}
-	chkTemporizador.addEventListener('change', () => _aplicarEstadoTemporizador(chkTemporizador.checked))
+	//// ── Temporizador toggle ──────────────────────────────────
+	//function _aplicarEstadoTemporizador(ativo){
+	//	if(ativo){
+	//		temporizadorConfig.style.display = 'flex'
+	//	} else {
+	//		temporizadorConfig.style.display = 'none'
+	//	}
+	//}
+	//chkTemporizador.addEventListener('change', () => _aplicarEstadoTemporizador(chkTemporizador.checked))
 
 	// ── Slots ────────────────────────────────────────────────
 	btnAddSlot.addEventListener('click', () => {
@@ -270,11 +270,11 @@ async function iniciar(){
 		let tarefaSalvar = tarefas.find(d=> d.nome == nomeAtivo)
 		tarefaSalvar.tarefaUnica = inputTarefaUnica.value.trim()
 		tarefaSalvar.slots       = _lerSlots()
-		tarefaSalvar.temporizador = {
-			ativo:    chkTemporizador.checked,
-			segundos: parseInt(inputTimerSegundos.value) || 30,
-			opcoes:   inputTimerOpcoes.value.trim(),
-		}
+		//tarefaSalvar.temporizador = {
+		//	ativo:    chkTemporizador.checked,
+		//	segundos: parseInt(inputTimerSegundos.value) || 30,
+		//	opcoes:   inputTimerOpcoes.value.trim(),
+		//}
 		NAV.storage.local.set({ tarefas })
 		mostrarStatus(statusTarefa,'✅ Tarefa salva!','#2ecc71')
 	})
@@ -572,12 +572,12 @@ async function iniciar(){
 		selTarefa.value           = nomeAtivo
 		inputTarefaUnica.value    = t.tarefaUnica || ''
 
-		// Temporizador
-		let tmr = t.temporizador || {}
-		chkTemporizador.checked     = !!tmr.ativo
-		inputTimerSegundos.value    = tmr.segundos || 30
-		inputTimerOpcoes.value      = tmr.opcoes   || ''
-		_aplicarEstadoTemporizador(!!tmr.ativo)
+		//// Temporizador
+		//let tmr = t.temporizador || {}
+		//chkTemporizador.checked     = !!tmr.ativo
+		//inputTimerSegundos.value    = tmr.segundos || 30
+		//inputTimerOpcoes.value      = tmr.opcoes   || ''
+		//_aplicarEstadoTemporizador(!!tmr.ativo)
 
 		slotsContainer.innerHTML  = ''
 		let slots = t.slots || []

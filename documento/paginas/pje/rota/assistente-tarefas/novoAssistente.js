@@ -1,21 +1,29 @@
 async function novoAssistenteIniciar(){
-    let janela = location.href.includes('/documento/paginas/pje/rota/assistente-janela/pagina.htm')
+    let janela = location.href.includes('/documento/paginas/pje/rota/assistente-tarefas/pagina.htm')
     if (!janela) {
         return
     }
     // LISTENER DO STORAGE
-
+    let armazenamento = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao', 'tarefaAtivaIsSistema'])
+    let {rotapje_fila, rotapje_filaPosicao, tarefaAtivaIsSistema} = armazenamento
+    
+    let posicao = (rotapje_fila.findIndex(d=> d.numProc == rotapje_filaPosicao) + 1) + '/' + rotapje_fila.length
+    
+    document.getElementById('assistente-processo').textContent = rotapje_filaPosicao
+    document.getElementById('nav-posicao').textContent = posicao
     let url = new URL(location.href)
 	let params = Object.fromEntries(url.searchParams)
 	let tarefaAtiva = params.rotapje_tarefaAtiva
+    document.getElementById('assistente-tarefa').textContent = tarefaAtivaIsSistema ? tarefaAtiva.split('_').map(d=> d.slice(0,1).toUpperCase() + d.slice(1)).join(' ') : tarefaAtiva
     let execucao = params.rotapje_execucaoAtual
-
+    let prontos = false
     NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
 		if (mudancas['rotapje_fecharJanelas']?.newValue === true) {
 			NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
 			window.close()
 		}
 		if (mudancas['dadosProntos']?.newValue === true){
+            prontos = true
 			montaAssistente(tarefaAtiva)
 		}
 	})
@@ -61,15 +69,17 @@ async function novoAssistenteIniciar(){
         texto
     })
     let erro = false
-    for (let i = 0; i < 20; i++){
-        let armazenamento = await obterArmazenamento('dadosProntos')
-        if (!armazenamento?.dadosProntos){
+    for (let i = 0; i < 40; i++){
+        if (!prontos){
             if (i % 4 == 0) texto = 'Aguarde. Carregando'
             texto += '.'
             document.getElementById('textoAguardando').textContent = texto
+        } else {
+            let remover = document.getElementById('textoAguardando')?.remove()
+            break
         }
         await suspender(500)
-        if (i == 19) erro = true
+        if (i == 39) erro = true
     }
     if (erro) confirm('Ocorreu um erro.')
 }
