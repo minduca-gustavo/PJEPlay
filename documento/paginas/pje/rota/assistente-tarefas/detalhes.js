@@ -8,6 +8,9 @@ async function janelaDetalhesTarefas(tarefa) {
     if (tarefa == 'con2_prazo_vencido'){
         con2_prazo_vencido_tarefas()
     }
+    if (tarefa == 'visualizador_de_documentos'){
+        visualizador_de_documentos_tarefas()
+    }
 }
 /*
 testes
@@ -243,5 +246,19 @@ async function con2_prazo_vencido_dadosProntos(){
     
     await armazenar({ rota_dadosCon2PrazoVencido: dados })
     await armazenar({ rota_dadosCon2PrazoVencidoNumero: processo.numero })
+    await armazenar({ dadosProntos: true })
+}
+
+
+async function visualizador_de_documentos_tarefas(){
+    // OBTENDO SOLUÇÕES
+    let idURLMatch = location.href.match(/\/processo\/(\d+)\/detalhe/);
+    let idURL = idURLMatch?.[1]; // "2992885"
+    
+    let [timeline, processo, recursos] = await Promise.all([
+        interceptador_aguardar('timeline').then(() => interceptador_lerTimeline() || []),
+    ])
+    let dados = {timeline}
+    await armazenar({ rota_dadosVisualizadorDeDocumentos: dados })
     await armazenar({ dadosProntos: true })
 }

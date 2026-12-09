@@ -63,54 +63,7 @@ async function visualizador_de_documentos_janelaDetalhes(sessao){
 //        OBTER DADOS E ENVIAR PARA ROTEIRO ASSISTENTE
 //__________________________________________________
 
-async function visualizador_de_documentos_enviarParaRoteiroAssistente(){
-    // OBTENDO SOLUÇÕES
-    let idURLMatch = location.href.match(/\/processo\/(\d+)\/detalhe/);
-    let idURL = idURLMatch?.[1]; // "2992885"
-    let movimentos = await buscarMovimentos(idURL) || null
-    let solucaoMovimento = null
-    let solucao = []
-    if (movimentos) {
-        solucaoMovimento = movimentos.filter(m=> m?.titulo.includes('Julgado(s)') || m?.titulo.includes('Extinto')) || null
-    }
-    console.log('%c[Rota PJE]%c solucaoMovimento: ' + JSON.stringify(solucaoMovimento), LOG.rosa, 'color:inherit')
-    for (let mov of solucaoMovimento) {
-        let movimento = ''
-        if (mov?.titulo.includes('Julgado(s) ')){
-            movimento = (mov?.titulo.split('Julgado(s) ')[1])
-                .replace("o(s) pedido(s) (", "- ")
-                .replaceAll(')', '')
-                .replaceAll('(', '')
-                .replaceAll('/', '')
-                .replaceAll(/\d*/g, '')
-                .replace(/\s+/g, ' ')
-                .trim().toUpperCase()
-        } else {
-            movimento = mov?.titulo
-        }
-        solucao.push(movimento)
-    }
-    console.log('%c[Rota PJE]%c solucao: ' + JSON.stringify(solucao), LOG.rosa, 'color:inherit')
-    
-    console.log('%c[Rota PJE]%c movimentos: ' + JSON.stringify(movimentos), LOG.rosa, 'color:inherit')
-    let [timeline, processo, recursos] = await Promise.all([
-        interceptador_aguardar('timeline').then(() => interceptador_lerTimeline() || []),
-        interceptador_aguardar('processo').then(() => interceptador_lerProcesso() || {}),
-        interceptador_aguardar('recursos').then(() => interceptador_lerRecursos() || {}),
-    ])
-    let idBusca = processo.id || idURL
-    if (!idBusca) return
-    let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
-    
-    dadosVisualizadorDeDocumentos.solucao                  = solucao
-    dadosVisualizadorDeDocumentos.timeline                 = timeline
-    dadosVisualizadorDeDocumentos.partes                  = partes
-    dadosVisualizadorDeDocumentos.processo                = processo
-    dadosVisualizadorDeDocumentos.recursos                = recursos
-    await armazenar({ rota_dadosVisualizadorDeDocumentos: dadosVisualizadorDeDocumentos })
-    await armazenar({ rota_dadosVisualizadorDeDocumentosNumero: processo.numero })
-    await armazenar({ rota_dadosProntos: true })
-}
+
 
 //__________________________________________________
 //                      ABRIR DOCUMENTOS

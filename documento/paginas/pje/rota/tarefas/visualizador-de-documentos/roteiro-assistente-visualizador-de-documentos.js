@@ -24,26 +24,9 @@ async function visualizador_de_documentos_assistente_iniciar() {
     // quando termina de coletar todos os dados do processo.
     // Aqui ficamos ouvindo até esse sinal chegar.
 
-    try {
-        await Promise.race([
-            new Promise(resolver => {
-                browser.storage.onChanged.addListener(function ouvir(mudancas) {
-                    if (mudancas['rota_dadosProntos']?.newValue === true) {
-                        browser.storage.onChanged.removeListener(ouvir)
-                        armazenar({ rota_dadosProntos: false })
-                        resolver()
-                    }
-                })
-            }),
-            new Promise((_, rejeitar) => setTimeout(() => rejeitar(), 30000))
-        ])
-    } catch {
-        rota_avisoTemporario('Ocorreu um erro ao carregar os dados. Tente novamente.', 'erro', 10000)
-        return
-    }
+    
 
     // ── Remove o carregando ───────────────────────────────────
-    removerCarregando()
     let dados = await obterArmazenamento(['rota_dadosVisualizadorDeDocumentos'])
     console.log('%c[Rota PJE]%c dados?.rota_dadosVisualizadorDeDocumentos' + JSON.stringify(dados?.rota_dadosVisualizadorDeDocumentos), LOG.rosa, 'color:inherit')
     let bloco = 'inicial'
