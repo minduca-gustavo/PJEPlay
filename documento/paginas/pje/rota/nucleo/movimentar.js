@@ -493,8 +493,8 @@ function rota_movimentar_limparEstado() {
 async function rota_movimentar_retomar() {
   let janela = confereJanela(JANELA.tarefa)
   if (!janela) return
-  let armazenamento = await obterArmazenamento(['rotaExecucaoAtual'])
-  let execucao = String(armazenamento?.rotaExecucaoAtual || '')
+  let armazenamento = await obterArmazenamento(['rotapje_execucaoAtual'])
+  let execucao = String(armazenamento?.rotapje_execucaoAtual || '')
   if (!armazenamento) return
   let nomeJanela = window.name
   if (!nomeJanela.includes('rotapje_')) return

@@ -228,7 +228,7 @@ function rota_iniciarRetomadas(){
 // ============================================================
 //
 // Todos se protegem sozinhos: confereJanela() + window.name +
-// rotaExecucaoAtual. Chamar a lista inteira é exatamente o que já
+// rotapje_execucaoAtual. Chamar a lista inteira é exatamente o que já
 // acontecia quando cada arquivo se auto-executava — a diferença é
 // que agora dá para ler a lista em um lugar só.
 

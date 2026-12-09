@@ -27,9 +27,9 @@ async function visualizador_de_documentos_aoAbrirDetalhesDoProcesso(){
     let tarefa = 'visualizador_de_documentos'
     let janela = confereJanela(JANELA.detalhes)
     if (!janela) return
-    let armazenamento = await obterArmazenamento(['rotaExecucaoAtual'])
+    let armazenamento = await obterArmazenamento(['rotapje_execucaoAtual'])
     if (!armazenamento) return
-    let execucao = String(armazenamento?.rotaExecucaoAtual || '')
+    let execucao = String(armazenamento?.rotapje_execucaoAtual || '')
     if (!execucao) return
     let tarefaParam = rota_buscarParametros('rotapje_tarefa')
     //if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao

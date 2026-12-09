@@ -1552,7 +1552,7 @@ function criaTextoQueAbrePassandoOMouse({ id, texto = '📋 Passe o mouse', ance
 // Usados no rodapé do assistente e no widget das janelas filhas.
 // Acionam rota_sinalizar() com a sessão atual.
 //
-// A sessao é lida do storage (rotaExecucaoAtual) no momento do clique.
+// A sessao é lida do storage (rotapje_execucaoAtual) no momento do clique.
 //
 // criaBotaoProximoEEncerrar({ id, ancestral })
 

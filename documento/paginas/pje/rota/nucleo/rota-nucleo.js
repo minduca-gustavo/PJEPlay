@@ -128,8 +128,8 @@ function rota_normalizaHtml(valor) {
 
 async function execucaoAtualConferencia(){
 	let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     return wname.includes(execAtual) ? execAtual : null
 }
 
@@ -457,8 +457,8 @@ async function conferenciaCompletaJanela(tarefaEsperada, tipoJanela = JANELA.det
 	if(!janela) return null
 
 	const execucao = window.name.split('-').pop()
-	const cfg      = await obterArmazenamento(['rotaExecucaoAtual'])
-	const atual    = String(cfg?.rotaExecucaoAtual || '')
+	const cfg      = await obterArmazenamento(['rotapje_execucaoAtual'])
+	const atual    = String(cfg?.rotapje_execucaoAtual || '')
 	if(execucao !== atual) return null
 
 	let tarefa = rota_buscarParametros('rotapje_tarefa')
@@ -522,13 +522,13 @@ async function obedecer(mudancas){
 
 const rota_acoes = {
 	'rota_proximo': async () => {
-		let cfg = await obterArmazenamento(['rotaExecucaoAtual'])
-		let sessao = cfg?.rotaExecucaoAtual
+		let cfg = await obterArmazenamento(['rotapje_execucaoAtual'])
+		let sessao = cfg?.rotapje_execucaoAtual
 		if(sessao) rota_sinalizar(sessao, 'proximo')
 	},
 	'rota_encerrar': async () => {
-		let cfg = await obterArmazenamento(['rotaExecucaoAtual'])
-		let sessao = cfg?.rotaExecucaoAtual
+		let cfg = await obterArmazenamento(['rotapje_execucaoAtual'])
+		let sessao = cfg?.rotapje_execucaoAtual
 		if(sessao) rota_sinalizar(sessao, 'encerrar')
 	},
 
@@ -543,8 +543,8 @@ function rotaRegistrarAcoes(acoes){
 
 function registrarListenerFechar(sessao){
 	NAVEGADOR.storage.onChanged.addListener(function ouvirExecucao(mudancas){
-		if(mudancas['rotaExecucaoAtual']?.newValue){
-			if(String(mudancas['rotaExecucaoAtual'].newValue) !== sessao){
+		if(mudancas['rotapje_execucaoAtual']?.newValue){
+			if(String(mudancas['rotapje_execucaoAtual'].newValue) !== sessao){
 				NAVEGADOR.storage.onChanged.removeListener(ouvirExecucao)
 				janela_fechar()
 			}

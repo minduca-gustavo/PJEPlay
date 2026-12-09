@@ -38,8 +38,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Valida execucao
     if (execucao) {
-        const cfg = await obterArmazenamento(['rotaExecucaoAtual'])
-        const execucaoAtual = String(cfg?.rotaExecucaoAtual || '')
+        const cfg = await obterArmazenamento(['rotapje_execucaoAtual'])
+        const execucaoAtual = String(cfg?.rotapje_execucaoAtual || '')
         if (execucaoAtual && execucaoAtual !== execucao) {
             window.close()
             return
@@ -48,8 +48,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 //
 //    // Ouve fechamento por nova execução
 //    NAVEGADOR.storage.onChanged.addListener(function ouvirExecucao(mudancas) {
-//        if (mudancas['rotaExecucaoAtual']?.newValue) {
-//            const novoExecucao = String(mudancas['rotaExecucaoAtual'].newValue)
+//        if (mudancas['rotapje_execucaoAtual']?.newValue) {
+//            const novoExecucao = String(mudancas['rotapje_execucaoAtual'].newValue)
 //            const meuExecucao  = new URL(location.href).searchParams.get('rotapje_execucao')
 //            if (novoExecucao !== meuExecucao) {
 //                NAVEGADOR.storage.onChanged.removeListener(ouvirExecucao)
@@ -109,8 +109,8 @@ async function _ass_preencherCabecalho(idTarefa) {
 
 // Fecha sozinho quando uma nova execução começar
 NAVEGADOR.storage.onChanged.addListener(function ouvirExecucao(mudancas) {
-    if (mudancas['rotaExecucaoAtual']?.newValue) {
-        const novoExecucao = String(mudancas['rotaExecucaoAtual'].newValue)
+    if (mudancas['rotapje_execucaoAtual']?.newValue) {
+        const novoExecucao = String(mudancas['rotapje_execucaoAtual'].newValue)
         const meuExecucao  = new URL(location.href).searchParams.get('rotapje_execucao')
         if (novoExecucao !== meuExecucao) {
             NAVEGADOR.storage.onChanged.removeListener(ouvirExecucao)

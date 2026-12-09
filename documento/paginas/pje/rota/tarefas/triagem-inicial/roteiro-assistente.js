@@ -50,6 +50,7 @@ async function triagem_assistente_iniciar() {
     let dados = await obterArmazenamento(['rota_dadosTriagemInicial', 'rotapje_execucaoAtual'])
     let execucaoAtual = dados?.rotapje_execucaoAtual
     removerArmazenamento('rota_dadosTriagemInicial')
+    let dadosTriagem = dados?.rota_dadosTriagemInicial
     console.log('%c[Rota PJE]%c 38: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.processo?.numero, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c 39: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala?.nome, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c atual: ' + dados?.rota_dadosTriagemInicial?.execucaoAtual, LOG.info, 'color:inherit')
@@ -300,7 +301,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         acao: async () => {
             let modelo = definirModeloEscolhido()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo}])
+            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc: dadosTriagem?.processo?.id}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -315,7 +316,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
             let inputLink = document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia'))
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link}])
+            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc: dadosTriagem?.processo?.id}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -384,6 +385,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
                     texto: horarioInicialBotao,
                     ancestral: idLista,
                     acao: async () => {
+                        console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
                         await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
                         comandar(['triagem_inicial_designa_audiencia'], [{horario}])
                     },
@@ -622,11 +624,11 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))) {
             let modelo = definirModeloEscolhido()
             comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo})
+            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc: dadosTriagem?.processo?.id})
         }
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))) {
             comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link})
+            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc: dadosTriagem?.processo?.id})
         }
 
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))) {

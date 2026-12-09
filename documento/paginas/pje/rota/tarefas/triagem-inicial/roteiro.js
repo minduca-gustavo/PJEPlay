@@ -12,9 +12,9 @@ async function triagem_inicial_aoAbrirDetalhesDoProcesso(){
     let tarefa = 'triagem_inicial'
     let janela = confereJanela(JANELA.detalhes)
     if (!janela) return
-    let armazenamento = await obterArmazenamento(['rotaExecucaoAtual'])
+    let armazenamento = await obterArmazenamento(['rotapje_execucaoAtual'])
     if (!armazenamento) return
-    let execucao = String(armazenamento?.rotaExecucaoAtual || '')
+    let execucao = String(armazenamento?.rotapje_execucaoAtual || '')
     if (!execucao) return
     let tarefaParam = rota_buscarParametros('rotapje_tarefaAtiva')
     if (tarefaParam && !window.name.includes(tarefa)) window.name = window.name + '-' + tarefaParam + '-' + execucao
@@ -65,18 +65,19 @@ async function triagem_inicial_atualizaHorariosVagos(p){
 
 async function triagem_inicial_retificarAutuacao(tipo) {
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
     let envio = tipo.tipo
     await armazenar({
-        'rotapje_triagem_inicial_retificar': dadosTriagemInicial.execucaoAtual,
+        'rotapje_triagem_inicial_retificar': execAtual,
         'rotapje_triagem_inicial_retificar_tipo': envio,
     })
-    let parametros = '?rotapje_triagem_inicial_retificar=' + dadosTriagemInicial.execucaoAtual + 
+    let parametros = '?rotapje_triagem_inicial_retificar=' + execAtual + 
                     '&rotapje_triagem_inicial_retificar_tipo=' + envio
-    let nomeJanela = 'rotapje_triagem_inicial_retificar_' + dadosTriagemInicial.execucaoAtual
-    let id = dadosTriagemInicial?.processo?.id
+    let nomeJanela = 'rotapje_triagem_inicial_retificar_' + execAtual
+    let idURL = location.href.match(/pjekz\/processo\/(\d+)\/detalhe/)
+    let id = idURL?.[1]
     let url = location.origin + '/pjekz/processo/' + id + '/retificar' + parametros
     await abrirUrl(url, 'esquerdaAssistida', nomeJanela)
     //await alert(tipo + ' em desenvolvimento. ' + id)
@@ -111,19 +112,20 @@ async function triagem_inicial_aoAbrirRetificar(){
 
 async function triagem_inicial_despachar(tipo) {
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
     console.log('%c[Rota PJE]%c tipo' + JSON.stringify(tipo), LOG.aviso, 'color:inherit', tipo)
     let envio = tipo
     await armazenar({
-        'rotapje_triagem_inicial_despachar': dadosTriagemInicial.execucaoAtual,
+        'rotapje_triagem_inicial_despachar': execAtual,
         'rotapje_triagem_inicial_despachar_tipo': envio,
     })
-    let parametros =    '?rotapje_triagem_inicial_despachar=' + dadosTriagemInicial.execucaoAtual + 
+    let parametros =    '?rotapje_triagem_inicial_despachar=' + execAtual + 
                         '&rotapje_triagem_inicial_despachar_tipo=' + envio?.tipo
-    let nomeJanela =    'rotapje_triagem_inicial_despachar_' + dadosTriagemInicial.execucaoAtual
-    let id =            dadosTriagemInicial?.processo?.id
+    let nomeJanela =    'rotapje_triagem_inicial_despachar_' + execAtual
+    let idURL = location.href.match(/pjekz\/processo\/(\d+)\/detalhe/)
+    let id = idURL?.[1]
     let audienciasMarcadas = await buscarAudienciasMarcadas(id) || null
     if (!audienciasMarcadas?.tipo && envio == 'triagem_inicial_despachar_designacao'){
         rota_avisoObrigatorio('Não há audiências marcadas.', 5)
@@ -271,17 +273,17 @@ async function buscaModeloTriagem(sala, modo) {
 
 async function triagem_inicial_designarAudiencia(tipo) {
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
     //alert (JSON.stringify(tipo))
     //return
     await armazenar({
         'rotapje_triagem_inicial_designa_audiencia_tipo': tipo,
-        'rotapje_triagem_inicial_designa_audiencia': dadosTriagemInicial.execucaoAtual
+        'rotapje_triagem_inicial_designa_audiencia': execAtual
     })
-    let parametros =    '?rotapje_triagem_inicial_designa_audiencia=' + dadosTriagemInicial.execucaoAtual
-    let nomeJanela =    'rotapje_triagem_inicial_designa_audiencia_' + dadosTriagemInicial.execucaoAtual
+    let parametros =    '?rotapje_triagem_inicial_designa_audiencia=' + execAtual
+    let nomeJanela =    'rotapje_triagem_inicial_designa_audiencia_' + execAtual
     let setorProcesso = await aguardarElementoNovo('detalhesDoProcessoOJDoProcesso')
     if (!setorProcesso.textContent.includes('CON1')) {
         await rota_avisoObrigatorio('Esta funcionalidade deve ser executada em processos que estão na CON1.', 5)
@@ -511,8 +513,8 @@ async function triagem_inicial_acoesDesignarAudienciaAutomaticamente(horario) {
 async function triagem_inicial_acoesDetalhes(parametro) {
     let {tipo} = parametro
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
     if (tipo == 'triagem_inicial_gig_acompanhamento'){
         await colocarGigAcompanhamento()
@@ -586,10 +588,10 @@ async function triagem_inicial_acoesDetalhes(parametro) {
 
 async function triagem_inicial_certificar(tipo) {
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
-    let id =            dadosTriagemInicial?.processo?.id
+    let id =    tipo.idProc
     let audienciasMarcadas = await buscarAudienciasMarcadas(id) || null
     let envio = tipo.tipo
     if (!audienciasMarcadas?.tipo && envio == 'triagem_inicial_certificar_designacao'){
@@ -597,13 +599,13 @@ async function triagem_inicial_certificar(tipo) {
         return
     }
     await armazenar({
-        'rotapje_triagem_inicial_certificar': dadosTriagemInicial.execucaoAtual,
+        'rotapje_triagem_inicial_certificar': execAtual,
         'rotapje_triagem_inicial_certificar_tipo': tipo,
         'rotapje_triagem_inicial_intimar_modelo': tipo?.modelo
     })
-    let parametros =    '?rotapje_triagem_inicial_certificar=' + dadosTriagemInicial.execucaoAtual + 
+    let parametros =    '?rotapje_triagem_inicial_certificar=' + execAtual + 
                         '&rotapje_triagem_inicial_certificar_tipo=' + envio
-    let nomeJanela =    'rotapje_triagem_inicial_certificar_' + dadosTriagemInicial.execucaoAtual
+    let nomeJanela =    'rotapje_triagem_inicial_certificar_' + execAtual
     let setorProcesso = await aguardarElementoNovo('detalhesDoProcessoOJDoProcesso')
     if (!setorProcesso.textContent.includes('CON1')) {
         await rota_avisoObrigatorio('Esta funcionalidade deve ser executada em processos que estão na CON1.', 5)
@@ -670,7 +672,7 @@ async function triagem_inicial_acoesCertificar(){
             texto: 'Certifico o link da audiência, conforme segue:\n' + link, 
             tipo: 'Certidão', 
             descricao: 'Certifica LINK',
-            intimar: {tipo: 'triagem_inicial_intimar_link', link: link}
+            intimar: {tipo: 'triagem_inicial_intimar_link', link: link, idProc: idProcesso}
         }
     }
     let dados = certidoes[tipoCertidao]
@@ -720,20 +722,21 @@ async function triagem_inicial_acoesCertificar(){
 async function triagem_inicial_intimar(tipo) {
     //console.log('%c[Rota PJE]%c tipo: ' + JSON.stringify(tipo), LOG.info, 'color:inherit', tipo)
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
-    let id = dadosTriagemInicial?.processo?.id
+    let idURL = location.href.match(/pjekz\/processo\/(\d+)\/detalhe/)
+    let id = idURL?.[1]
     let audienciaMarcadaTipo = await buscarAudienciasMarcadas(id).then(dados=> dados?.tipo?.descricao || '')
     let envio = tipo?.dados?.tipo
     await armazenar({
-        'rotapje_triagem_inicial_intimar': dadosTriagemInicial.execucaoAtual,
+        'rotapje_triagem_inicial_intimar': execAtual,
         'rotapje_triagem_inicial_intimar_tipo': tipo?.dados,
         'rotapje_triagem_inicial_intimar_audienciaMarcadaTipo': audienciaMarcadaTipo,
     })
-    let parametros =    '?rotapje_triagem_inicial_intimar=' + dadosTriagemInicial.execucaoAtual + 
+    let parametros =    '?rotapje_triagem_inicial_intimar=' + execAtual + 
                         '&rotapje_triagem_inicial_intimar_tipo=' + envio
-    let nomeJanela =    'rotapje_triagem_inicial_intimar_' + dadosTriagemInicial.execucaoAtual
+    let nomeJanela =    'rotapje_triagem_inicial_intimar_' + execAtual
     let url =           location.origin + '/pjekz/processo/' + id + '/comunicacoesprocessuais/minutas' + parametros
     await abrirUrl(url, 'esquerdaAssistida', nomeJanela)
 }
@@ -765,6 +768,7 @@ async function triagem_inicial_acoesIntimar(){
     let dadosTI            = await obterArmazenamento('rota_dadosTriagemInicial')
     let juizEnvio          = dadosTI?.rota_dadosTriagemInicial?.sala?.nome || ''
     let numeroProcesso     = dadosTI?.rota_dadosTriagemInicial?.processo?.numero || ''
+    let idProc             = dadosTI?.rota_dadosTriagemInicial?.processo?.id || ''
     if (!juizEnvio) {
         juizEnvio = await modelo_buscarJuizesNoModelo(numeroProcesso) || ''
     }
@@ -805,7 +809,7 @@ async function triagem_inicial_acoesIntimar(){
             textoConfirmacaoAto: 'Modelo de documento inserido com sucesso no editorX',
             textoConfirmacaoPolo: 'Notificação inicialTipo de Expediente',
             seletorBotaoPolo: 'prepararExpedientesBotaoPoloAtivo',
-            proximoPasso: {comando: ['triagem_inicial_aguardando_audiencia'], parametros:[{tipo: 'triagem_inicial_aguardando_audiencia'}]}
+            proximoPasso: {comando: ['triagem_inicial_aguardando_audiencia'], parametros:[{tipo: 'triagem_inicial_aguardando_audiencia', idProc}]}
         }
     }
     let dados = opcoesIntimar[tipoIntimar]
@@ -971,16 +975,17 @@ async function triagem_inicial_acoesIntimar(){
 
 async function triagem_inicial_aguardandoAudiencia(tipo) {
     let wname = window.name
-    let execArm = await obterArmazenamento('rotaExecucaoAtual')
-    let execAtual = execArm?.rotaExecucaoAtual || ''
+    let execArm = await obterArmazenamento('rotapje_execucaoAtual')
+    let execAtual = execArm?.rotapje_execucaoAtual || ''
     if (!wname.includes(execAtual)) return
-    let id =            dadosTriagemInicial?.processo?.id
+    let idURL = location.href.match(/pjekz\/processo\/(\d+)\/detalhe/)
+    let id = idURL?.[1]
     let tarefa =        await buscarTarefaMaisRecente(id)
     let idTarefa =      tarefa[0]?.idTarefa || ''
     let recurso =       tarefa[0]?.nomeRecurso || ''
-    let parametros =    '?rotapje_triagem_inicial_aguardandoAudiencia=' + dadosTriagemInicial.execucaoAtual
-    let nomeJanela =    'rotapje_triagem_inicial_aguardandoAudiencia_' + dadosTriagemInicial.execucaoAtual
-    await armazenar({'rotapje_triagem_inicial_aguardandoAudiencia': dadosTriagemInicial.execucaoAtual})
+    let parametros =    '?rotapje_triagem_inicial_aguardandoAudiencia=' + execAtual
+    let nomeJanela =    'rotapje_triagem_inicial_aguardandoAudiencia_' + execAtual
+    await armazenar({'rotapje_triagem_inicial_aguardandoAudiencia': execAtual})
     if (!recurso || !idTarefa){
         await rota_avisoObrigatorio('Ocorreu um erro. Tente novamente.', 5)
         return

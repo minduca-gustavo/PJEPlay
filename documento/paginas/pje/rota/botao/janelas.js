@@ -716,7 +716,7 @@ async function rota_processarCursor(slots, tarefaUnica, temporizador){
 	let execucao = novoExecucao   // ← adiciona isso
 	let sessao   = novoExecucao   // ← adiciona isso
 	await armazenar({
-		rotaExecucaoAtual:    novoExecucao,
+		rotapje_execucaoAtual:    novoExecucao,
 		rotaProcessoAtual:    item.numProc,
 		rotaPosicaoAtual:     _rota_cursor + 1,
 		rotaTotalProcessos:   _rota_fila.length,
