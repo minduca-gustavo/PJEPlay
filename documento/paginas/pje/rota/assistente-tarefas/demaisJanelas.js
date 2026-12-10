@@ -10,4 +10,7 @@ async function demaisJanelasObedecer(tarefa){
     if (janela == 'pautaAudiencias'){
         pautaAudienciasAcoes(acao, parametros)
     }
+    if (janela == 'anexar_documentos'){
+        certificarAcoes(acao, parametros)
+    }
 }

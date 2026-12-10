@@ -1,4 +1,4 @@
-// agora quem controla as ações do executar todos é o ouvidorAcoes com o nome da açao.
+// agora quem controla as ações do executar todos é o observadorAcoes com o nome da açao.
 // TESTAR LINK
 
 
@@ -329,7 +329,11 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         acao: async () => {
             let modelo = definirModeloEscolhido()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
+            await armazenar({observadorAcoes: null})
+            enviar('anexar_documentos', 'certificarAudiencia', {idProc, tipo: 'designacao'})
+            await observador('certificarAudiencia')
+            alert('Observador chegou')
+            //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -344,7 +348,9 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             let inputLink = document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia'))
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc}])
+            enviar('anexar_documentos', 'certificarAudiencia', {idProc, tipo: 'novoLinkEIntimar'})
+
+            //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true

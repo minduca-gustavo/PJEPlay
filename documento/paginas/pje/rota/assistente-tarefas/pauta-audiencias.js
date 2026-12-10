@@ -77,7 +77,7 @@ async function pautaAudienciasAcoes(acao, parametros) {
 
         await suspender()
 
-        await armazenar({ouvidorAcoes: acao})
+        await armazenar({observadorAcoes: acao})
 
         fecharEstaAba()
 

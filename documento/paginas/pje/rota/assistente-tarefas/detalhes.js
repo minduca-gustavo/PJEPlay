@@ -63,6 +63,7 @@ async function cancelarAudienciaDesignada(confirmar = false){
         clicar([...document.querySelectorAll('mat-dialog-container button')].find(d=> d.textContent.includes('OK')))
         await suspender(500)
     }
+    await armazenar({observadorAcoes: 'cancelarAudiencia'})
 }
 
 
