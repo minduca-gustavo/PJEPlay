@@ -422,7 +422,8 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
                     acao: async () => {
                         console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
                         await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-                        comandar(['triagem_inicial_designa_audiencia'], [{horario}])
+                        enviar('pautaAudiencias', 'desinarAudiencia', horario)
+                        //comandar(['triagem_inicial_designa_audiencia'], [{horario}])
                     },
                     grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
                     salvar: true
