@@ -53,7 +53,8 @@ async function cancelarAudienciaDesignada(confirmar = false){
     let dialogo = await aguardarElemento('mat-dialog-container .mat-dialog-actions')
     await suspender(500)
     let botaoSim = [...document.querySelectorAll('mat-dialog-container button')].find(d=> d.textContent.includes('Sim'))
-    if (confirmar) {clicar(botaoSim)
+    if (confirmar) {
+        clicar(botaoSim)
         while(dialogo.isConnected){
             await suspender(1000)
         }

@@ -7,4 +7,7 @@ async function demaisJanelasObedecer(tarefa){
     if (janela == 'tarefa'){
         tarefaAcoes(acao, parametros)
     }
+    if (janela == 'pautaAudiencias'){
+        pautaAudienciasAcoes(acao, parametros)
+    }
 }

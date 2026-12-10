@@ -51,6 +51,8 @@ async function triagem_assistente_iniciar() {
     let execucaoAtual = dados?.rotapje_execucaoAtual
     removerArmazenamento('rota_dadosTriagemInicial')
     let dadosTriagem = dados?.rota_dadosTriagemInicial
+    let idProc = dadosTriagem?.processo?.id
+    let numProc = dadosTriagem?.processo?.numero
     console.log('%c[Rota PJE]%c 38: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.processo?.numero, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c 39: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala?.nome, null, 2), LOG.teste, 'color:inherit')
     console.log('%c[Rota PJE]%c atual: ' + dados?.rota_dadosTriagemInicial?.execucaoAtual, LOG.info, 'color:inherit')
@@ -118,25 +120,25 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         id: idg(tarefaNome, bloco, 'retificar_partes'),
         texto: 'Retificar autuação: partes',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'partes'})
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc, numProc, parametro: 'partes'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_rito'),
         texto: 'Retificar autuação: rito',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'Dados Iniciais'})
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc, numProc, parametro: 'Dados Iniciais'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_assuntos'),
         texto: 'Retificar autuação: assuntos',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'Assuntos'})
+        acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc, numProc, parametro: 'Assuntos'})
     })
     criaBotaoAzul({
         id: idg(tarefaNome, bloco, 'retificar_cem_por_cento'),
         texto: 'Alternar Juízo 100% digital',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => enviar('retificaAutuacao', 'alternar100', {idProc: dadosTriagem?.processo?.id, numProc: dadosTriagem?.processo?.numero, parametro: 'alternar'})
+        acao: () => enviar('retificaAutuacao', 'alternar100', {idProc, numProc, parametro: 'alternar'})
     })
     criaBotaoLaranja({
         id: idg(tarefaNome, bloco, 'despacho_emenda_retificacao'), 
@@ -144,7 +146,9 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         ancestral: idg(tarefaNome, bloco), 
         acao: async () => {
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_emendar'}])
+            enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
+                destino: 'Despacho', opcoes: ''
+            }})
         }
     })
 
@@ -246,7 +250,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_detalhes'], [{tipo: 'triagem_inicial_cancelarAudiencia'}])
+            enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
         },
         salvar: true
     })
@@ -256,12 +260,23 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
     let checkDespacharCertificar = false
     function definirModeloEscolhido (){
         let divUsuario = document.getElementById('rotapje_triagem_inicial_usuario_div')
-        console.log('%c[Rota PJE]%c 236: ' + JSON.stringify(236), LOG.info, 'color:inherit', divUsuario)
         let marcado = [...divUsuario.querySelectorAll('div')].find(d => d.querySelector('div')?.dataset.marcado == 1) || null
-        console.log('%c[Rota PJE]%c 238: ' + JSON.stringify(238), LOG.info, 'color:inherit', marcado)
         let modelo = marcado ? marcado.querySelector('input').value || null : null
-        console.log('%c[Rota PJE]%c 240: ' + JSON.stringify(240), LOG.info, 'color:inherit', modelo)
         return modelo
+    }
+
+    async function modeloPorTipoDeAudiencia() {
+        let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
+        if(!busca.sucesso) return 'SCBAU_TI_INI_ORD'
+        let tipo = busca?.dados[0]?.tipo?.descricao
+        let tiposAudiencia = {
+            'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
+            'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
+            'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_UNA',
+        }
+        let modelo = tiposAudiencia?.[tipo] || 'SCBAU_TI_INI_ORD'
+        return modelo
+        //
     }
     
     await criaBotaoLaranjaComCheckBox({
@@ -270,10 +285,15 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         texto: 'Despachar designando.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
-            let modelo = definirModeloEscolhido()
+            let modelo = definirModeloEscolhido() || await modeloPorTipoDeAudiencia()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             console.log('%c[Rota PJE]%c modelo' + JSON.stringify(modelo), LOG.aviso, 'color:inherit')
-            comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_designacao', modelo}])
+            enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
+                destino: 'Despacho', opcoes: {
+                    'Elaborar despacho':{modelo, descricao: 'Despacho - Designação de audiência'}
+                }
+            }})
+            //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_designacao', modelo}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -287,7 +307,12 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         acao: async () => {
             let modelo = definirModeloEscolhido()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_redesignacao', modelo}])
+            enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
+                destino: 'Despacho', opcoes: {
+                    'Elaborar despacho':{modelo: 'SCBAU_TI_REDESIGNA', descricao: 'Despacho - Redesignação de audiência'}
+                }
+            }})
+            //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_redesignacao', modelo}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -301,7 +326,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         acao: async () => {
             let modelo = definirModeloEscolhido()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc: dadosTriagem?.processo?.id}])
+            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -316,7 +341,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
             let inputLink = document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia'))
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc: dadosTriagem?.processo?.id}])
+            comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
@@ -607,6 +632,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         const dados = []
 
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'cancelar', 'checkbox'))) {
+            //enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
             comandos.push('triagem_inicial_detalhes')
             dados.push({tipo: 'triagem_inicial_cancelarAudiencia'})
         }
@@ -634,11 +660,11 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))) {
             let modelo = definirModeloEscolhido()
             comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc: dadosTriagem?.processo?.id})
+            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc})
         }
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))) {
             comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc: dadosTriagem?.processo?.id})
+            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc})
         }
 
         if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))) {

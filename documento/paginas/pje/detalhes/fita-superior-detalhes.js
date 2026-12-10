@@ -299,9 +299,9 @@ async function busca_pautaEletronica() {
     let url = 'https://pauta.trt15.jus.br/pautaeletronica/pautaAudiencia.xhtml'
     let tarefa = idg('buscaPautaEletronica')
     let execucao = Date.now()
-    let nomeJanela = tarefa + '_' + execucao
+    let nomeJanela = {[tarefa]: execucao}
     await armazenar ({[tarefa]: {execucao: execucao, oj: oj?.orgaoJulgador?.descricao, sala: sala}})
-    window.open(url, nomeJanela)
+    window.open(url, JSON.stringify(nomeJanela))
 }
 
 async function pautaEletronicaAbriu() {

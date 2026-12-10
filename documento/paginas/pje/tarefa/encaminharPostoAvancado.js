@@ -197,7 +197,7 @@ async function encaminharPostoAvancadoGigs(vara){
                 await suspender(300)
                 let nomeJanela = JSON.parse(window.name)
                 if (leva || continua) {
-                    if (!nomeJanela.rotapje_levaGigs){
+                    if (!window.name.includes('rotapje_levaGigs')){
                         nomeJanela.rotapje_levaGigs = true
                         window.name = JSON.stringify(nomeJanela)
                     }

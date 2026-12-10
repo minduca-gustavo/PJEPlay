@@ -1213,6 +1213,12 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
                 )
             },
         },
+        {
+            tipo: 'pautaAudiencias',
+            montarUrl: () => {
+                return ultimaOrigem + '/pjekz/pauta-audiencias'
+            },
+        },
     ]
     let tipoSelecionado = urls.find(d=> d?.tipo == tipo)
     let complementoTarefa = null
