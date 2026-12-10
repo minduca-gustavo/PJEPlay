@@ -127,7 +127,9 @@ async function encaminharPostoAvancadoGigs(vara){
             }
         }
         await removerArmazenamento('rotapje_levaGigs')
-        window.name = window.name.replaceAll('rotapje_levaGigs', '')
+        let nomeJanela = JSON.parse(window.name)
+        if (nomeJanela.rotapje_levaGigs) delete nomeJanela.rotapje_levaGigs
+        window.name = JSON.stringify(nomeJanela)
         await suspender(2000)
         if (!document.querySelector('.texto-tarefa-processo')){
             window.location.reload()
@@ -193,9 +195,12 @@ async function encaminharPostoAvancadoGigs(vara){
                 let url = analise ? location.origin + '/pjekz/processo/' + idURL + '/tarefa/553/transicao' : location.origin + '/pjekz/processo/' + idURL + '/tarefa/122/transicao'
                 if (leva || continua) await postTrocaDeOJ(perfil?.idPerfil)
                 await suspender(300)
-                let nomeJanela = window.name
+                let nomeJanela = JSON.parse(window.name)
                 if (leva || continua) {
-                    window.name = !nomeJanela.includes('rotapje_levaGigs') ? nomeJanela + 'rotapje_levaGigs' : nomeJanela
+                    if (!nomeJanela.rotapje_levaGigs){
+                        nomeJanela.rotapje_levaGigs = true
+                        window.name = JSON.stringify(nomeJanela)
+                    }
                     let gigsLeva = leva ? gigs : []
                     await armazenar({rotapje_levaGigs: {gigs: gigsLeva, continua, perfil, perfilAnterior}})
                 }

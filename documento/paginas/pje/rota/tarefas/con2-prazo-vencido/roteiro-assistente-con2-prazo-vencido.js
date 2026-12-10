@@ -32,6 +32,8 @@ async function con2_prazo_vencido_assistente_iniciar() {
     removerCarregando()
     let armazenamento = await obterArmazenamento(['rota_dadosCon2PrazoVencido'])
     let dados = armazenamento?.rota_dadosCon2PrazoVencido
+    let idProc =    dados?.processo?.id
+    let numProc =   dados?.processo?.numero
     console.log('%c[Rota PJE]%c dados' + JSON.stringify(dados), LOG.rosa, 'color:inherit', dados)
     let bloco = 'inicial'
 
@@ -140,6 +142,8 @@ Clique para fixar/desafixar.`,
     criaTitulo({ id: idg(tarefaNome, bloco, 'titulo'), texto: 'Documentos do Processo', ancestral: idg(tarefaNome, bloco) })
     
     let documentosTimeline = dados?.timeline || []
+    let sentenca = documentosTimeline.filter(p => p.tipo.includes('Sentença'))
+    if (sentenca.length) enviar('detalhe', 'clicarEmDocumento', sentenca[0])
     let valores = 'sentenca, recurso, deposito, custas, seguro, fianca, procuracao, substabelecimento, contrarrazoes, contrarrazao'
     criaVisualizadorDeDocumentos({
         id: idg(tarefaNome, bloco, 'visualizador'),
@@ -166,7 +170,7 @@ ${formatarPartes(dados?.partes)}`,
          id: idg(tarefaNome, bloco, 'retificar_partes'),
          texto: 'Retificar autuação',
          ancestral: idg(tarefaNome, bloco),
-         acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc: dados?.processo?.id, numProc: dados?.processo?.numero, parametro: 'partes'})//comandar(['con2_prazo_vencido_retificar'], [{tipo: 'Partes'}])
+         acao: () => enviar('retificaAutuacao', 'abrirAba', {idProc, numProc, parametro: 'partes'})//comandar(['con2_prazo_vencido_retificar'], [{tipo: 'Partes'}])
     })
 
     bloco = 'prazos'
@@ -400,7 +404,6 @@ ${formatarPartes(dados?.partes)}`,
         elemento: botaoProcessar
     })
 
-    return
     criaTitulo({
         id: idg(tarefaNome, bloco, 'titulo_processados'),
         texto: 'Recursos processados',
@@ -429,7 +432,7 @@ ${formatarPartes(dados?.partes)}`,
         id: idg(tarefaNome, 'devolver'),
         texto: 'Devolver para a vara de origem',
         ancestral: 'rota_corpo',
-        acao: () => comandar(['con2_prazo_vencido_devolverRemeter'], ['devolver'])
+        acao: () => enviar('tarefa', 'devolverParaVaraDeOrigem', {idProc, numProc, parametro: ''})//comandar(['con2_prazo_vencido_devolverRemeter'], ['devolver'])
     })
     botaoDevolver.style.width = '100%'
     botaoDevolver.style.marginBottom = '4px'
@@ -524,7 +527,7 @@ ${formatarPartes(dados?.partes)}`,
         let textoDenegar = `<p>Denego seguimento ao(s) recurso(s) ordinário(s) ` + recorrenteDenegar.join(', ') + `.</p>`
         let texto = (recursos.some(d => d?.marcado) ? textoProcessar : '') + '\n' + (recursos.some(d => !d?.marcado && !d?.naoProcessar) ? textoDenegar : '')
 
-        enviar('tarefa', 'movimentar', {idProc: dados?.processo?.id, numProc: dados?.processo?.numero, parametro: {
+        enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
             destino: 'Admissibilidade de Recursos', opcoes: {
                 'Elaborar decisão':{texto, movimentos, descricao: 'Decisão - Admissibilidade de Recursos', prazo: 8}
             }

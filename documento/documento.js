@@ -84,6 +84,7 @@ async function novoAssistenteAoAbrir(){
 			await executarTarefa(tarefa)
 		}
 	})
+	console.log('%c[Rota PJE]%c window.name' + JSON.stringify(window.name), LOG.info, 'color:inherit')
 	let novo = JSON.parse(window.name)
 	novo = acertarValores(novo)
 	// garante OJ se estiver trocada
