@@ -1285,6 +1285,10 @@ async function requisicoesAssistente({requisicao, id, idDocumento, numProc, body
     let link = await linkPje()
     let tipos = [
         {
+            tipo: 'comum',
+            url: link.apis.comum
+        },
+        {
             tipo: 'dadosBasicos',
             url: link.apis.dadosBasicos + numProc
         },

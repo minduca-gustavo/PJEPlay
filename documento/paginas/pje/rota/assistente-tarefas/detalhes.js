@@ -112,15 +112,15 @@ async function triagem_inicial_dadosProntos(){
     let juizSimetriaPeloGig = gigNormalizado.split(/ju[ií]za?/i, 2)[1]?.trim() || ''
     console.log('%c[Rota PJE]%c juizSimetriaPeloGig 106: ' + JSON.stringify(juizSimetriaPeloGig), LOG.rosa, 'color:inherit')
     let peticaoInicialId = timeline[timeline.length - 1]?.idUnicoDocumento || ''
-    let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
-    let salaJuizes = []
-    let sala = juizSimetriaPeloGig ? salas.find(sala => normalizar(sala?.nome).includes(normalizar(juizSimetriaPeloGig))) : null
-    console.log('%c[Rota PJE]%c sala 106: ' + JSON.stringify(sala), LOG.rosa, 'color:inherit')
-    console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), LOG.rosa, 'color:inherit')
-    let horariosVagos = []
-    if (sala) {
-        horariosVagos = await buscarSalasHorariosVagos(sala.id) || []
-    }
+    //let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
+    //let salaJuizes = []
+    //let sala = juizSimetriaPeloGig ? salas.find(sala => normalizar(sala?.nome).includes(normalizar(juizSimetriaPeloGig))) : null
+    //console.log('%c[Rota PJE]%c sala 106: ' + JSON.stringify(sala), LOG.rosa, 'color:inherit')
+    //console.log('%c[Rota PJE]%c recursos: ' + JSON.stringify(recursos), LOG.rosa, 'color:inherit')
+    //let horariosVagos = []
+    //if (sala) {
+    //    horariosVagos = await buscarSalasHorariosVagos(sala.id) || []
+    //}
     let idBusca = processo.id || idURL
     if (!idBusca) return
     let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
@@ -128,10 +128,10 @@ async function triagem_inicial_dadosProntos(){
     dadosTriagemInicial.partes                  = partes
     dadosTriagemInicial.processo                = processo
     dadosTriagemInicial.gig                     = gig
-    dadosTriagemInicial.salas                   = salas
-    dadosTriagemInicial.sala                    = sala
-    dadosTriagemInicial.salaJuizes              = salaJuizes
-    dadosTriagemInicial.horariosVagos           = horariosVagos
+    //dadosTriagemInicial.salas                   = salas
+    //dadosTriagemInicial.sala                    = sala
+    //dadosTriagemInicial.salaJuizes              = salaJuizes
+    //dadosTriagemInicial.horariosVagos           = horariosVagos
     dadosTriagemInicial.juizSimetriaPeloGig     = juizSimetriaPeloGig
     dadosTriagemInicial.peticaoInicialId        = peticaoInicialId
     dadosTriagemInicial.recursos                = recursos

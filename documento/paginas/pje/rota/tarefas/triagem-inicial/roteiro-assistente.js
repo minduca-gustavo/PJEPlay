@@ -1,3 +1,4 @@
+// agora quem controla as ações do executar todos é o ouvidorAcoes com o nome da açao.
 // TESTAR LINK
 
 
@@ -53,9 +54,11 @@ async function triagem_assistente_iniciar() {
     let dadosTriagem = dados?.rota_dadosTriagemInicial
     let idProc = dadosTriagem?.processo?.id
     let numProc = dadosTriagem?.processo?.numero
-    console.log('%c[Rota PJE]%c 38: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.processo?.numero, null, 2), LOG.teste, 'color:inherit')
-    console.log('%c[Rota PJE]%c 39: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala?.nome, null, 2), LOG.teste, 'color:inherit')
-    console.log('%c[Rota PJE]%c atual: ' + dados?.rota_dadosTriagemInicial?.execucaoAtual, LOG.info, 'color:inherit')
+    let orgaoJulgador = dadosTriagem?.processo?.orgaoJulgador?.id
+    let juizSimetriaPeloGig = dadosTriagem?.juizSimetriaPeloGig
+    let requisicaoSalas = await requisicoesAssistente({requisicao: 'comum', complemento: '/salasaudiencias?idOrgaoJulgador=' + orgaoJulgador})
+    let salas = requisicaoSalas.sucesso ? requisicaoSalas?.dados : []
+    let salaIdentificada = juizSimetriaPeloGig ? salas.find(s=> normalizar(s.nome).includes(normalizar(juizSimetriaPeloGig))) : null
     // ── Bloco: inicial ────────────────────────────────────────
     let bloco = 'inicial'
 
@@ -102,7 +105,7 @@ Caso esteja tudo certo, utilize o bloco de designação de audiência para desig
         texto: `Passe o mouse para ver os dados das partes.
 Clique para fixar/desafixar.`,
         textoBox: `Dados das partes:
-${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
+${formatarPartes(dadosTriagem?.partes)}`,
         ancestral: idg(tarefaNome, bloco)
     })
     criaTexto({
@@ -157,37 +160,37 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
 
     criaDiv({ id: idg(tarefaNome, bloco), ancestral: 'rota_corpo' })
     criaTitulo({ id: idg(tarefaNome, bloco, 'titulo'), texto: 'Designação de audiência', ancestral: idg(tarefaNome, bloco) })
-    console.log('%c[Rota PJE]%c Juiz: ' + dados?.rota_dadosTriagemInicial?.juizSimetriaPeloGig, LOG.teste, 'color:inherit')
-    console.log('%c[Rota PJE]%c dados: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.sala), LOG.teste, 'color:inherit')
-    console.log('%c[Rota PJE]%c dados: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.horariosVagos), LOG.teste, 'color:inherit')
+    console.log('%c[Rota PJE]%c Juiz: ' + dadosTriagem?.juizSimetriaPeloGig, LOG.teste, 'color:inherit')
+    console.log('%c[Rota PJE]%c dados: ' + JSON.stringify(dadosTriagem?.sala), LOG.teste, 'color:inherit')
+    console.log('%c[Rota PJE]%c dados: ' + JSON.stringify(dadosTriagem?.horariosVagos), LOG.teste, 'color:inherit')
 
     criaTexto({
         id: idg(tarefaNome, bloco, 'texto'),
-        texto: dados?.rota_dadosTriagemInicial?.juizSimetriaPeloGig
+        texto: dadosTriagem?.juizSimetriaPeloGig
             ? `A extensão identificou a sala a seguir. Altere no menu abaixo, se necessário.`
             : 'Não foi identificada sala. Escolha a sala adequada no menu abaixo.',
         ancestral: idg(tarefaNome, bloco)
     })
-    console.log('%c[Rota PJE]%c dados?.rota_dadosTriagemInicial?.salas: ' + JSON.stringify(dados?.rota_dadosTriagemInicial?.salas), LOG.rosa, 'color:inherit')
+    console.log('%c[Rota PJE]%c dadosTriagem?.salas: ' + JSON.stringify(dadosTriagem?.salas), LOG.rosa, 'color:inherit')
     let opcoesSalas = [
         { valor: null, texto: 'Selecione a sala.' },
-        ...(dados?.rota_dadosTriagemInicial?.salas ?? []).map(sala => ({
+        ...(salas ?? []).map(sala => ({
             valor: sala.id,
             texto: sala.nome,
         })),
     ]
 
     let salaIdentificadaId =
-        dados?.rota_dadosTriagemInicial?.juizSimetriaPeloGig &&
-        opcoesSalas.some(o => o.valor === dados.rota_dadosTriagemInicial.sala?.id)
-            ? dados.rota_dadosTriagemInicial.sala.id
+        juizSimetriaPeloGig &&
+        opcoesSalas.some(o => o.valor === salaIdentificada?.id)
+            ? salaIdentificada?.id
             : null
 
     criaMenuSuspenso({
         id:        idg(tarefaNome, bloco, 'menu_suspenso_juizes'),
         opcoes:    opcoesSalas,
-        valorInicial: dados?.rota_dadosTriagemInicial?.juizSimetriaPeloGig
-            ? dados.rota_dadosTriagemInicial.sala?.id   // id, não .nome
+        valorInicial: juizSimetriaPeloGig
+            ? salaIdentificada?.id   // id, não .nome
             : undefined,
         placeholder: 'Escolha a sala adequada.',
         ancestral: idg(tarefaNome, bloco),
@@ -385,23 +388,22 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
     //   de 'coluna', pois a opção manual também precisa participar do
     //   "Executar" (grupo_designacao).
     // Pode ser chamada de novo (troca de sala) sem duplicar nada, pois sempre limpa antes de recriar.
-    async function renderizarHorariosVagos(dadosAtual) {
-        console.log('%c[Rota PJE]%c dadosAtual' + JSON.stringify(dadosAtual), LOG.info, 'color:inherit', dadosAtual)
-        let horariosVagos = dadosAtual?.rota_dadosTriagemInicial?.horariosVagos || dadosAtual?.atualizaHorariosVagos?.horariosVagos
-        console.log('%c[Rota PJE]%c horariosVagos: ' + JSON.stringify(horariosVagos), LOG.rosa, 'color:inherit')
-        console.log('%c[Rota PJE]%c dadosAtual?.rota_dadosTriagemInicial?.sala?.nome: ' + JSON.stringify(dadosAtual?.rota_dadosTriagemInicial?.sala?.nome), LOG.rosa, 'color:inherit')
+    async function renderizarHorariosVagos(idSala) {
+        console.log('%c[Rota PJE]%c idSala' + JSON.stringify(idSala), LOG.info, 'color:inherit')
+        let sala = salas.find(s => s?.id == idSala) || null
+        let horariosVagos = []
         let idLista = idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios')
+        let requisicaoHorarios = await requisicoesAssistente({requisicao: 'comum', complemento: '/pautasaudiencias/horariosvagos?idSalaFisica=' + idSala})
+        if (requisicaoHorarios.sucesso) horariosVagos = requisicaoHorarios?.dados
         let containerLista = document.getElementById(idLista)
         containerLista.innerHTML = ''
-        let textoSemHorario = dadosAtual?.rota_dadosTriagemInicial?.sala?.nome ? `Não foram encontrados horários vagos para esta sala. Utilize a opção abaixo para designar manualmente a audiência.` : `Não há sala selecionada.`
-        if (!horariosVagos?.length/* && dadosAtual?.rota_dadosTriagemInicial?.sala?.nome*/) {
+        if (!horariosVagos?.length) {
             criaTexto({
                 id: idg(tarefaNome, bloco, 'sem_horario'),
-                texto: textoSemHorario,//`Não foram encontrados horários vagos para esta sala. Utilize a opção abaixo para designar manualmente a audiência.`,
+                texto: sala ? `Não foram encontrados horários vagos para esta sala. Utilize a opção abaixo para designar manualmente a audiência.` : `Não há sala selecionada.`,
                 ancestral: idLista
             })
         }
-
         let checkBoxPreMarcadoTipoAudiencia = false
         let i = 0
         if (horariosVagos?.length) {
@@ -410,10 +412,9 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
                 let horario = horariosVagos[i]
                 let horarioInicial = new Date(horario.horarioInicial)
                 let horarioInicialBotao = `${horario.descricaoTipoAudiencia} - ${horarioInicial.toLocaleDateString('pt-BR')} às ${horarioInicial.getHours()}h${String(horarioInicial.getMinutes()).padStart(2, '0')}`
-                let processo = dadosAtual?.rota_dadosTriagemInicial?.processo?.numero
-                let sala = dadosAtual?.rota_dadosTriagemInicial?.sala?.nome
+                let processo = numProc
                 horario.processo = processo
-                horario.nomeDaSala = sala
+                horario.nomeDaSala = sala?.nome
                 let linha = await criaBotaoAzulComCheckBox({
                     id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i),
                     idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'),
@@ -422,7 +423,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
                     acao: async () => {
                         console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
                         await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-                        enviar('pautaAudiencias', 'desinarAudiencia', horario)
+                        enviar('pautaAudiencias', 'designarAudienciaAutomaticamente', horario)
                         //comandar(['triagem_inicial_designa_audiencia'], [{horario}])
                     },
                     grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
@@ -453,12 +454,12 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
             ancestral: idLista,
             acao: async () => {
                 await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-                comandar(['triagem_inicial_designa_audiencia'], [{horario: {tipo: 'manual', processo: dadosAtual?.rota_dadosTriagemInicial?.processo?.numero, sala: dadosAtual?.rota_dadosTriagemInicial?.sala?.nome, link: inputLinkAudiencia.value}}])
+                enviar('pautaAudiencias', 'designarAudienciaManual', {processo: numProc, nomeDaSala: sala?.nome})
             },
             grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
             salvar: true
         })
-        linhaManual.dataset.horario = JSON.stringify({tipo: 'manual', processo: dadosAtual?.rota_dadosTriagemInicial?.processo?.numero, sala: dadosAtual?.rota_dadosTriagemInicial?.sala?.nome, link: document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia')).value})
+        linhaManual.dataset.horario = JSON.stringify({tipo: 'manual', processo: numProc, sala: sala?.nome, link: document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia')).value})
 
         // Sem horário vago, a manual é a única opção — pré-marca ela.
         //if (!horariosVagos?.length && !checkBoxPreMarcadoTipoAudiencia) {
@@ -467,7 +468,7 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         //}
     }
 
-    await renderizarHorariosVagos(dados)
+    await renderizarHorariosVagos(salaIdentificada?.id)
 
     // ── Troca de sala: pede novos horários e re-renderiza só a lista acima ──
     selectSala?.addEventListener('change', async () => {
@@ -478,21 +479,28 @@ ${formatarPartes(dados?.rota_dadosTriagemInicial?.partes)}`,
         selectSala.style.opacity = '0.6'
         document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'))?.style.setProperty('opacity', '0.5')
         
-        await renderizarModelos()
-        comandar(['triagem_inicial_atualiza_horarios_vagos'], [{ salaId: selectSala.value, salas: dados?.rota_dadosTriagemInicial?.salas }])
-    })
-
-    NAVEGADOR.storage.onChanged.addListener(async (mudancas) => {
-        if (!mudancas['atualizaHorariosVagos']) return
-        let dadosAtualizados = await obterArmazenamento(['atualizaHorariosVagos'])
-        //removerArmazenamento('atualizaHorariosVagos')
-        await renderizarHorariosVagos(dadosAtualizados)
+        await renderizarModelos(selectSala.value)
+        await renderizarHorariosVagos(selectSala.value)
         if (selectSala) {
             selectSala.style.pointerEvents = ''
             selectSala.style.opacity = '1'
         }
         document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'))?.style.setProperty('opacity', '1')
+
+        //comandar(['triagem_inicial_atualiza_horarios_vagos'], [{ salaId: selectSala.value, salas: dadosTriagem?.salas }])
     })
+
+    //NAVEGADOR.storage.onChanged.addListener(async (mudancas) => {
+    //    if (!mudancas['atualizaHorariosVagos']) return
+    //    let dadosAtualizados = await obterArmazenamento(['atualizaHorariosVagos'])
+    //    //removerArmazenamento('atualizaHorariosVagos')
+    //    await renderizarHorariosVagos(dadosAtualizados)
+    //    if (selectSala) {
+    //        selectSala.style.pointerEvents = ''
+    //        selectSala.style.opacity = '1'
+    //    }
+    //    document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'))?.style.setProperty('opacity', '1')
+    //})
 
 
 
