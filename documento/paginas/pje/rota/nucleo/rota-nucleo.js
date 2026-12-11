@@ -228,6 +228,22 @@ function _getValueDescriptor(el){
 	return Object.getOwnPropertyDescriptor(proto, 'value')
 }
 
+function garanteFocoCampoCorretoEditor(){
+	let elemento = [...document.querySelectorAll('.area-conteudo')].find(el => 
+		el.querySelector('.placeholder-conteudo').textContent.includes('Conteúdo principal') ||
+		el.querySelector('.placeholder-conteudo').textContent.includes('Fundamentação')
+	)
+	elemento.focus()
+}
+
+function garantePontoAssinatura(){
+	let elemento = [...document.querySelectorAll('.area-conteudo')]?.find(el => 
+		el.querySelector('.placeholder-conteudo')?.textContent.includes('Assinatura')
+	)
+	if (!elemento?.textContent){
+		inserirTextoNoEditor('assinatura', '.')
+	}
+}
 
 async function preencherCampoComEscolhaDeOpcao(elemento, valor){
 	clicar(elemento)

@@ -79,6 +79,7 @@ document.addEventListener('rotapje_EditorInserirConteudo', async (evento) => {
 
 function definirSeletor(seletor){
 	if (seletor == 'despacho') return [...document.querySelectorAll('.area-conteudo')].find(d => d?.querySelector('.placeholder-conteudo')?.textContent.includes('Fundamenta'))?.querySelector('[contenteditable]')
+	if (seletor == 'intimacao') return [...document.querySelectorAll('.area-conteudo')].find(d => d?.querySelector('.placeholder-conteudo')?.textContent.includes('do principal'))?.querySelector('[contenteditable]')
 	if (seletor == 'assinatura') return [...document.querySelectorAll('.area-conteudo')].find(d => d?.querySelector('.placeholder-conteudo')?.textContent.includes('Assinatura'))?.querySelector('[contenteditable]')
 	return document.querySelector(seletor) ?? null
 }

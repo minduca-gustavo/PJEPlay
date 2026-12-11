@@ -13,4 +13,7 @@ async function demaisJanelasObedecer(tarefa){
     if (janela == 'anexar_documentos'){
         certificarAcoes(acao, parametros)
     }
+    if (janela == 'comunicacoes_e_expedientes'){
+        intimarAcoes(acao, parametros)
+    }
 }

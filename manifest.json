@@ -208,6 +208,7 @@
 				"documento/paginas/pje/rota/assistente-tarefas/tarefa.js",
 				"documento/paginas/pje/rota/assistente-tarefas/pauta-audiencias.js",
 				"documento/paginas/pje/rota/assistente-tarefas/anexarDocumentos.js",
+				"documento/paginas/pje/rota/assistente-tarefas/comunicacoesEExpedientes.js",
 				"documento/paginas/pje/rota/assistente-tarefas/demaisJanelas.js",
 				"documento/paginas/pje/rota/tarefas/balcao-virtual/roteiro.js",
 				"documento/paginas/pje/rota/tarefas/triagem-inicial/roteiro.js",

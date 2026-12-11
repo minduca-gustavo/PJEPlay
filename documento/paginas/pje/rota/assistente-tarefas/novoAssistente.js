@@ -54,7 +54,7 @@ async function novoAssistenteIniciar(){
     let rodape = document.getElementById('rota-rodape_assistente')
     rodape.style.flexDirection = 'column'
     rodape.style.gap = '4px'
-    rodape.style.background = '#eaf2fb'
+    rodape.style.background = '#add8e6'
     let botoes = ['■ Encerrar', '▶ Próximo']
     for (let botao of botoes){
         let sohTexto = botao.split(' ')[1]

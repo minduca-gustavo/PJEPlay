@@ -329,19 +329,14 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'), 
         acao: async () => {
             let modeloIntimacao = definirModeloEscolhido()
-            let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
-            if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
-            if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
-            let sala                = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
-            let armazenamento       = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
-            let link                = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
-            await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            let modeloCertidao = 'SCBAU_TI_CERT'
-            let descricaoCertidao = 'Certidão de designação de audiência'
+            let certidao = await defineCertidao('designacao')
+            console.log('%c[Rota PJE]%c certidao' + JSON.stringify(certidao), LOG.info, 'color:inherit')
             await armazenar({observadorAcoes: null})
-            enviar('anexar_documentos', 'certificar', {idProc, modelo: modeloCertidao, assinar: true, descricao: descricaoCertidao, observadorAcoes: 'certificar'})
-            await observador('certificar')
-            alert('Observador chegou')
+            //enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
+            //await observador('certificar')
+            enviar('comunicacoes_e_expedientes', 'intimar', {idProc, tipoPrazo: 'dias corridos', valorPrazo: 12, descricao: 'Notificação - designação de audiência', modelo: 'SLQGER', texto: 'testando texto'})
+            
+            //alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
@@ -709,6 +704,24 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         links[sala] = linkSalvar
         if (linkSalvar){
             await armazenar({ rotapje_triagem_inicial_linkDaAudiencia: links })
+        }
+    }
+    async function defineCertidao(opcao) {
+        let texto = ''
+        if (opcao == 'novoLink'){
+            let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
+            if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
+            if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
+            let sala = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
+            let armazenamento = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
+            let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
+            texto = 'Certifico o link da audiência, conforme segue:\n' + link
+        }
+        if (opcao == 'designacao'){
+            return {modelo: 'SCBAU_TI_CERT', descricao: 'Certidão de designação de audiência'}
+        }
+        if (opcao == 'novoLink'){
+            return {descricao: 'Certidão - novo link da audiência designada', texto}
         }
     }
     
