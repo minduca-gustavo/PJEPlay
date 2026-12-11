@@ -334,7 +334,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             await armazenar({observadorAcoes: null})
             //enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
             //await observador('certificar')
-            enviar('comunicacoes_e_expedientes', 'intimar', {idProc, tipoPrazo: 'dias corridos', valorPrazo: 12, descricao: 'Notificação - designação de audiência', modelo: 'SLQGER', texto: 'testando texto'})
+            enviar('comunicacoes_e_expedientes', 'intimar', {idProc, tipoPrazo: 'dias corridos', valorPrazo: 12, descricao: 'Notificação - designação de audiência', modelo: 'SLQGER', texto: 'testando texto', garantirPolos: 'partes'})
             
             //alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])

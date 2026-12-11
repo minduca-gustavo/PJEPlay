@@ -91,14 +91,26 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
     await suspender()
 
     if (garantirPolos){
-        let interceptados = interceptador_lerPartes()
+        let interceptados = interceptador_lerPartes() || null
 
         console.log('%c[Rota PJE]%c interceptados' + JSON.stringify(interceptados), LOG.info, 'color:inherit')
 
         //.pec-nome-parte-tabela-destinatarios
 
-        if (garantirPolos = 'partes'){
-
+        if (/*garantirPolos = 'partes' && */interceptados){
+            let cliques = []
+            let conferencia = []
+            for (let [chave, valor] of Object.entries(interceptados)){
+                for (let parte of valor){
+                    conferencia.push({polo: chave, nome: parte?.nome})
+                }
+            }
+            for (let parte of conferencia){
+                let elementos = [...selecionar('.pec-nome-parte-tabela-destinatarios', '', true)]
+                if (!elementos.some(d => normalizar(d.textContent).includes(normalizar(parte.nome)))){
+                    if (!cliques.some(d => d.includes(parte.polo))) cliques.push(parte.polo)
+                }
+            }
         }
     }
 
