@@ -517,7 +517,9 @@ async function observador(chave) {
 	return
 }
 
-
+function erroNaTelaDetalhes(mensagem, tempo = 4){
+	enviar('detalhe', 'mensagemDeErro', {mensagem, tempo})
+}
 
 async function obedecer(mudancas){
 	const comando = mudancas['rota_comando']?.newValue

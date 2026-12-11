@@ -59,6 +59,7 @@ async function triagem_assistente_iniciar() {
     let requisicaoSalas = await requisicoesAssistente({requisicao: 'comum', complemento: '/salasaudiencias?idOrgaoJulgador=' + orgaoJulgador})
     let salas = requisicaoSalas.sucesso ? requisicaoSalas?.dados : []
     let salaIdentificada = juizSimetriaPeloGig ? salas.find(s=> normalizar(s.nome).includes(normalizar(juizSimetriaPeloGig))) : null
+    console.log('%c[Rota PJE]%c salaIdentificada' + JSON.stringify(salaIdentificada), LOG.info, 'color:inherit', salaIdentificada)
     // ── Bloco: inicial ────────────────────────────────────────
     let bloco = 'inicial'
 
@@ -327,11 +328,19 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Certificar a designação, intimar e encaminhar para aguardando audiência.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'), 
         acao: async () => {
-            let modelo = definirModeloEscolhido()
+            let modeloIntimacao = definirModeloEscolhido()
+            let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
+            if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
+            if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
+            let sala                = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
+            let armazenamento       = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
+            let link                = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
+            let modeloCertidao = 'SCBAU_TI_CERT'
+            let descricaoCertidao = 'Certidão de designação de audiência'
             await armazenar({observadorAcoes: null})
-            enviar('anexar_documentos', 'certificarAudiencia', {idProc, tipo: 'designacao'})
-            await observador('certificarAudiencia')
+            enviar('anexar_documentos', 'certificar', {idProc, modelo: modeloCertidao, assinar: true, descricao: descricaoCertidao, observadorAcoes: 'certificar'})
+            await observador('certificar')
             alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
@@ -398,9 +407,11 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         console.log('%c[Rota PJE]%c idSala' + JSON.stringify(idSala), LOG.info, 'color:inherit')
         let sala = salas.find(s => s?.id == idSala) || null
         let horariosVagos = []
+        if(sala) {
+            let requisicaoHorarios = await requisicoesAssistente({requisicao: 'comum', complemento: '/pautasaudiencias/horariosvagos?idSalaFisica=' + idSala})
+            if (requisicaoHorarios.sucesso) horariosVagos = requisicaoHorarios?.dados
+        }
         let idLista = idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios')
-        let requisicaoHorarios = await requisicoesAssistente({requisicao: 'comum', complemento: '/pautasaudiencias/horariosvagos?idSalaFisica=' + idSala})
-        if (requisicaoHorarios.sucesso) horariosVagos = requisicaoHorarios?.dados
         let containerLista = document.getElementById(idLista)
         containerLista.innerHTML = ''
         if (!horariosVagos?.length) {

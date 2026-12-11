@@ -39,6 +39,9 @@ async function janelaDetalhesObedecer(dados){
     if (acao == 'atualizarPagina'){
         window.location.reload()
     }
+    if (acao == 'mensagemDeErro'){
+        rota_avisoObrigatorio(parametros?.mensagem, parametros?.tepo)
+    }
 }
 
 async function cancelarAudienciaDesignada(confirmar = false){

@@ -2,6 +2,9 @@ async function certificarAcoes(acao, parametros){
     if (acao == 'certificarAudiencia'){
         certificarAudiencia(parametros.tipo)
     }
+    if (acao == 'certificar'){
+        certificar(parametros)
+    }
 }
 
 async function certificarAudiencia(opcao = 'designacao') {
@@ -37,7 +40,7 @@ async function certificarAudiencia(opcao = 'designacao') {
     }
 }
 
-async function certificar({texto = null, modelo = null, descricao, tipo, assinar = false, observadorAcoes = null}) {
+async function certificar({texto = null, modelo = null, descricao = null, tipo = 'Certidão', assinar = false, observadorAcoes = null}) {
     await aguardarElemento('input[data-placeholder="Tipo de Documento"]')
     await aguardarElemento('input[data-placeholder="Descrição"]')
     await aguardarElemento('input[data-placeholder="Buscar modelos"]')
@@ -49,7 +52,7 @@ async function certificar({texto = null, modelo = null, descricao, tipo, assinar
 
     await suspender()
 
-    preencher('input[data-placeholder="Descrição"]', descricao)
+    if (descricao) preencher('input[data-placeholder="Descrição"]', descricao)
 
     await suspender()
 
@@ -88,6 +91,12 @@ async function certificar({texto = null, modelo = null, descricao, tipo, assinar
         if(observadorAcoes) await armazenar({observadorAcoes})
 
         clicar('button[aria-label^="Assinar documento"]')
+
+        if(location.origin.includes('web-hm')){
+            await aguardarElemento('pje-resposta-assinatura')
+
+            fecharEstaAba()
+        }
     }
     
 }
