@@ -110,15 +110,15 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
             }
             for (let parte of conferencia){
                 let elementos = [...selecionar('.pec-nome-parte-tabela-destinatarios', '', true)]
-                if (!elementos.some(d => normalizar(d.textContent).includes(normalizar(parte.nome)))){
+                if (!elementos.some(d => normalizar(d.textContent).includes(normalizar(parte.nome).trim()))){
                     if (!cliques.some(d => d.includes(parte.polo))) cliques.push(parte.polo)
                 }
             }
             for (let clique of cliques){
                 let elementos = [...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length
-                let botoes = [...document.querySelectorAll('.pec-polos-partes-processo button')]
-                clicar(botoes.find(b=> normalizar(b.name).includes(normalizar(clique))))
+                clicarNoBotaoQueContemOTermo(clique)
                 await suspender()
+                await aguardarElemento('mat-dialog-container')
                 while([...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length == elementos){
                     await suspender()
                 }
@@ -131,8 +131,7 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
     if (clicarEmPolo.length){
         for (let clique of clicarEmPolo){
             let elementos = [...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length
-            let botoes = [...document.querySelectorAll('.pec-polos-partes-processo button')]
-            clicar(botoes.find(b=> normalizar(b.name).includes(normalizar(clique))))
+            clicarNoBotaoQueContemOTermo(clique)
             await suspender()
             while([...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length == elementos){
                 await suspender()
@@ -147,8 +146,12 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
         await pje_aguardarMensagem('Salvo com sucesso')
         await suspender()
         if (assinar){
-            clicar('button [aria-label^="Assinar ato"]')
-            await pje_aguardarMensagem('Expediente(s) assinado(s)')
+            clicar('button[aria-label^="Assinar ato"]')
+            if (location.origin.includes('web-hm')){
+                await aguardarElemento('mat-dialog-container')
+            } else {
+                await pje_aguardarMensagem('Expediente(s) assinado(s)')
+            }
             if (observadorAcoes){
                 await armazenar({observadorAcoes})
                 await suspender()
@@ -170,6 +173,9 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
 
     alert('passou')
 
-
+    function clicarNoBotaoQueContemOTermo(termo){
+        let botoes = [...document.querySelectorAll('.pec-polos-partes-processo button')]
+        clicar(botoes.find(b=> normalizar(b.name).includes(normalizar(termo))))
+    }
 
 }

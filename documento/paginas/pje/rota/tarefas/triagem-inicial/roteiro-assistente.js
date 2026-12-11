@@ -269,10 +269,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         return modelo
     }
 
-    async function modeloPorTipoDeAudiencia(opcao = 'despacho') {
-        let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
-        if(!busca.sucesso) return 'SCBAU_TI_INI_ORD'
-        let tipo = busca?.dados[0]?.tipo?.descricao
+    async function modeloPorTipoDeAudiencia(opcao = 'despacho', tipo) {
         let tiposAudienciaDespacho = {
                 'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
                 'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
@@ -301,7 +298,12 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Despachar designando.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
-            let modelo = definirModeloEscolhido() || await modeloPorTipoDeAudiencia()
+            let temAudiencia = await verificaSeTemAudienciaMarcada(idProc)
+            if (!temAudiencia){
+                erroNaTelaDetalhes('Não há audiências marcadas.', 4)
+                return
+            }
+            let modelo = definirModeloEscolhido() || await modeloPorTipoDeAudiencia('despacho', temAudiencia?.tipo?.descricao) 
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             console.log('%c[Rota PJE]%c modelo' + JSON.stringify(modelo), LOG.aviso, 'color:inherit')
             enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
@@ -321,8 +323,11 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Despachar REDESIGNAÇÃO - MODELO SIMPLES DE REDESIGNAÇÃO.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
-            let modelo = definirModeloEscolhido() ||  await modeloPorTipoDeAudiencia()
-            await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
+            let temAudiencia = await verificaSeTemAudienciaMarcada(idProc)
+            if (!temAudiencia){
+                erroNaTelaDetalhes('Não há audiências marcadas.', 4)
+                return
+            }
             enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
                 destino: 'Despacho', opcoes: {
                     'Elaborar despacho':{modelo: 'SCBAU_TI_REDESIGNA', descricao: 'Despacho - Redesignação de audiência'}
@@ -340,14 +345,24 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Certificar a designação, intimar e encaminhar para aguardando audiência.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'), 
         acao: async () => {
-            let modeloIntimacao = definirModeloEscolhido()
+            let temAudiencia = await verificaSeTemAudienciaMarcada(idProc)
+            if (!temAudiencia){
+                erroNaTelaDetalhes('Não há audiências marcadas.', 4)
+                return
+            }
+            let modeloIntimacao = definirModeloEscolhido() || await modeloPorTipoDeAudiencia('despacho', temAudiencia?.tipo?.descricao) 
             let certidao = await defineCertidao('designacao')
             console.log('%c[Rota PJE]%c certidao' + JSON.stringify(certidao), LOG.info, 'color:inherit')
             await armazenar({observadorAcoes: null})
-            //enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
-            //await observador('certificar')
-            enviar('comunicacoes_e_expedientes', 'intimar', {idProc, tipoPrazo: 'dias corridos', valorPrazo: 12, descricao: 'Notificação - designação de audiência', modelo: 'SLQGER', texto: 'testando texto', garantirPolos: 'partes'})
-            
+            enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
+            await observador('certificar')
+            await armazenar({observadorAcoes: null})
+            enviar('comunicacoes_e_expedientes', 'intimar', {idProc, tipoExpediente: 'Notificação inicial', descricao: 'Notificação - designação de audiência', modelo: modeloIntimacao, garantirPolos: 'partes', assinar: true, observadorAcoes: 'intimar'})
+            await observador('intimar')
+            await armazenar({observadorAcoes: null})
+            enviar('tarefa', 'movimentar', {idProc, parametro:{
+                destino: 'Aguardando audiência', opcoes: ''
+            }})
             //alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
@@ -735,6 +750,12 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         if (opcao == 'novoLink'){
             return {descricao: 'Certidão - novo link da audiência designada', texto}
         }
+    }
+
+    async function verificaSeTemAudienciaMarcada(id) {
+        let busca = await requisicoesAssistente({requisicao: 'processo', id, complemento: '/audiencias?status=M'})
+        if(!busca.sucesso) return null
+        return busca?.dados[0]
     }
     
 }

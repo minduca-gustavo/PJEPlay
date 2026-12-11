@@ -2,6 +2,10 @@ async function tarefaAcoes(acao, parametros) {
     if (acao == 'movimentar'){
         let {destino, opcoes} = parametros.parametro
         await movimentar(destino, opcoes)
+        if (parametros?.observadorAcoes){
+            let {observadorAcoes} = parametros
+            await armazenar({observadorAcoes})
+        }
     }
     if (acao == 'devolverParaVaraDeOrigem'){
         await devolverParaVaraDeOrigem()

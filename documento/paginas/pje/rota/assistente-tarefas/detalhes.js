@@ -40,7 +40,7 @@ async function janelaDetalhesObedecer(dados){
         window.location.reload()
     }
     if (acao == 'mensagemDeErro'){
-        rota_avisoObrigatorio(parametros?.mensagem, parametros?.tepo)
+        rota_avisoObrigatorio(parametros?.mensagem, parametros?.tempo)
     }
 }
 
