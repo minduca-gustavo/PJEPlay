@@ -262,7 +262,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     // Container vazio: preenchido/atualizado por renderizarHorariosVagos() com os botões de horário + linha manual.
     criaDiv({ id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'), ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna') })
     let checkDespacharCertificar = false
-    function definirModeloEscolhido (){
+    function definirModeloEscolhido(){
         let divUsuario = document.getElementById('rotapje_triagem_inicial_usuario_div')
         let marcado = [...divUsuario.querySelectorAll('div')].find(d => d.querySelector('div')?.dataset.marcado == 1) || null
         let modelo = marcado ? marcado.querySelector('input').value || null : null

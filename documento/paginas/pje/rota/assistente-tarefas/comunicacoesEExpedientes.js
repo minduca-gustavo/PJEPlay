@@ -6,7 +6,7 @@ async function intimarAcoes(acao, parametros){
     }
 }
 
-async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorPrazo = 5, tipoDocumento = null, descricao = null, modelo = null, texto = null, assinar = false, observadorAcoes = null, clicarEmPolo = [], garantirPolos = false}) {
+async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorPrazo = 5, tipoDocumento = null, descricao = null, modelo = null, texto = null, assinar = false, observadorAcoes = null, clicarEmPolo = [], garantirPolos = false, fechar = false}) {
     console.log('%c[Rota PJE]%c tipoPrazo' + JSON.stringify(tipoPrazo), LOG.info, 'color:inherit')
     
     let elementos = ['mat-select', 'mat-radio-group', '.pec-item-botoes-ato-agrupado']
@@ -97,10 +97,13 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
 
         //.pec-nome-parte-tabela-destinatarios
 
-        if (/*garantirPolos = 'partes' && */interceptados){
+        if (interceptados){
             let cliques = []
             let conferencia = []
             for (let [chave, valor] of Object.entries(interceptados)){
+                if(garantirPolos == 'partes' && chave == 'TERCEIROS') continue
+                if(garantirPolos == 'passivo' && chave != 'PASSIVO') continue
+                if(garantirPolos == 'ativo' && chave != 'ATIVO') continue
                 for (let parte of valor){
                     conferencia.push({polo: chave, nome: parte?.nome})
                 }
@@ -111,8 +114,50 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
                     if (!cliques.some(d => d.includes(parte.polo))) cliques.push(parte.polo)
                 }
             }
+            for (let clique of cliques){
+                let elementos = [...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length
+                let botoes = [...document.querySelectorAll('.pec-polos-partes-processo button')]
+                clicar(botoes.find(b=> normalizar(b.name).includes(normalizar(clique))))
+                await suspender()
+                while([...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length == elementos){
+                    await suspender()
+                }
+            }
+            console.log('%c[Rota PJE]%c 114' + JSON.stringify(114), LOG.info, 'color:inherit', cliques)
+        }
+        await suspender()
+    }
+
+    if (clicarEmPolo.length){
+        for (let clique of clicarEmPolo){
+            let elementos = [...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length
+            let botoes = [...document.querySelectorAll('.pec-polos-partes-processo button')]
+            clicar(botoes.find(b=> normalizar(b.name).includes(normalizar(clique))))
+            await suspender()
+            while([...document.querySelectorAll('.pec-nome-parte-tabela-destinatarios')].length == elementos){
+                await suspender()
+            }
+        }
+    }  
+
+    await suspender()
+
+    if (modelo || texto){
+        clicar('button[mattooltip^="Salva os expedientes"]')
+        await pje_aguardarMensagem('Salvo com sucesso')
+        await suspender()
+        if (assinar){
+            clicar('button [aria-label^="Assinar ato"]')
+            await pje_aguardarMensagem('Expediente(s) assinado(s)')
+            if (observadorAcoes){
+                await armazenar({observadorAcoes})
+                await suspender()
+                fecharEstaAba()
+            }
         }
     }
+
+    if (fechar) fecharEstaAba()
 
     // tipoExpediente = 'Intimação', tipoPrazo = null, valorPrazo = 5, 
     // tipoDocumento = null, descricao = null, modelo = null, texto = null, 
