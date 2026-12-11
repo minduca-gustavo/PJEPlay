@@ -321,7 +321,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Despachar REDESIGNAÇÃO - MODELO SIMPLES DE REDESIGNAÇÃO.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
-            let modelo = definirModeloEscolhido()
+            let modelo = definirModeloEscolhido() ||  await modeloPorTipoDeAudiencia()
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
                 destino: 'Despacho', opcoes: {
