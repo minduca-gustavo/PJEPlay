@@ -269,17 +269,29 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         return modelo
     }
 
-    async function modeloPorTipoDeAudiencia() {
+    async function modeloPorTipoDeAudiencia(opcao = 'despacho') {
         let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
         if(!busca.sucesso) return 'SCBAU_TI_INI_ORD'
         let tipo = busca?.dados[0]?.tipo?.descricao
-        let tiposAudiencia = {
-            'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
-            'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
-            'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_UNA',
+        let tiposAudienciaDespacho = {
+                'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
+                'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
+                'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_UNA',
+            }
+        let tiposAudienciaIntimacao = {
+            'Inicial por videoconferência': 'SCBAU_TI_NOT_INI',
+            'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_INI',
+            'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_UNA',
         }
-        let modelo = tiposAudiencia?.[tipo] || 'SCBAU_TI_INI_ORD'
-        return modelo
+        if (opcao == 'despacho'){
+            let modelo = tiposAudienciaDespacho?.[tipo] || 'SCBAU_TI_INI_ORD'
+            return modelo
+        }
+        if (opcao == 'intimacao'){
+            let modelo = tiposAudienciaIntimacao?.[tipo] || 'SCBAU_TI_INI_ORD'
+            return modelo
+        }
+
         //
     }
     
