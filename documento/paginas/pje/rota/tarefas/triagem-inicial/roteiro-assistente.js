@@ -21,32 +21,8 @@ async function triagem_assistente_iniciar() {
     // ── Filtra pelo parâmetro da URL ──────────────────────────
     const tarefa = new URL(location.href).searchParams.get('rotapje_tarefaAtiva')
     if (tarefa !== 'triagem_inicial') return
-    console.log('%c[Rota PJE]%c 13', LOG.teste, 'color:inherit')
-    // ── Aguarda sinal de dados prontos via storage ────────────
-    //
-    // O roteiro.js da página de detalhes salva rota_dadosProntos: true
-    // quando termina de coletar todos os dados do processo.
-    // Aqui ficamos ouvindo até esse sinal chegar.
-    /*
-    try {
-        await Promise.race([
-            new Promise(resolver => {
-                NAVEGADOR.storage.onChanged.addListener(function ouvir(mudancas) {
-                    if (mudancas['dadosProntos']?.newValue === true) {
-                        NAVEGADOR.storage.onChanged.removeListener(ouvir)
-                        armazenar({ dadosProntos: false })
-                        resolver()
-                    }
-                })
-            }),
-            new Promise((_, rejeitar) => setTimeout(() => rejeitar(), 30000))
-        ])
-    } catch {
-        rota_avisoTemporario('Ocorreu um erro ao carregar os dados. Tente novamente.', 'erro', 10000)
-        return
-    }
-    */
-    // ── Remove o carregando ───────────────────────────────────
+    
+    // ── Remove o carregando - não está mais em uso.
     removerCarregando()
     let dados = await obterArmazenamento(['rota_dadosTriagemInicial', 'rotapje_execucaoAtual'])
     let execucaoAtual = dados?.rotapje_execucaoAtual
@@ -211,7 +187,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Salvar link',
         textoEmCima: 'Digite abaixo o link da audiência para preenchimento automático no momento da designação e despacho. O link agora é salvo relacionado ao JUIZ, portanto, vários links podem ser salvos, basta alterar o juiz no menu acima.',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => triagem_inicial_salvar_link_da_audiencia()
+        acao: () => salvaLinkDaAudiencia()
     })
     //let linkSalvo = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])
     //let salaAtual = normalizar(document.getElementById('rotapje_triagem_inicial_designa_audiencia_menu_suspenso_juizes-texto').textContent)
@@ -253,44 +229,23 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Cancela audiência designada.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
+            await armazenar({observadorAcoes: null})
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
+            enviar('detalhe', 'cancelarAudiencia', {confirmar: true, observadorAcoes: 'cancelarAudiencia'})
+            await observador('cancelarAudiencia')
         },
         salvar: true
     })
 
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'cancelar', 'checkbox'), 'cancelarAudiencia')
+    
+
     // Container vazio: preenchido/atualizado por renderizarHorariosVagos() com os botões de horário + linha manual.
     criaDiv({ id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'), ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna') })
     let checkDespacharCertificar = false
-    function definirModeloEscolhido(){
-        let divUsuario = document.getElementById('rotapje_triagem_inicial_usuario_div')
-        let marcado = [...divUsuario.querySelectorAll('div')].find(d => d.querySelector('div')?.dataset.marcado == 1) || null
-        let modelo = marcado ? marcado.querySelector('input').value || null : null
-        return modelo
-    }
+    
 
-    async function modeloPorTipoDeAudiencia(opcao = 'despacho', tipo) {
-        let tiposAudienciaDespacho = {
-                'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
-                'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
-                'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_UNA',
-            }
-        let tiposAudienciaIntimacao = {
-            'Inicial por videoconferência': 'SCBAU_TI_NOT_INI',
-            'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_INI',
-            'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_UNA',
-        }
-        if (opcao == 'despacho'){
-            let modelo = tiposAudienciaDespacho?.[tipo] || 'SCBAU_TI_INI_ORD'
-            return modelo
-        }
-        if (opcao == 'intimacao'){
-            let modelo = tiposAudienciaIntimacao?.[tipo] || 'SCBAU_TI_INI_ORD'
-            return modelo
-        }
-
-        //
-    }
+    
     
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho'),
@@ -425,87 +380,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     //   de 'coluna', pois a opção manual também precisa participar do
     //   "Executar" (grupo_designacao).
     // Pode ser chamada de novo (troca de sala) sem duplicar nada, pois sempre limpa antes de recriar.
-    async function renderizarHorariosVagos(idSala) {
-        console.log('%c[Rota PJE]%c idSala' + JSON.stringify(idSala), LOG.info, 'color:inherit')
-        let sala = salas.find(s => s?.id == idSala) || null
-        let horariosVagos = []
-        if(sala) {
-            let requisicaoHorarios = await requisicoesAssistente({requisicao: 'comum', complemento: '/pautasaudiencias/horariosvagos?idSalaFisica=' + idSala})
-            if (requisicaoHorarios.sucesso) horariosVagos = requisicaoHorarios?.dados
-        }
-        let idLista = idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios')
-        let containerLista = document.getElementById(idLista)
-        containerLista.innerHTML = ''
-        if (!horariosVagos?.length) {
-            criaTexto({
-                id: idg(tarefaNome, bloco, 'sem_horario'),
-                texto: sala ? `Não foram encontrados horários vagos para esta sala. Utilize a opção abaixo para designar manualmente a audiência.` : `Não há sala selecionada.`,
-                ancestral: idLista
-            })
-        }
-        let checkBoxPreMarcadoTipoAudiencia = false
-        let i = 0
-        if (horariosVagos?.length) {
-            let horarioInicialPreMarcar = ''
-            for (i; i < horariosVagos.length; i++) {
-                let horario = horariosVagos[i]
-                let horarioInicial = new Date(horario.horarioInicial)
-                let horarioInicialBotao = `${horario.descricaoTipoAudiencia} - ${horarioInicial.toLocaleDateString('pt-BR')} às ${horarioInicial.getHours()}h${String(horarioInicial.getMinutes()).padStart(2, '0')}`
-                let processo = numProc
-                horario.processo = processo
-                horario.nomeDaSala = sala?.nome
-                let linha = await criaBotaoAzulComCheckBox({
-                    id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i),
-                    idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'),
-                    texto: horarioInicialBotao,
-                    ancestral: idLista,
-                    acao: async () => {
-                        console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
-                        await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-                        enviar('pautaAudiencias', 'designarAudienciaAutomaticamente', horario)
-                        //comandar(['triagem_inicial_designa_audiencia'], [{horario}])
-                    },
-                    grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
-                    salvar: true
-                })
-                linha.dataset.horario = JSON.stringify(horario)
-                if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'))?.dataset.marcado == 1) {
-                    console.log('%c[Rota PJE]%c 333 aqui: ' + JSON.stringify(333), LOG.info, 'color:inherit')
-                    checkBoxPreMarcadoTipoAudiencia = true
-                }
-                if (horario.descricaoTipoAudiencia.includes('Inicial')) horarioInicialPreMarcar = i
-            }
-            //if (!checkBoxPreMarcadoTipoAudiencia){
-            //    console.log('%c[Rota PJE]%c 336 aqui: ' + JSON.stringify(336), LOG.info, 'color:inherit')
-            //    let checkBox = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + horarioInicialPreMarcar, 'checkbox'))
-            //    if (checkBox) checkBox.click()
-            //}
-            
-        }
-
-        // Opção "manual" sempre presente, sempre como linha com checkbox do
-        // grupo_designacao — assim ela sempre participa do "Executar",
-        // exista ou não horário vago disponível pra sala escolhida.
-        let linhaManual = await criaBotaoAzulComCheckBox({
-            id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i),
-            idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'),
-            texto: 'Designar audiência manualmente em outra sala/horário',
-            ancestral: idLista,
-            acao: async () => {
-                await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-                enviar('pautaAudiencias', 'designarAudienciaManual', {processo: numProc, nomeDaSala: sala?.nome})
-            },
-            grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
-            salvar: true
-        })
-        linhaManual.dataset.horario = JSON.stringify({tipo: 'manual', processo: numProc, sala: sala?.nome, link: document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia')).value})
-
-        // Sem horário vago, a manual é a única opção — pré-marca ela.
-        //if (!horariosVagos?.length && !checkBoxPreMarcadoTipoAudiencia) {
-        //    let checkBoxManual = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'))
-        //    if (checkBoxManual) checkBoxManual.click()
-        //}
-    }
+    
 
     await renderizarHorariosVagos(salaIdentificada?.id)
 
@@ -598,6 +473,214 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
     }
     
+    
+
+
+
+    console.log('%c[Rota PJE]%c blocos criados', LOG.teste, 'color:inherit')
+    
+    function chkEstaMarcado(idCheckbox) {
+        return document.getElementById(idCheckbox)?.dataset.marcado === '1'
+    }
+
+    function triagemDesignarAudienciaAcoesConjuntas(bloco) {
+        const comandos = []
+        const dados = []
+
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'cancelar', 'checkbox'))) {
+            //enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
+            comandos.push('triagem_inicial_detalhes')
+            dados.push({tipo: 'triagem_inicial_cancelarAudiencia'})
+        }
+        
+        const chkDesignacao = document.querySelector(`[data-grupo="${idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao')}"][data-marcado="1"]`)
+        console.log('%c[Rota PJE]%c chkDesignacao: ' + JSON.stringify(chkDesignacao), LOG.teste, 'color:inherit')
+        if (chkDesignacao) {
+            const horario = JSON.parse(chkDesignacao.closest('[data-horario]').dataset.horario)
+            comandos.push('triagem_inicial_designa_audiencia')
+            dados.push({horario: horario})
+        }
+
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'))) {
+            let modelo = definirModeloEscolhido()
+            comandos.push('triagem_inicial_despachar')
+            dados.push({tipo: 'triagem_inicial_despachar_designacao', modelo})
+        }
+
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'))) {
+            let modelo = definirModeloEscolhido()
+            comandos.push('triagem_inicial_despachar')
+            dados.push({tipo: 'triagem_inicial_despachar_redesignacao', modelo})
+        }
+
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))) {
+            let modelo = definirModeloEscolhido()
+            comandos.push('triagem_inicial_certidao')
+            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc})
+        }
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))) {
+            comandos.push('triagem_inicial_certidao')
+            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc})
+        }
+
+        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))) {
+            comandos.push('triagem_inicial_detalhes')
+            dados.push({tipo: 'triagem_inicial_gig_acompanhamento'})
+        }
+        console.log('%c[Rota PJE]%c quantos comandos: ' + comandos.length, LOG.teste, 'color:inherit')
+        if (comandos.length) comandar(['triagem_inicial_acoes_conjuntas'], [{comandos: comandos, parametros: dados}])
+    }
+    
+
+    
+
+    async function defineCertidao(opcao) {
+        let texto = ''
+        if (opcao == 'novoLink'){
+            let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
+            if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
+            if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
+            let sala = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
+            let armazenamento = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
+            let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
+            texto = 'Certifico o link da audiência, conforme segue:\n' + link
+        }
+        if (opcao == 'designacao'){
+            return {modelo: 'SCBAU_TI_CERT', descricao: 'Certidão de designação de audiência'}
+        }
+        if (opcao == 'novoLink'){
+            return {descricao: 'Certidão - novo link da audiência designada', texto}
+        }
+    }
+
+    function definirModeloEscolhido(){
+        let divUsuario = document.getElementById('rotapje_triagem_inicial_usuario_div')
+        let marcado = [...divUsuario.querySelectorAll('div')].find(d => d.querySelector('div')?.dataset.marcado == 1) || null
+        let modelo = marcado ? marcado.querySelector('input').value || null : null
+        return modelo
+    }
+
+    async function modeloPorTipoDeAudiencia(opcao = 'despacho', tipo) {
+        let tiposAudienciaDespacho = {
+                'Inicial por videoconferência': 'SCBAU_TI_INI_ORD',
+                'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_SUM',
+                'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_INI_UNA',
+            }
+        let tiposAudienciaIntimacao = {
+            'Inicial por videoconferência': 'SCBAU_TI_NOT_INI',
+            'Inicial por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_INI',
+            'Una por videoconferência (rito sumaríssimo)': 'SCBAU_TI_NOT_UNA',
+        }
+        if (opcao == 'despacho'){
+            let modelo = tiposAudienciaDespacho?.[tipo] || 'SCBAU_TI_INI_ORD'
+            return modelo
+        }
+        if (opcao == 'intimacao'){
+            let modelo = tiposAudienciaIntimacao?.[tipo] || 'SCBAU_TI_INI_ORD'
+            return modelo
+        }
+
+        //
+    }
+
+    async function salvaLinkDaAudiencia() {
+        let armazenamento = await obterArmazenamento('rotapje_triagem_inicial_linkDaAudiencia') || {}
+        let links = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia || {} 
+        let inputLinkAudiencia = document.getElementById(idg(tarefaNome, 'designa_audiencia', 'input_link_da_audiencia'))
+        let linkSalvar = inputLinkAudiencia.value
+        let sala = normalizar(document.getElementById('rotapje_triagem_inicial_designa_audiencia_menu_suspenso_juizes-texto').textContent)
+        links[sala] = linkSalvar
+        if (linkSalvar){
+            await armazenar({ rotapje_triagem_inicial_linkDaAudiencia: links })
+        }
+    }
+
+    function setarObservadorNoCheck(idCheck, observador){
+        document.querySelector(idCheck).dataset.observador = observador
+    }
+
+    async function renderizarHorariosVagos(idSala) {
+        console.log('%c[Rota PJE]%c idSala' + JSON.stringify(idSala), LOG.info, 'color:inherit')
+        let sala = salas.find(s => s?.id == idSala) || null
+        let horariosVagos = []
+        if(sala) {
+            let requisicaoHorarios = await requisicoesAssistente({requisicao: 'comum', complemento: '/pautasaudiencias/horariosvagos?idSalaFisica=' + idSala})
+            if (requisicaoHorarios.sucesso) horariosVagos = requisicaoHorarios?.dados
+        }
+        let idLista = idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios')
+        let containerLista = document.getElementById(idLista)
+        containerLista.innerHTML = ''
+        if (!horariosVagos?.length) {
+            criaTexto({
+                id: idg(tarefaNome, bloco, 'sem_horario'),
+                texto: sala ? `Não foram encontrados horários vagos para esta sala. Utilize a opção abaixo para designar manualmente a audiência.` : `Não há sala selecionada.`,
+                ancestral: idLista
+            })
+        }
+        let checkBoxPreMarcadoTipoAudiencia = false
+        let i = 0
+        if (horariosVagos?.length) {
+            let horarioInicialPreMarcar = ''
+            for (i; i < horariosVagos.length; i++) {
+                let horario = horariosVagos[i]
+                let horarioInicial = new Date(horario.horarioInicial)
+                let horarioInicialBotao = `${horario.descricaoTipoAudiencia} - ${horarioInicial.toLocaleDateString('pt-BR')} às ${horarioInicial.getHours()}h${String(horarioInicial.getMinutes()).padStart(2, '0')}`
+                let processo = numProc
+                horario.processo = processo
+                horario.nomeDaSala = sala?.nome
+                let linha = await criaBotaoAzulComCheckBox({
+                    id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i),
+                    idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'),
+                    texto: horarioInicialBotao,
+                    ancestral: idLista,
+                    acao: async () => {
+                        console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
+                        await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
+                        enviar('pautaAudiencias', 'designarAudienciaAutomaticamente', horario)
+                        //comandar(['triagem_inicial_designa_audiencia'], [{horario}])
+                    },
+                    grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
+                    salvar: true
+                })
+                linha.dataset.horario = JSON.stringify(horario)
+                if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'))?.dataset.marcado == 1) {
+                    console.log('%c[Rota PJE]%c 333 aqui: ' + JSON.stringify(333), LOG.info, 'color:inherit')
+                    checkBoxPreMarcadoTipoAudiencia = true
+                }
+                if (horario.descricaoTipoAudiencia.includes('Inicial')) horarioInicialPreMarcar = i
+            }
+            //if (!checkBoxPreMarcadoTipoAudiencia){
+            //    console.log('%c[Rota PJE]%c 336 aqui: ' + JSON.stringify(336), LOG.info, 'color:inherit')
+            //    let checkBox = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + horarioInicialPreMarcar, 'checkbox'))
+            //    if (checkBox) checkBox.click()
+            //}
+            
+        }
+
+        // Opção "manual" sempre presente, sempre como linha com checkbox do
+        // grupo_designacao — assim ela sempre participa do "Executar",
+        // exista ou não horário vago disponível pra sala escolhida.
+        let linhaManual = await criaBotaoAzulComCheckBox({
+            id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i),
+            idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'),
+            texto: 'Designar audiência manualmente em outra sala/horário',
+            ancestral: idLista,
+            acao: async () => {
+                await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
+                enviar('pautaAudiencias', 'designarAudienciaManual', {processo: numProc, nomeDaSala: sala?.nome})
+            },
+            grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
+            salvar: true
+        })
+        linhaManual.dataset.horario = JSON.stringify({tipo: 'manual', processo: numProc, sala: sala?.nome, link: document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia')).value})
+
+        // Sem horário vago, a manual é a única opção — pré-marca ela.
+        //if (!horariosVagos?.length && !checkBoxPreMarcadoTipoAudiencia) {
+        //    let checkBoxManual = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'))
+        //    if (checkBoxManual) checkBoxManual.click()
+        //}
+    }
+
     async function renderizarModelos() {
         let linkSalvo = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])
         let salaAtual = normalizar(document.getElementById('rotapje_triagem_inicial_designa_audiencia_menu_suspenso_juizes-texto').textContent)
@@ -665,91 +748,6 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             document.getElementById(id).addEventListener('click', () => alternaCheckBox(id, ...idChecks))
         }
         
-    }
-
-
-
-    console.log('%c[Rota PJE]%c blocos criados', LOG.teste, 'color:inherit')
-    
-    function chkEstaMarcado(idCheckbox) {
-        return document.getElementById(idCheckbox)?.dataset.marcado === '1'
-    }
-
-    function triagemDesignarAudienciaAcoesConjuntas(bloco) {
-        const comandos = []
-        const dados = []
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'cancelar', 'checkbox'))) {
-            //enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
-            comandos.push('triagem_inicial_detalhes')
-            dados.push({tipo: 'triagem_inicial_cancelarAudiencia'})
-        }
-        
-        const chkDesignacao = document.querySelector(`[data-grupo="${idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao')}"][data-marcado="1"]`)
-        console.log('%c[Rota PJE]%c chkDesignacao: ' + JSON.stringify(chkDesignacao), LOG.teste, 'color:inherit')
-        if (chkDesignacao) {
-            const horario = JSON.parse(chkDesignacao.closest('[data-horario]').dataset.horario)
-            comandos.push('triagem_inicial_designa_audiencia')
-            dados.push({horario: horario})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_despachar')
-            dados.push({tipo: 'triagem_inicial_despachar_designacao', modelo})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_despachar')
-            dados.push({tipo: 'triagem_inicial_despachar_redesignacao', modelo})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc})
-        }
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))) {
-            comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))) {
-            comandos.push('triagem_inicial_detalhes')
-            dados.push({tipo: 'triagem_inicial_gig_acompanhamento'})
-        }
-        console.log('%c[Rota PJE]%c quantos comandos: ' + comandos.length, LOG.teste, 'color:inherit')
-        if (comandos.length) comandar(['triagem_inicial_acoes_conjuntas'], [{comandos: comandos, parametros: dados}])
-    }
-    async function triagem_inicial_salvar_link_da_audiencia() {
-        let armazenamento = await obterArmazenamento('rotapje_triagem_inicial_linkDaAudiencia') || {}
-        let links = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia || {} 
-        let inputLinkAudiencia = document.getElementById(idg(tarefaNome, 'designa_audiencia', 'input_link_da_audiencia'))
-        let linkSalvar = inputLinkAudiencia.value
-        let sala = normalizar(document.getElementById('rotapje_triagem_inicial_designa_audiencia_menu_suspenso_juizes-texto').textContent)
-        links[sala] = linkSalvar
-        if (linkSalvar){
-            await armazenar({ rotapje_triagem_inicial_linkDaAudiencia: links })
-        }
-    }
-    async function defineCertidao(opcao) {
-        let texto = ''
-        if (opcao == 'novoLink'){
-            let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
-            if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
-            if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
-            let sala = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
-            let armazenamento = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
-            let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
-            texto = 'Certifico o link da audiência, conforme segue:\n' + link
-        }
-        if (opcao == 'designacao'){
-            return {modelo: 'SCBAU_TI_CERT', descricao: 'Certidão de designação de audiência'}
-        }
-        if (opcao == 'novoLink'){
-            return {descricao: 'Certidão - novo link da audiência designada', texto}
-        }
     }
 
     async function verificaSeTemAudienciaMarcada(id) {

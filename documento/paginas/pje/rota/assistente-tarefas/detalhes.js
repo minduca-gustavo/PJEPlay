@@ -44,7 +44,7 @@ async function janelaDetalhesObedecer(dados){
     }
 }
 
-async function cancelarAudienciaDesignada(confirmar = false){
+async function cancelarAudienciaDesignada(confirmar = false, observadorAcoes = null){
     await aguardarElemento('pje-resumo-processo .mat-card')
     let botao = document.querySelector('pje-link-cancelamento-pauta-audiencia a') || null
     if (!botao){
@@ -66,7 +66,7 @@ async function cancelarAudienciaDesignada(confirmar = false){
         clicar([...document.querySelectorAll('mat-dialog-container button')].find(d=> d.textContent.includes('OK')))
         await suspender(500)
     }
-    await armazenar({observadorAcoes: 'cancelarAudiencia'})
+    if (observadorAcoes) await armazenar({observadorAcoes})
 }
 
 
