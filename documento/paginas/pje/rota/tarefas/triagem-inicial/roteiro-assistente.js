@@ -250,6 +250,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Despachar designando.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
+            await armazenar({observadorAcoes: null})
             let temAudiencia = await verificaSeTemAudienciaMarcada(idProc)
             if (!temAudiencia){
                 erroNaTelaDetalhes('Não há audiências marcadas.', 4)
@@ -278,21 +279,25 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Despachar REDESIGNAÇÃO - MODELO SIMPLES DE REDESIGNAÇÃO.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
+            await armazenar({observadorAcoes: null})
             let temAudiencia = await verificaSeTemAudienciaMarcada(idProc)
             if (!temAudiencia){
                 erroNaTelaDetalhes('Não há audiências marcadas.', 4)
                 return
             }
             enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
-                destino: 'Despacho', opcoes: {
+                destino: 'Despacho', 
+                opcoes: {
                     'Elaborar despacho':{modelo: 'SCBAU_TI_REDESIGNA', descricao: 'Despacho - Redesignação de audiência'}
-                }
+                },
+                observadorAcoes: 'movimentar'
             }})
             //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_redesignacao', modelo}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'), 'movimentar')
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'),
@@ -315,7 +320,9 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             await observador('intimar')
             await armazenar({observadorAcoes: null})
             enviar('tarefa', 'movimentar', {idProc, parametro:{
-                destino: 'Aguardando audiência', opcoes: ''
+                destino: 'Aguardando audiência', 
+                opcoes: '',
+                observadorAcoes: 'movimentar'
             }})
             //alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
@@ -323,6 +330,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'), 'movimentar')
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'),
@@ -333,17 +341,18 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             if (!certidao) {
                 return
             }
+            await armazenar({observadorAcoes: null})
             let inputLink = document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia'))
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
-            enviar('anexar_documentos', 'certificarAudiencia', {idProc, tipo: 'novoLinkEIntimar'})
-
+            enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
+            
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'), 'certificar')
     
     await criaBotaoAzulComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig'),
@@ -366,6 +375,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         },
         salvar: true
     })
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'), 'gig')
     
     
     //let checkBoxGig = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))
