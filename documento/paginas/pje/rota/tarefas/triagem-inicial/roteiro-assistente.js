@@ -187,7 +187,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Salvar link',
         textoEmCima: 'Digite abaixo o link da audiência para preenchimento automático no momento da designação e despacho. O link agora é salvo relacionado ao JUIZ, portanto, vários links podem ser salvos, basta alterar o juiz no menu acima.',
         ancestral: idg(tarefaNome, bloco),
-        acao: () => salvaLinkDaAudiencia()
+        acao: () => salvaLinkDaAudiencia(idg(tarefaNome, bloco, 'salvar_link_da_audiencia'))
     })
     //let linkSalvo = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])
     //let salaAtual = normalizar(document.getElementById('rotapje_triagem_inicial_designa_audiencia_menu_suspenso_juizes-texto').textContent)
@@ -329,6 +329,10 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         texto: 'Certificar novo link e intimar.',
         ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna'),
         acao: async () => {
+            let certidao = await defineCertidao('novoLink')
+            if (!certidao) {
+                return
+            }
             let inputLink = document.getElementById(idg(tarefaNome, bloco, 'input_link_da_audiencia'))
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
@@ -537,7 +541,8 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
             let sala = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
             let armazenamento = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
-            let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || ''
+            let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || null
+            if (!link) {erroNaTelaDetalhes('Não há link para certificar. Verifique se foi salvo.', 4); return}
             texto = 'Certifico o link da audiência, conforme segue:\n' + link
         }
         if (opcao == 'designacao'){
@@ -578,7 +583,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         //
     }
 
-    async function salvaLinkDaAudiencia() {
+    async function salvaLinkDaAudiencia(idBotao) {
         let armazenamento = await obterArmazenamento('rotapje_triagem_inicial_linkDaAudiencia') || {}
         let links = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia || {} 
         let inputLinkAudiencia = document.getElementById(idg(tarefaNome, 'designa_audiencia', 'input_link_da_audiencia'))
@@ -587,6 +592,20 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         links[sala] = linkSalvar
         if (linkSalvar){
             await armazenar({ rotapje_triagem_inicial_linkDaAudiencia: links })
+            let botao = document.getElementById(idBotao)
+            botao.textContent = 'Link Salvo ☑️'
+            trocarCorDoBotao(botao, 'verde')
+            await suspender(2000)
+            botao.textContent = 'Salvar link'
+            trocarCorDoBotao(botao, 'azul')
+        } else {
+            await armazenar({ rotapje_triagem_inicial_linkDaAudiencia: links })
+            let botao = document.getElementById(idBotao)
+            botao.textContent = 'Link Removido ❌'
+            trocarCorDoBotao(botao, 'vermelho')
+            await suspender(2000)
+            botao.textContent = 'Salvar link'
+            trocarCorDoBotao(botao, 'azul')
         }
     }
 

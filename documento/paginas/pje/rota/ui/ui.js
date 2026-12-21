@@ -1607,7 +1607,19 @@ function criaBotaoProximoEEncerrar({ id, ancestral }) {
     return linha
 }
 
-function trocarCorDoBotao(botao, cor, hover){
+function trocarCorDoBotao(botao, cor, hover = null){
+    if (cor == 'verde'){
+        cor = '#51a851'
+        hover = '#81d55a'
+    }
+    if (cor == 'vermelho'){
+        cor = '#c1121f'
+        hover = '#780000'
+    }
+    if (cor == 'azul'){
+        cor = UI_CORES.azul
+        hover = UI_CORES.azulHover
+    }
     botao.style.background = cor
     _ui_hoverBotao(botao, cor, hover)
 }
