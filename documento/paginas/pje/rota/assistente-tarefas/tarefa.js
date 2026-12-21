@@ -1,9 +1,8 @@
 async function tarefaAcoes(acao, parametros) {
     if (acao == 'movimentar'){
-        let {destino, opcoes} = parametros.parametro
+        let {destino, opcoes, observadorAcoes} = parametros.parametro
         await movimentar(destino, opcoes)
-        if (parametros?.observadorAcoes){
-            let {observadorAcoes} = parametros
+        if (observadorAcoes){
             await armazenar({observadorAcoes})
         }
     }

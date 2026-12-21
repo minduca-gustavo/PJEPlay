@@ -242,9 +242,6 @@ ${formatarPartes(dadosTriagem?.partes)}`,
 
     // Container vazio: preenchido/atualizado por renderizarHorariosVagos() com os botões de horário + linha manual.
     criaDiv({ id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'), ancestral: idg(tarefaNome, bloco, 'acoes_conjuntas', 'coluna') })
-    let checkDespacharCertificar = false
-    
-
     
     
     await criaBotaoLaranjaComCheckBox({
@@ -262,16 +259,19 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             console.log('%c[Rota PJE]%c modelo' + JSON.stringify(modelo), LOG.aviso, 'color:inherit')
             enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
-                destino: 'Despacho', opcoes: {
+                destino: 'Despacho', 
+                opcoes: {
                     'Elaborar despacho':{modelo, descricao: 'Despacho - Designação de audiência'}
-                }
+                },
+                observadorAcoes: 'movimentar'
             }})
             //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_designacao', modelo}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-    if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'))?.dataset.marcado == 1) checkDespacharCertificar = true
+
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'), 'movimentar')
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'),
@@ -293,7 +293,6 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-    if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'))?.dataset.marcado == 1) checkDespacharCertificar = true
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'),
@@ -324,7 +323,6 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-    if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))?.dataset.marcado == 1) checkDespacharCertificar = true
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'),
@@ -341,11 +339,8 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-    if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))?.dataset.marcado == 1) checkDespacharCertificar = true
 
-    //let checkBoxDespacho = document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'))
-    //if (checkBoxDespacho && !checkDespacharCertificar) checkBoxDespacho.click()
-
+    
     await criaBotaoAzulComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'),
@@ -596,7 +591,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     }
 
     function setarObservadorNoCheck(idCheck, observador){
-        document.querySelector(idCheck).dataset.observador = observador
+        document.getElementById(idCheck).dataset.observador = observador
     }
 
     async function renderizarHorariosVagos(idSala) {
