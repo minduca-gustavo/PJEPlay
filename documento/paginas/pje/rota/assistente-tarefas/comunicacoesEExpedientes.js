@@ -1,6 +1,4 @@
 async function intimarAcoes(acao, parametros){
-    console.log('%c[Rota PJE]%c acao' + JSON.stringify(acao), LOG.info, 'color:inherit')
-    console.log('%c[Rota PJE]%c parametros' + JSON.stringify(parametros), LOG.info, 'color:inherit')
     if (acao == 'intimar'){
         intimar(parametros)
     }
