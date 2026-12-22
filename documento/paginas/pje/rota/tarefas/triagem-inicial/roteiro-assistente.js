@@ -259,12 +259,14 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             let modelo = definirModeloEscolhido() || await modeloPorTipoDeAudiencia('despacho', temAudiencia?.tipo?.descricao) 
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             console.log('%c[Rota PJE]%c modelo' + JSON.stringify(modelo), LOG.aviso, 'color:inherit')
-            enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
+            enviar('tarefa', 'despachar', {idProc, numProc, parametro: {
                 destino: 'Despacho', 
                 opcoes: {
                     'Elaborar despacho':{modelo, descricao: 'Despacho - Designação de audiência'}
                 },
-                observadorAcoes: 'movimentar'
+                observadorAcoes: 'despachar',
+                assinar: true,
+                fechar: true
             }})
             //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_designacao', modelo}])
         },
@@ -285,12 +287,14 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 erroNaTelaDetalhes('Não há audiências marcadas.', 4)
                 return
             }
-            enviar('tarefa', 'movimentar', {idProc, numProc, parametro: {
+            enviar('tarefa', 'despachar', {idProc, numProc, parametro: {
                 destino: 'Despacho', 
                 opcoes: {
                     'Elaborar despacho':{modelo: 'SCBAU_TI_REDESIGNA', descricao: 'Despacho - Redesignação de audiência'}
                 },
-                observadorAcoes: 'movimentar'
+                observadorAcoes: 'despachar',
+                assinar: true,
+                fechar: true
             }})
             //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_redesignacao', modelo}])
         },
@@ -322,8 +326,10 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             enviar('tarefa', 'movimentar', {idProc, parametro:{
                 destino: 'Aguardando audiência', 
                 opcoes: '',
-                observadorAcoes: 'movimentar'
+                observadorAcoes: 'movimentar',
+                fechar: true
             }})
+            await observador('movimentar')
             //alert('Observador chegou')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_designacao', modelo, idProc}])
         },
@@ -346,7 +352,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             let link = inputLink?.value
             await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
             enviar('anexar_documentos', 'certificar', {idProc, assinar: true, observadorAcoes: 'certificar', ...certidao})
-            
+            await observador('certificar')
             //comandar(['triagem_inicial_certidao'], [{tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
@@ -659,13 +665,16 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                     ancestral: idLista,
                     acao: async () => {
                         console.log('%c[Rota PJE]%c 387' + JSON.stringify(387), 'background:#ffb730;color:black', 'color:inherit', horario)
+                        await armazenar({observadorAcoes: null})
                         await removerArmazenamento('rota_acoes_conjuntas_triagem_inicial_em_andamento')
                         enviar('pautaAudiencias', 'designarAudienciaAutomaticamente', horario)
+                        await observador('designarAudienciaAutomaticamente')
                         //comandar(['triagem_inicial_designa_audiencia'], [{horario}])
                     },
                     grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao'),
                     salvar: true
                 })
+                setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'), 'designarAudienciaAutomaticamente')
                 linha.dataset.horario = JSON.stringify(horario)
                 if (document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'horario' + i, 'checkbox'))?.dataset.marcado == 1) {
                     console.log('%c[Rota PJE]%c 333 aqui: ' + JSON.stringify(333), LOG.info, 'color:inherit')

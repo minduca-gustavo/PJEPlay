@@ -1,13 +1,40 @@
 async function tarefaAcoes(acao, parametros) {
     if (acao == 'movimentar'){
-        let {destino, opcoes, observadorAcoes} = parametros.parametro
+        let {destino, opcoes, observadorAcoes, fechar} = parametros.parametro
         await movimentar(destino, opcoes)
         if (observadorAcoes){
             await armazenar({observadorAcoes})
         }
+        if (fechar){
+            fecharEstaAba()
+        }
     }
     if (acao == 'devolverParaVaraDeOrigem'){
         await devolverParaVaraDeOrigem()
+    }
+    if (acao == 'despachar'){
+        await despachar(parametros.parametro)
+    }
+
+    async function despachar({destino, opcoes, observadorAcoes, assinar = false, fechar = false}) {
+        await movimentar(destino, opcoes)
+        await suspender()
+        if (assinar) {
+            while(document.querySelector('button[aria-label^="Enviar para assinatura"]').disabled){
+                await suspender()
+            }
+            clicar('button[aria-label^="Enviar para assinatura"]')
+            while(!normalizar(document.querySelector('.titulo-tarefa').textContent).includes('assinar')){
+                await suspender()
+            }
+            await suspender()
+        }
+        if (observadorAcoes){
+            await armazenar({observadorAcoes})
+        }
+        if (fechar){
+            fecharEstaAba()
+        }
     }
     
     async function devolverParaVaraDeOrigem() {

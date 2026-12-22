@@ -523,10 +523,11 @@ async function enviar(janela, acao, parametros){
 
 async function observador(chave) {
 	let retorno = await new Promise(resolver => {
-        NAVEGADOR.storage.onChanged.addListener(function ouvirDados(mudancas) {
+        NAVEGADOR.storage.onChanged.addListener(async function ouvirDados(mudancas) {
             if (mudancas['observadorAcoes']?.newValue == chave) {
                 NAVEGADOR.storage.onChanged.removeListener(ouvirDados)
-                resolver()
+                await removerArmazenamento('observadorAcoes')
+				resolver()
             }
         })
     })
