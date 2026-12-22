@@ -268,13 +268,14 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 assinar: true,
                 fechar: true
             }})
+            await observador('despachar')
             //comandar(['triagem_inicial_despachar'], [{tipo: 'triagem_inicial_despachar_designacao', modelo}])
         },
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
 
-    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'), 'movimentar')
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'), 'despachar')
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'),
@@ -301,7 +302,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         grupo: idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_despacho_ou_certidao'),
         salvar: true
     })
-    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'), 'movimentar')
+    setarObservadorNoCheck(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'), 'despachar')
     await criaBotaoLaranjaComCheckBox({
         id: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao'),
         idCheckbox: idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'),
@@ -375,7 +376,8 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 dias: 10,
                 responsavel: rotapje_usuario?.nome,
                 observacao: 'Triagem Inicial - em ' + new Date().toLocaleDateString(),
-                salvar: true
+                salvar: true,
+                observadorAcoes: 'gig'
             }
             enviar('detalhe', 'inserirGig', gig)//comandar(['triagem_inicial_detalhes'], [{tipo: 'triagem_inicial_gig_acompanhamento'}])
         },
@@ -498,52 +500,20 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         return document.getElementById(idCheckbox)?.dataset.marcado === '1'
     }
 
-    function triagemDesignarAudienciaAcoesConjuntas(bloco) {
-        const comandos = []
-        const dados = []
+    async function triagemDesignarAudienciaAcoesConjuntas() {
 
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'cancelar', 'checkbox'))) {
-            //enviar('detalhe', 'cancelarAudiencia', {confirmar: true})
-            comandos.push('triagem_inicial_detalhes')
-            dados.push({tipo: 'triagem_inicial_cancelarAudiencia'})
+        let bloco = document.getElementById('rotapje_triagem_inicial_designa_audiencia_acoes_conjuntas_coluna')
+        let divsComBotao = [...bloco.querySelectorAll('div')].filter(d=> d.querySelector('button'))
+        let divsComCheckMarcado = divsComBotao.filter(d=> d.querySelector('div').dataset.marcado == 1)
+        for (let div of divsComCheckMarcado){
+            let observadorCheck = div.querySelector('div').dataset.observador || null
+            console.log('%c[Rota PJE]%c observador' + JSON.stringify(observador), 'background:#ffb730;color:black', 'color:inherit')
+            //continue
+            if (!observadorCheck) continue
+            div.querySelector('button').click()
+            await observador(observadorCheck)
         }
         
-        const chkDesignacao = document.querySelector(`[data-grupo="${idg(tarefaNome, bloco, 'acoes_conjuntas', 'grupo_designacao')}"][data-marcado="1"]`)
-        console.log('%c[Rota PJE]%c chkDesignacao: ' + JSON.stringify(chkDesignacao), LOG.teste, 'color:inherit')
-        if (chkDesignacao) {
-            const horario = JSON.parse(chkDesignacao.closest('[data-horario]').dataset.horario)
-            comandos.push('triagem_inicial_designa_audiencia')
-            dados.push({horario: horario})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_despachar')
-            dados.push({tipo: 'triagem_inicial_despachar_designacao', modelo})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'despacho', 'redesigna', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_despachar')
-            dados.push({tipo: 'triagem_inicial_despachar_redesignacao', modelo})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certidao', 'checkbox'))) {
-            let modelo = definirModeloEscolhido()
-            comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_designacao', modelo, idProc})
-        }
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'certificar_link_e_intimar', 'checkbox'))) {
-            comandos.push('triagem_inicial_certidao')
-            dados.push({tipo: 'triagem_inicial_certificar_novo_link_e_intimar', link: link, idProc})
-        }
-
-        if (chkEstaMarcado(idg(tarefaNome, bloco, 'acoes_conjuntas', 'gig', 'checkbox'))) {
-            comandos.push('triagem_inicial_detalhes')
-            dados.push({tipo: 'triagem_inicial_gig_acompanhamento'})
-        }
-        console.log('%c[Rota PJE]%c quantos comandos: ' + comandos.length, LOG.teste, 'color:inherit')
-        if (comandos.length) comandar(['triagem_inicial_acoes_conjuntas'], [{comandos: comandos, parametros: dados}])
     }
     
 
@@ -555,11 +525,13 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/audiencias?status=M'})
             if (!busca.sucesso) {erroNaTelaDetalhes('Ocorreu um erro. Verifique se está conectado ao PJE.'); return}
             if (!busca?.dados?.length) {erroNaTelaDetalhes('Não há audiências marcadas'); return}
-            let sala = busca?.dados?.[0]?.audienciasMarcadas?.salaFisica?.nome || ''
+            let sala = busca?.dados?.[0]?.salaFisica?.nome || ''
+            console.log('%c[Rota PJE]%c sala' + JSON.stringify(sala), 'background:#ffb730;color:black', 'color:inherit')
             let armazenamento = await obterArmazenamento(['rotapje_triagem_inicial_linkDaAudiencia'])    
+            console.log('%c[Rota PJE]%c armazenamento' + JSON.stringify(armazenamento), 'background:#ffb730;color:black', 'color:inherit')
             let link = armazenamento?.rotapje_triagem_inicial_linkDaAudiencia?.[normalizar(sala)] || null
             if (!link) {erroNaTelaDetalhes('Não há link para certificar. Verifique se foi salvo.', 4); return}
-            texto = 'Certifico o link da audiência, conforme segue:\n' + link
+            texto = '<p>Certifico o link da audiência, conforme segue:</p><p>' + link + '</p>'
         }
         if (opcao == 'designacao'){
             return {modelo: 'SCBAU_TI_CERT', descricao: 'Certidão de designação de audiência'}

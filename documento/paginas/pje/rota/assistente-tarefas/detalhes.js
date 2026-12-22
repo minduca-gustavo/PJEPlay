@@ -19,10 +19,12 @@ let teste =
 browser.storage.local.set(teste)
 */
 async function janelaDetalhesObedecer(dados){
-    let {acao, parametros} = dados
+    let {acao, parametros, observadorAcoes} = dados
     if (acao == 'clicarEmDocumento'){
         // parametros necessários: {id, idUnicoDocumento, idDocumentoPai, soAnexo} o soAnexo precisa ir pra dentro dos dados do documento, se mandar o documento inteiro
         await clicarEmDocumento(parametros)
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
     }
     if (acao == 'inserirGig'){
         let mostrarOuEsconder = await aguardarElemento('.botao-esconder-gigs')
@@ -32,9 +34,13 @@ async function janelaDetalhesObedecer(dados){
         }
         // ({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false})
         inserirGigsNaTelaDeDetalhesDoProcesso(parametros)
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
     }
     if (acao == 'cancelarAudiencia'){
         cancelarAudienciaDesignada(parametros?.confirmar)
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
     }
     if (acao == 'atualizarPagina'){
         window.location.reload()
