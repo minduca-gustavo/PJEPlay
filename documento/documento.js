@@ -114,6 +114,8 @@ async function novoAssistenteAoAbrir(){
 	// JANELA DETALHES - deixa os dadosProntos e chama as funcoes iniciais
 	if (novo?.rotapje_janela == 'detalhe'){
 		janelaDetalhesTarefas(novo?.rotapje_tarefaAtiva)
+	} else if (novo?.rotapje_tarefaExecutar == 'devolverParaVaraDeOrigem'){
+		await executarTarefa({janela: 'tarefa', acao: 'devolverParaVaraDeOrigem', parametros: ''})
 	} else {
 		let armazenamento = await obterArmazenamento('rotapje_tarefaExecutar')
 		let {janela, acao, parametros} = armazenamento?.rotapje_tarefaExecutar
