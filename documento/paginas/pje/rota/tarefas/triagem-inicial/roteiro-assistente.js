@@ -486,10 +486,10 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     let loteArmazenamento = await obterArmazenamento(loteChave) || false
     let loteTramitar = loteArmazenamento[loteChave] || false
     if (loteTramitar) {
-        document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
-        /*
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'botao')).textContent = 'Parar Tramitação em Lote'
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'tip') + '-tip').textContent = 'Cancelará a tramitação em lote, mas o processo atual irá até o fim.'
+        document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
+        /*
         NAVEGADOR.storage.onChanged.addListener(function ouvirTramitarEmLote(mudancas) {
             if (mudancas['rotapje_tramitarEmLoteClicarProximo']?.newValue === true) {
                 console.log('%c[Rota PJE]%c 424' + JSON.stringify(424), LOG.aviso, 'color:inherit')
@@ -517,7 +517,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
         let divsComCheckMarcado = divsComBotao.filter(d=> d.querySelector('div').dataset.marcado == 1)
         for (let div of divsComCheckMarcado){
             let observadorCheck = div.querySelector('div').dataset.observador || null
-            console.log('%c[Rota PJE]%c observador' + JSON.stringify(observador), 'background:#ffb730;color:black', 'color:inherit')
+            console.log('%c[Rota PJE]%c observador' + JSON.stringify(observadorCheck), 'background:#ffb730;color:black', 'color:inherit')
             //continue
             if (!observadorCheck) continue
             div.querySelector('button').click()
@@ -531,7 +531,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 document.getElementById('rotapje_triagem_inicial_tramitaEmLote_botao').click()
                 return
             }
-            document.getElementById('rota-btn-nav-proximo').click()
+            document.getElementById('proximo').click()
             return
         }
     }

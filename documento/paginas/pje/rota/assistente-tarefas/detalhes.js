@@ -21,6 +21,8 @@ browser.storage.local.set(teste)
 async function janelaDetalhesObedecer(dados){
     let {acao, parametros} = dados
     let observadorAcoes = parametros?.observadorAcoes || null
+    console.log('%c[Rota PJE]%c dados' + JSON.stringify(dados), LOG.info, 'color:inherit', dados)
+    console.log('%c[Rota PJE]%c parametros' + JSON.stringify(parametros), LOG.info, 'color:inherit', parametros)
     if (acao == 'clicarEmDocumento'){
         // parametros necessários: {id, idUnicoDocumento, idDocumentoPai, soAnexo} o soAnexo precisa ir pra dentro dos dados do documento, se mandar o documento inteiro
         await clicarEmDocumento(parametros)
@@ -34,7 +36,7 @@ async function janelaDetalhesObedecer(dados){
             clicar('.botao-esconder-gigs')
         }
         // ({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false})
-        inserirGigsNaTelaDeDetalhesDoProcesso(parametros)
+        await inserirGigsNaTelaDeDetalhesDoProcesso(parametros)
         await suspender()
         if (observadorAcoes) await armazenar({observadorAcoes})
     }
@@ -56,6 +58,7 @@ async function cancelarAudienciaDesignada(confirmar = false, observadorAcoes = n
     let botao = document.querySelector('pje-link-cancelamento-pauta-audiencia a') || null
     if (!botao){
         rota_avisoObrigatorio('Não há audiência designada.', 2)
+        if (observadorAcoes) await armazenar({observadorAcoes})
         return
     }
     await suspender(500)
