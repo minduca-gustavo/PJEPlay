@@ -506,10 +506,10 @@ function comandar(acoes, parametros){
  */
 
 async function enviar(janela, acao, parametros){
-	let {idProc, numProc} = parametros
 	if (janela == 'detalhe'){
 		await armazenar({rotapje_tarefaExecutar: {janela: 'detalhe', acao, parametros}})
 	} else {
+		let {idProc, numProc} = parametros
 		let {altura, largura, horizontal, vertical} = calcularDimensoesDaJanela('esquerdaAssistida')
 		let urlDefinida = await definirURLDoSlot(janela, {idProc, numProc})
 		let armazenamento = await obterArmazenamento(['rotapje_execucaoAtual'])

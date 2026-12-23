@@ -1,4 +1,10 @@
 async function tarefaAcoes(acao, parametros) {
+    if (acao == 'despachar'){
+        await despachar(parametros.parametro)
+    }
+    if (acao == 'devolverParaVaraDeOrigem'){
+        await devolverParaVaraDeOrigem(parametros)
+    }
     if (acao == 'movimentar'){
         let {destino, opcoes, observadorAcoes, fechar} = parametros.parametro
         await movimentar(destino, opcoes)
@@ -9,11 +15,8 @@ async function tarefaAcoes(acao, parametros) {
             fecharEstaAba()
         }
     }
-    if (acao == 'devolverParaVaraDeOrigem'){
-        await devolverParaVaraDeOrigem(parametros)
-    }
-    if (acao == 'despachar'){
-        await despachar(parametros.parametro)
+    if (acao == 'remeterSegundoGrau'){
+        await remeterSegundoGrau(parametros.parametro)
     }
 
     async function despachar({destino, opcoes, observadorAcoes, assinar = false, fechar = false}) {
@@ -41,10 +44,14 @@ async function tarefaAcoes(acao, parametros) {
         await aguardarElemento('meta[id="rotapje-processo"]')
         let processo = interceptador_lerProcesso()
         if (processo?.orgaoJulgador?.descricao.includes('Vara do Trabalho')) {
-            await rota_avisoObrigatorio('Fechando.', 2)
             await armazenar({observadorAcoes: 'devolverParaVaraDeOrigem'})
+            await rota_avisoObrigatorio('Fechando.', 2)
             fecharEstaAba()
         }
         await movimentar('Devolver processo para vara de origem')
+    }
+
+    async function remeterSegundoGrau(parametro) {
+        alert(JSON.stringify(parametro))
     }
 }

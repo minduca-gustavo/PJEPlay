@@ -377,7 +377,7 @@ ${formatarPartes(dados?.partes)}`,
             await armazenar({observadorAcoes: null})
             await enviar('tarefa', 'devolverParaVaraDeOrigem', {idProc, numProc, parametro: '', observadorAcoes: 'devolverParaVaraDeOrigem'})//comandar(['con2_prazo_vencido_devolverRemeter'], ['devolver'])
             await observador('devolverParaVaraDeOrigem')
-            await enviar('detalhe', 'atualizarPagina')
+            await enviar('detalhe', 'atualizarPagina', '')
         }
     })
     botaoDevolver.style.width = '100%'
@@ -393,7 +393,14 @@ ${formatarPartes(dados?.partes)}`,
         id: idg(tarefaNome, 'remeter'),
         texto: 'Remeter para a instância superior',
         ancestral: 'rota_corpo',
-        acao: () => comandar(['con2_prazo_vencido_devolverRemeter'], ['remeter'])
+        acao: async () => {
+            await armazenar({observadorAcoes: null})
+            await enviar('detalhe', 'apreciarTodasAsPeticoes', {observadorAcoes: 'apreciarTodasAsPeticoes'})
+            await observador('apreciarTodasAsPeticoes')
+            await armazenar({observadorAcoes: null})
+            await enviar('tarefa', 'remeterSegundoGrau', {idProc, numProc, parametro: {processados, observadorAcoes: 'remeterSegundoGrau'}})//comandar(['con2_prazo_vencido_devolverRemeter'], ['remeter'])
+            await observador('remeterSegundoGrau')
+        }
     })
     botaoRemeter.style.width = '100%'
     botaoRemeter.style.marginBottom = '4px'

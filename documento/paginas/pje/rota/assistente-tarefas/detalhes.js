@@ -18,9 +18,22 @@ async function janelaDetalhesObedecer(dados){
     let observadorAcoes = parametros?.observadorAcoes || null
     console.log('%c[Rota PJE]%c dados' + JSON.stringify(dados), LOG.info, 'color:inherit', dados)
     console.log('%c[Rota PJE]%c parametros' + JSON.stringify(parametros), LOG.info, 'color:inherit', parametros)
+    if (acao == 'apreciarTodasAsPeticoes'){
+        await apreciarTodasAsPeticoes()
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
+    }
+    if (acao == 'atualizarPagina'){
+        window.location.reload()
+    }
     if (acao == 'clicarEmDocumento'){
         // parametros necessários: {id, idUnicoDocumento, idDocumentoPai, soAnexo} o soAnexo precisa ir pra dentro dos dados do documento, se mandar o documento inteiro
         await clicarEmDocumento(parametros)
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
+    }
+    if (acao == 'cancelarAudiencia'){
+        cancelarAudienciaDesignada(parametros?.confirmar)
         await suspender()
         if (observadorAcoes) await armazenar({observadorAcoes})
     }
@@ -35,14 +48,8 @@ async function janelaDetalhesObedecer(dados){
         await suspender()
         if (observadorAcoes) await armazenar({observadorAcoes})
     }
-    if (acao == 'cancelarAudiencia'){
-        cancelarAudienciaDesignada(parametros?.confirmar)
-        await suspender()
-        if (observadorAcoes) await armazenar({observadorAcoes})
-    }
-    if (acao == 'atualizarPagina'){
-        window.location.reload()
-    }
+    
+    
     if (acao == 'mensagemDeErro'){
         rota_avisoObrigatorio(parametros?.mensagem, parametros?.tempo)
     }
