@@ -28,6 +28,15 @@ async function triagem_assistente_iniciar() {
     let execucaoAtual = dados?.rotapje_execucaoAtual
     removerArmazenamento('rota_dadosTriagemInicial')
     let dadosTriagem = dados?.rota_dadosTriagemInicial
+    if (dadosTriagem == 'Processo não está na CON1'){
+        criaTitulo({
+            id: 'tituloErro',
+            ancestral: 'rota_corpo',
+            texto: dadosTriagem + '. Este assistente funciona apenas para processos na CON1.'
+        })
+        return
+    }
+    let timeline = dadosTriagem?.timeline || []
     let idProc = dadosTriagem?.processo?.id
     let numProc = dadosTriagem?.processo?.numero
     let orgaoJulgador = dadosTriagem?.processo?.orgaoJulgador?.id
@@ -35,7 +44,7 @@ async function triagem_assistente_iniciar() {
     let requisicaoSalas = await requisicoesAssistente({requisicao: 'comum', complemento: '/salasaudiencias?idOrgaoJulgador=' + orgaoJulgador})
     let salas = requisicaoSalas.sucesso ? requisicaoSalas?.dados : []
     let salaIdentificada = juizSimetriaPeloGig ? salas.find(s=> normalizar(s.nome).includes(normalizar(juizSimetriaPeloGig))) : null
-    console.log('%c[Rota PJE]%c salaIdentificada' + JSON.stringify(salaIdentificada), LOG.info, 'color:inherit', salaIdentificada)
+    console.log('%c[Rota PJE]%c dadosTriagem' + JSON.stringify(dadosTriagem), LOG.info, 'color:inherit', dadosTriagem)
     // ── Bloco: inicial ────────────────────────────────────────
     let bloco = 'inicial'
 
@@ -470,11 +479,15 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     })
     
     await renderizarModelos()
+
+    await clicarNaPeticaoInicialEAnexos(timeline)
     
     let loteChave = idg('triagem_inicial', 'tramitaEmLote')
     let loteArmazenamento = await obterArmazenamento(loteChave) || false
     let loteTramitar = loteArmazenamento[loteChave] || false
     if (loteTramitar) {
+        document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
+        /*
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'botao')).textContent = 'Parar Tramitação em Lote'
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'tip') + '-tip').textContent = 'Cancelará a tramitação em lote, mas o processo atual irá até o fim.'
         NAVEGADOR.storage.onChanged.addListener(function ouvirTramitarEmLote(mudancas) {
@@ -487,7 +500,8 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 tramitaEmLote(true)
             }
         })
-        document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
+        */
+        
     }
     
     
@@ -496,10 +510,6 @@ ${formatarPartes(dadosTriagem?.partes)}`,
 
     console.log('%c[Rota PJE]%c blocos criados', LOG.teste, 'color:inherit')
     
-    function chkEstaMarcado(idCheckbox) {
-        return document.getElementById(idCheckbox)?.dataset.marcado === '1'
-    }
-
     async function triagemDesignarAudienciaAcoesConjuntas() {
 
         let bloco = document.getElementById('rotapje_triagem_inicial_designa_audiencia_acoes_conjuntas_coluna')
@@ -512,12 +522,34 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             if (!observadorCheck) continue
             div.querySelector('button').click()
             await observador(observadorCheck)
+            await suspender()
         }
-        
+        if (loteTramitar) {
+            let texto = document.querySelector('#nav-posicao.assistente-posicao').textContent
+            let numeros = texto.split('/').map(d => Number(d.trim()))
+            if (numeros[0] == numeros[1]) {
+                document.getElementById('rotapje_triagem_inicial_tramitaEmLote_botao').click()
+                return
+            }
+            document.getElementById('rota-btn-nav-proximo').click()
+            return
+        }
     }
     
 
-    
+    async function clicarNaPeticaoInicialEAnexos(timeline) {
+        let peticaoInicial = timeline.find(d=> normalizar(d.titulo).includes('peticao inicial'))
+        if (!peticaoInicial) return
+        peticaoInicial.observadorAcoes = 'clicarPeticaoInicial'
+        await armazenar({observadorAcoes: null})
+        enviar('detalhe', 'clicarEmDocumento', peticaoInicial)
+        await observador('clicarPeticaoInicial')
+        if (!peticaoInicial.anexos) return
+        await armazenar({observadorAcoes: null})
+        peticaoInicial.soAnexo = true
+        enviar('detalhe', 'clicarEmDocumento', peticaoInicial)
+        await observador('clicarPeticaoInicial')
+    }
 
     async function defineCertidao(opcao) {
         let texto = ''

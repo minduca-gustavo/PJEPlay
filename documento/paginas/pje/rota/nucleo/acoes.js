@@ -131,13 +131,18 @@ async function clicarEmDocumento(parametros){
             return
         }
         clicar(botaoPai)
-        if (soAnexo) return
         await aguardarElemento('[id$="' + id + '"]')
+        if (soAnexo) return
         botao = selecionar('[id$="' + id + '"]')
     }
     console.log('%c[Rota PJE]%c botao.textContent 125: ' + JSON.stringify(botao.textContent), LOG.rosa, 'color:inherit')
     clicar(botao)
     rota_avisoTemporario(JSON.stringify(idUnicoDocumento), '', 4000)
+    let i = 0
+    while(!document.querySelector('.cabecalho-conteudo')?.textContent.includes(idUnicoDocumento)){
+        await suspender()
+        if (i++ > 20) break
+    }
 }
 
 /*

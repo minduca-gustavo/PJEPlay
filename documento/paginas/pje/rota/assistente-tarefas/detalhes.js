@@ -19,7 +19,8 @@ let teste =
 browser.storage.local.set(teste)
 */
 async function janelaDetalhesObedecer(dados){
-    let {acao, parametros, observadorAcoes} = dados
+    let {acao, parametros} = dados
+    let observadorAcoes = parametros?.observadorAcoes || null
     if (acao == 'clicarEmDocumento'){
         // parametros necessários: {id, idUnicoDocumento, idDocumentoPai, soAnexo} o soAnexo precisa ir pra dentro dos dados do documento, se mandar o documento inteiro
         await clicarEmDocumento(parametros)
@@ -78,13 +79,14 @@ async function cancelarAudienciaDesignada(confirmar = false, observadorAcoes = n
 
 async function triagem_inicial_tarefas(){
     triagem_inicial_dadosProntos()
-    triagem_inicial_acoesIniciais()
+    //triagem_inicial_acoesIniciais()
 }
 
 async function triagem_inicial_dadosProntos(){
     // envia os dados para o armazenamento, avisa dadosProntos
     //obedecer provisório para testes
-    NAVEGADOR.storage.onChanged.addListener(obedecer) // provisório
+    //NAVEGADOR.storage.onChanged.addListener(obedecer) // provisório
+    await triagem_inicial_acoesIniciais()
     let dadosTriagemInicial = {
         partes: null,
         processo: null,
@@ -94,6 +96,7 @@ async function triagem_inicial_dadosProntos(){
         horariosVagosPorSala: null,
         juizSimetriaPeloGig: null,
         peticaoInicialId: null,
+        timeline: null,
         execucaoAtual: null,
         origin: location.origin,
         tarefaMaisRecente: null,
@@ -122,6 +125,11 @@ async function triagem_inicial_dadosProntos(){
     let juizSimetriaPeloGig = gigNormalizado.split(/ju[ií]za?/i, 2)[1]?.trim() || ''
     console.log('%c[Rota PJE]%c juizSimetriaPeloGig 106: ' + JSON.stringify(juizSimetriaPeloGig), LOG.rosa, 'color:inherit')
     let peticaoInicialId = timeline[timeline.length - 1]?.idUnicoDocumento || ''
+    if(!normalizar(processo?.orgaoJulgador?.descricao).includes('con1')){
+        rota_avisoObrigatorio('Esta funcionalidade só está disponível para processos que estão na CON1.', 4)
+        await armazenar({rota_dadosTriagemInicial: 'Processo não está na CON1'})
+        await armazenar({dadosProntos: true})
+    }
     //let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
     //let salaJuizes = []
     //let sala = juizSimetriaPeloGig ? salas.find(sala => normalizar(sala?.nome).includes(normalizar(juizSimetriaPeloGig))) : null
@@ -135,16 +143,17 @@ async function triagem_inicial_dadosProntos(){
     if (!idBusca) return
     let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
     
-    dadosTriagemInicial.partes                  = partes
-    dadosTriagemInicial.processo                = processo
-    dadosTriagemInicial.gig                     = gig
-    //dadosTriagemInicial.salas                   = salas
-    //dadosTriagemInicial.sala                    = sala
-    //dadosTriagemInicial.salaJuizes              = salaJuizes
-    //dadosTriagemInicial.horariosVagos           = horariosVagos
-    dadosTriagemInicial.juizSimetriaPeloGig     = juizSimetriaPeloGig
-    dadosTriagemInicial.peticaoInicialId        = peticaoInicialId
-    dadosTriagemInicial.recursos                = recursos
+    dadosTriagemInicial.partes                = partes
+    dadosTriagemInicial.processo              = processo
+    dadosTriagemInicial.gig                   = gig
+    //dadosTriagemInicial.salas                 = salas
+    //dadosTriagemInicial.sala                  = sala
+    //dadosTriagemInicial.salaJuizes            = salaJuizes
+    //dadosTriagemInicial.horariosVagos         = horariosVagos
+    dadosTriagemInicial.juizSimetriaPeloGig   = juizSimetriaPeloGig
+    dadosTriagemInicial.peticaoInicialId      = peticaoInicialId
+    dadosTriagemInicial.recursos              = recursos
+    dadosTriagemInicial.timeline              = timeline
     
     await armazenar({ rota_dadosTriagemInicial: dadosTriagemInicial })
     await armazenar({ rota_dadosTriagemInicialNumero: processo.numero })
@@ -158,38 +167,6 @@ async function triagem_inicial_acoesIniciais(){
         await aguardarElemento('#rotapje-irParaAOJDesteProcesso_botao')
         clicar('#rotapje-irParaAOJDesteProcesso_botao')
     }
-    //await triagem_inicial_enviarParaRoteiroAssistente()
-    let executar = await obterArmazenamento(['rota_triagem_inicial_janelaDetalhes'])
-    //if (executar.rota_triagem_inicial_janelaDetalhes === sessao) return
-
-    
-    await aguardarElemento('.tl-documento')
-    let peticoes = [...document.getElementsByClassName('tl-documento')]
-    let peticaoInicial = peticoes.find(p => p.textContent.includes('Petição Inicial('))
-    let idPeticaoInicial = peticaoInicial.textContent.split(/\)\s+-/)[1].trim()
-    let botaoAnexos    = document.querySelectorAll(seletorPorVersao('detalhesDoProcessoBotaoAbrirAnexos'))
-    if (!peticaoInicial) return
-    await suspender(1000)
-    clicar(peticaoInicial)
-    let encontrouCabecalho = false
-    for (let i = 0; i < 100; i++) {
-        let cabecalho = await rota_aguardarElemento('.mat-card-title')
-        if (cabecalho.textContent.includes(idPeticaoInicial)) {
-            encontrouCabecalho = true
-            break
-        }
-        await suspender(300)
-    }
-    if (!encontrouCabecalho) return
-    if (botaoAnexos[botaoAnexos.length - 1]){
-        await suspender(1000)
-        clicar(botaoAnexos[botaoAnexos.length - 1])
-    }
-    await rota_aguardarElemento('[aria-label*="Anexos"]')
-    let ultimoDoc = await selecionar('.tl-documento', '', true) || []
-    ultimoDoc[ultimoDoc.length - 1]?.scrollIntoView({ block: 'nearest' })
-    await armazenar({rota_triagem_inicial_janelaDetalhes: 'sessao'})
-    await removerArmazenamento('rotapje_tarefa')
 }
 
 async function con2_prazo_vencido_tarefas(){
