@@ -10,7 +10,7 @@ async function tarefaAcoes(acao, parametros) {
         }
     }
     if (acao == 'devolverParaVaraDeOrigem'){
-        await devolverParaVaraDeOrigem()
+        await devolverParaVaraDeOrigem(parametros)
     }
     if (acao == 'despachar'){
         await despachar(parametros.parametro)
@@ -37,11 +37,13 @@ async function tarefaAcoes(acao, parametros) {
         }
     }
     
-    async function devolverParaVaraDeOrigem() {
+    async function devolverParaVaraDeOrigem(parametro) {
+        let {observadorAcoes} = parametro
         await aguardarElemento('meta[id="rotapje-processo"]')
         let processo = interceptador_lerProcesso()
         if (processo?.orgaoJulgador?.descricao.includes('Vara do Trabalho')) {
             await rota_avisoObrigatorio('Fechando.', 2)
+            if (observadorAcoes) await armazenar({observadorAcoes})
             fecharEstaAba()
         }
         await movimentar('Devolver processo para vara de origem')

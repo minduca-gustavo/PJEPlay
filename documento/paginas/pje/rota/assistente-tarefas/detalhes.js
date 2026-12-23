@@ -12,12 +12,7 @@ async function janelaDetalhesTarefas(tarefa) {
         visualizador_de_documentos_tarefas()
     }
 }
-/*
-testes
-let teste = 
-    {rotapje_tarefaExecutar: {janela: 'detalhe', acao: 'clicarEmDocumento', parametros: {"id":282145910,"idUnicoDocumento":"02c26ba","titulo":"Certidão de arquivamento definitivo","idTipo":57,"tipo":"Certidão","codigoDocumento":"7323","data":"2026-01-28T08:58:55.73754","documento":true,"idUsuario":14865,"especializacoes":128,"nomeResponsavel":"MATHEUS DE ALMEIDA PERNAMBUCO","tipoPolo":"Servidor","participacaoProcesso":"Servidor","favorito":false,"ativo":true,"documentoSigiloso":false,"usuarioInterno":true,"documentoApreciavel":false,"instancia":"1º Grau","idSignatario":14865,"nomeSignatario":"MATHEUS DE ALMEIDA PERNAMBUCO","expediente":false,"numeroOrdem":0,"codigoInstancia":1,"pendenciaDocInstanciaOrigem":false,"papelUsuarioDocumento":"Diretor de Secretaria","infoExpedientes":{"expediente":false,"expedienteAberto":false,"hasMandadoDevolucaoPendente":false,"mandadoDistribuido":false},"copia":false,"permiteCooperacaoJudiciaria":false,"dataJuntadaFutura":false}}}
-browser.storage.local.set(teste)
-*/
+
 async function janelaDetalhesObedecer(dados){
     let {acao, parametros} = dados
     let observadorAcoes = parametros?.observadorAcoes || null

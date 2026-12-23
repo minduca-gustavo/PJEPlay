@@ -32,6 +32,7 @@ async function con2_prazo_vencido_assistente_iniciar() {
     removerCarregando()
     let armazenamento = await obterArmazenamento(['rota_dadosCon2PrazoVencido'])
     let dados = armazenamento?.rota_dadosCon2PrazoVencido
+    await removerArmazenamento('rota_dadosCon2PrazoVencido')
     let idProc =    dados?.processo?.id
     let numProc =   dados?.processo?.numero
     console.log('%c[Rota PJE]%c dados' + JSON.stringify(dados), LOG.rosa, 'color:inherit', dados)
@@ -75,67 +76,7 @@ Clique para fixar/desafixar.`,
         })
     }
 
-    function criaTabelaDeSolucoes(solucoes){
-        let nomeTabela = 'tabelaSolucoes'
-        let divTabela = criaDiv({
-            id: idg(tarefaNome, bloco, nomeTabela),
-            ancestral: idg(tarefaNome, bloco),
-            rowColumn: 'column'
-        })
-        let colunas = solucoes.length == 1 ? 1 : 2
-        let linhas = solucoes.length == 1 ? 1: Math.ceil(solucoes.length / 2)
-        console.log('%c[Rota PJE]%c linhas: ' + JSON.stringify(linhas), LOG.erro, 'color:inherit')
-        for (let i = 0; i < linhas; i++){
-            let div = criaDiv({
-                id: idg(tarefaNome, bloco, nomeTabela, 'linha' + i),
-                ancestral: idg(tarefaNome, bloco, nomeTabela),
-                rowColumn: 'row'
-            })
-        }
-        let i = 0
-        for (let solucao of solucoes){
-            let linha = Math.floor(i / 2)
-            let celula = criaDiv({
-                id: idg(tarefaNome, bloco, nomeTabela, 'celula' + i),
-                ancestral: idg(tarefaNome, bloco, nomeTabela, 'linha' + linha),
-            })
-            celula.style.width = '100%'
-            let possiveis = [
-                {
-                    solucao: 'arquivado o processo',
-                    label: 'Arquivado o processo'
-                },
-                {
-                    solucao: 'nao acolhidos',
-                    label: 'Não acolhidos os Embargos de Declaração'
-                }
-            ]
-            let solucaoAjustada = possiveis.find(p => normalizar(solucao?.movimento).includes(p.solucao))?.label || null
-            let plaquinha = criaPlaquinhaComTooltip({
-                id: idg(tarefaNome, bloco, nomeTabela, 'plaquinha' + i),
-                texto: solucaoAjustada ? solucaoAjustada : solucao?.movimento.split('-', 2)[0].trim(),
-                cor: corDaSolucao(solucao?.movimento),
-                tooltip: solucao?.movimento + ' - ' + solucao?.data,
-                ancestral: idg(tarefaNome, bloco, nomeTabela, 'celula' + i)
-            })
-            let pl = document.querySelector('#' + idg(tarefaNome, bloco, nomeTabela, 'plaquinha' + i))
-            pl.style.width = '100%'
-            pl.style.height = '100%'
-            pl.style.textAlign = 'center'
-            i++
-
-        }
-
-        function corDaSolucao(solucao) {
-            let vermelho = ['improcedentes', 'extinto', 'nao acolhidos', 'arquivado o processo']
-            if (vermelho.some(c => normalizar(solucao).includes(c))) return 'vermelho'
-            if (normalizar(solucao).includes('em parte'))    return 'amarelo'
-            let verde = ['procedentes', 'acolhidos']
-            if (verde.some(c=> normalizar(solucao).includes(c))) return 'verde'
-            return ''
-        }
-
-    }
+    
 
     bloco = 'documentos'
     criaDiv({ id: idg(tarefaNome, bloco), ancestral: 'rota_corpo' })
@@ -432,7 +373,12 @@ ${formatarPartes(dados?.partes)}`,
         id: idg(tarefaNome, 'devolver'),
         texto: 'Devolver para a vara de origem',
         ancestral: 'rota_corpo',
-        acao: () => enviar('tarefa', 'devolverParaVaraDeOrigem', {idProc, numProc, parametro: ''})//comandar(['con2_prazo_vencido_devolverRemeter'], ['devolver'])
+        acao: async () => {
+            await armazenar({observadorAcoes: null})
+            await enviar('tarefa', 'devolverParaVaraDeOrigem', {idProc, numProc, parametro: '', observadorAcoes: 'devolverParaVaraDeOrigem'})//comandar(['con2_prazo_vencido_devolverRemeter'], ['devolver'])
+            await observador('devolverParaVaraDeOrigem')
+            await enviar('detalhe', 'atualizarPagina')
+        }
     })
     botaoDevolver.style.width = '100%'
     botaoDevolver.style.marginBottom = '4px'
@@ -457,6 +403,68 @@ ${formatarPartes(dados?.partes)}`,
         texto: 'Remete para a instância superior, considerando os recursos já processados.',
         elemento: botaoDevolver
     })
+
+    function criaTabelaDeSolucoes(solucoes){
+        let nomeTabela = 'tabelaSolucoes'
+        let divTabela = criaDiv({
+            id: idg(tarefaNome, bloco, nomeTabela),
+            ancestral: idg(tarefaNome, bloco),
+            rowColumn: 'column'
+        })
+        let colunas = solucoes.length == 1 ? 1 : 2
+        let linhas = solucoes.length == 1 ? 1: Math.ceil(solucoes.length / 2)
+        console.log('%c[Rota PJE]%c linhas: ' + JSON.stringify(linhas), LOG.erro, 'color:inherit')
+        for (let i = 0; i < linhas; i++){
+            let div = criaDiv({
+                id: idg(tarefaNome, bloco, nomeTabela, 'linha' + i),
+                ancestral: idg(tarefaNome, bloco, nomeTabela),
+                rowColumn: 'row'
+            })
+        }
+        let i = 0
+        for (let solucao of solucoes){
+            let linha = Math.floor(i / 2)
+            let celula = criaDiv({
+                id: idg(tarefaNome, bloco, nomeTabela, 'celula' + i),
+                ancestral: idg(tarefaNome, bloco, nomeTabela, 'linha' + linha),
+            })
+            celula.style.width = '100%'
+            let possiveis = [
+                {
+                    solucao: 'arquivado o processo',
+                    label: 'Arquivado o processo'
+                },
+                {
+                    solucao: 'nao acolhidos',
+                    label: 'Não acolhidos os Embargos de Declaração'
+                }
+            ]
+            let solucaoAjustada = possiveis.find(p => normalizar(solucao?.movimento).includes(p.solucao))?.label || null
+            let plaquinha = criaPlaquinhaComTooltip({
+                id: idg(tarefaNome, bloco, nomeTabela, 'plaquinha' + i),
+                texto: solucaoAjustada ? solucaoAjustada : solucao?.movimento.split('-', 2)[0].trim(),
+                cor: corDaSolucao(solucao?.movimento),
+                tooltip: solucao?.movimento + ' - ' + solucao?.data,
+                ancestral: idg(tarefaNome, bloco, nomeTabela, 'celula' + i)
+            })
+            let pl = document.querySelector('#' + idg(tarefaNome, bloco, nomeTabela, 'plaquinha' + i))
+            pl.style.width = '100%'
+            pl.style.height = '100%'
+            pl.style.textAlign = 'center'
+            i++
+
+        }
+
+        function corDaSolucao(solucao) {
+            let vermelho = ['improcedentes', 'extinto', 'nao acolhidos', 'arquivado o processo']
+            if (vermelho.some(c => normalizar(solucao).includes(c))) return 'vermelho'
+            if (normalizar(solucao).includes('em parte'))    return 'amarelo'
+            let verde = ['procedentes', 'acolhidos']
+            if (verde.some(c=> normalizar(solucao).includes(c))) return 'verde'
+            return ''
+        }
+
+    }
 
     async function processarRecursosSelecionados(caixas) {
         let recursos = []
