@@ -441,7 +441,9 @@ ${formatarPartes(dadosTriagem?.partes)}`,
     //    }
     //    document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'lista_horarios'))?.style.setProperty('opacity', '1')
     //})
-
+    let loteChave = 'loteTramitar'
+    let loteArmazenamento = await obterArmazenamento(loteChave) || false
+    let loteTramitar = loteArmazenamento[loteChave] || false
 
 
     let armazenamentoUsuario = await obterArmazenamento('rotapje_usuario') || {}
@@ -452,7 +454,9 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             id: idg(tarefaNome, 'tramitaEmLote', 'botao'),
             ancestral: 'rota_corpo',
             texto: 'Tramitar em lote',
-            acao: async () => await tramitaEmLote()
+            acao: async () => {
+                loteTramitar = await alternaTramitacaoEmLote(loteTramitar)
+            }
         })
         botaoLote.style.background = '#c1121f'
         botaoLote.style.width = '100%'
@@ -482,25 +486,12 @@ ${formatarPartes(dadosTriagem?.partes)}`,
 
     await clicarNaPeticaoInicialEAnexos(timeline)
     
-    let loteChave = idg('triagem_inicial', 'tramitaEmLote')
-    let loteArmazenamento = await obterArmazenamento(loteChave) || false
-    let loteTramitar = loteArmazenamento[loteChave] || false
+    
     if (loteTramitar) {
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'botao')).textContent = 'Parar Tramitação em Lote'
         document.getElementById(idg(tarefaNome, 'tramitaEmLote', 'tip') + '-tip').textContent = 'Cancelará a tramitação em lote, mas o processo atual irá até o fim.'
         document.getElementById(idg(tarefaNome, bloco, 'acoes_conjuntas', 'executar')).click()
-        /*
-        NAVEGADOR.storage.onChanged.addListener(function ouvirTramitarEmLote(mudancas) {
-            if (mudancas['rotapje_tramitarEmLoteClicarProximo']?.newValue === true) {
-                console.log('%c[Rota PJE]%c 424' + JSON.stringify(424), LOG.aviso, 'color:inherit')
-                NAVEGADOR.storage.onChanged.removeListener(ouvirTramitarEmLote)
-                console.log('%c[Rota PJE]%c 424' + JSON.stringify(424), LOG.aviso, 'color:inherit')
-                armazenar({ rotapje_tramitarEmLoteClicarProximo: false })
-                console.log('%c[Rota PJE]%c 424' + JSON.stringify(424), LOG.aviso, 'color:inherit')
-                tramitaEmLote(true)
-            }
-        })
-        */
+        
         
     }
     
@@ -535,7 +526,23 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             return
         }
     }
-    
+
+    async function alternaTramitacaoEmLote(loteTF) {
+        loteTF = !loteTF
+        let id = idg('triagem_inicial', 'tramitaEmLote')
+        let botao = document.getElementById(id + '_botao')
+        let tip = document.getElementById(id + '_tip-tip')
+        await armazenar({loteTramitar: loteTF})
+        if (loteTF){
+            botao.textContent = 'Parar Tramitação em Lote'
+            tip.textContent = 'Cancelará a tramitação em lote, mas o processo atual irá até o fim.'
+            document.getElementById(idg('triagem_inicial', 'designa_audiencia', 'acoes_conjuntas', 'executar')).click()
+        } else {
+            botao.textContent = 'Tramitar em lote'
+            tip.textContent = 'Tramita em lote executando as ações que estão selecionadas no botão "Executar todas"'
+        }
+        return loteTF
+    }
 
     async function clicarNaPeticaoInicialEAnexos(timeline) {
         let peticaoInicial = timeline.find(d=> normalizar(d.titulo).includes('peticao inicial'))
@@ -804,7 +811,7 @@ async function tramitaEmLote(clicarProximo = false) {
         document.getElementById('rota-btn-nav-proximo').click()
         return
     }
-    let loteChave = idg('triagem_inicial', 'tramitaEmLote')
+    let loteChave = 'loteTramitar'
     let loteArmazenamento = await obterArmazenamento(loteChave) || false
     let loteTramitar = loteArmazenamento[loteChave] || false
     await armazenar({[loteChave]: !loteTramitar})
