@@ -1,0 +1,1 @@
+javascript:(()=>{let carregada=document.querySelector('.sr-only[role="region"]');if(carregada) alert(carregada.textContent);else alert('N%C3%A3o encontrado')})()

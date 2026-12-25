@@ -7,7 +7,7 @@ async function intimarAcoes(acao, parametros){
 async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorPrazo = 5, tipoDocumento = null, descricao = null, modelo = null, texto = null, assinar = false, observadorAcoes = null, clicarEmPolo = [], garantirPolos = false, fechar = false}) {
     console.log('%c[Rota PJE]%c tipoPrazo' + JSON.stringify(tipoPrazo), LOG.info, 'color:inherit')
     
-    let elementos = ['.mat-select-trigger', 'mat-radio-group', '.pec-item-botoes-ato-agrupado']
+    let elementos = ['.mat-select-trigger', 'mat-radio-group', '.pec-item-botoes-ato-agrupado', CARREGADA]
     
     elementos.map(async (d) => await aguardarElemento(d))
 

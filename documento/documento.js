@@ -24,6 +24,8 @@ SETEI DADOS PRONTOS
 
 */
 
+const CARREGADA = '.sr-only[role="region"]'
+
 obterArmazenamento().then(async armazenamento => {
 
 	// modulos/definicoes.js
