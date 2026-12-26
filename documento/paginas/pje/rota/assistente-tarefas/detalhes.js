@@ -55,6 +55,24 @@ async function janelaDetalhesObedecer(dados){
     }
 }
 
+async function apreciarTodasAsPeticoes() {
+    await aguardarElemento('#apreciarTodos')
+    await suspender()
+    clicar('#apreciarTodos')
+    await Promise.race([
+        pje_aguardarMensagem('Não há petições para apreciar'),
+        enquantoTemPeticaoNaoApreciada()
+    ])
+    return
+
+    async function enquantoTemPeticaoNaoApreciada(){
+        while(document.querySelector('[style*="khaki"]')){
+            await suspender()
+        }
+        return
+    }
+}
+
 async function cancelarAudienciaDesignada(confirmar = false, observadorAcoes = null){
     await aguardarElemento('pje-resumo-processo .mat-card')
     let botao = document.querySelector('pje-link-cancelamento-pauta-audiencia a') || null
@@ -222,7 +240,7 @@ async function con2_prazo_vencido_dadosProntos(){
     if (!idBusca) return
     let partes = await buscarProcesso(idBusca, '/partes?retornaEndereco=true') || []
     let buscaExpedientes = await buscarProcesso(idBusca, '/expedientes?pagina=1&tamanhoPagina=1000&instancia=1') || {}
-    let expedientes = buscaExpedientes?.resultado.filter(d => new Date(d.fimDoPrazoLegal) > dataSolucaoMaisAntiga)
+    let expedientes = buscaExpedientes?.resultado?.filter(d => new Date(d.fimDoPrazoLegal) > dataSolucaoMaisAntiga) || []
     movimentos = movimentos?.filter(d => new Date(d.data) > dataSolucaoMaisAntiga)
     console.log('%c[Rota PJE]%c dataSolucaoMaisAntiga' + JSON.stringify(dataSolucaoMaisAntiga), LOG.aviso, 'color:inherit')
     console.log('%c[Rota PJE]%c expedientes' + JSON.stringify(expedientes), LOG.aviso, 'color:inherit', expedientes)

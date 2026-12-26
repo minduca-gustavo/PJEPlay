@@ -397,6 +397,7 @@ ${formatarPartes(dados?.partes)}`,
             await armazenar({observadorAcoes: null})
             await enviar('detalhe', 'apreciarTodasAsPeticoes', {observadorAcoes: 'apreciarTodasAsPeticoes'})
             await observador('apreciarTodasAsPeticoes')
+            console.log('%c[Rota PJE]%c 400' + JSON.stringify(400), 'background:#ffb730;color:black', 'color:inherit')
             await armazenar({observadorAcoes: null})
             await enviar('tarefa', 'remeterSegundoGrau', {idProc, numProc, parametro: {processados, observadorAcoes: 'remeterSegundoGrau'}})//comandar(['con2_prazo_vencido_devolverRemeter'], ['remeter'])
             await observador('remeterSegundoGrau')
@@ -408,7 +409,7 @@ ${formatarPartes(dados?.partes)}`,
     criaTooltip({
         id: idg(tarefaNome, 'remeter_tip'),
         texto: 'Remete para a instância superior, considerando os recursos já processados.',
-        elemento: botaoDevolver
+        elemento: botaoRemeter
     })
 
     function criaTabelaDeSolucoes(solucoes){
