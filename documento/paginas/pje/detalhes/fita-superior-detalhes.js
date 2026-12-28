@@ -385,15 +385,11 @@ async function abre_tarefa_rotaNomeTarefaAtiva(){
 }
 
 async function abre_tarefa_rotaAbrirEmModoJanelas(){
-    const id = location.href.match(/\/pjekz\/processo\/(\d+)\/detalhe/)?.[1]
-    const processo = ((await sel('detalhesDoProcessoNumeroProcessoComTipo'))?.textContent.split(' ')[2])
-        ?? (await interceptador_lerProcesso()?.numero ?? await rota_fetch(`${location.origin}/pje-comum-api/api/processos/id/${id}`))?.numero
-    if(!id || !processo){
-        rota_avisoTemporario('Processo não encontrado. Atualize a página e tente novamente.', 'erro', 4000)
-        return
-    }
-    rota_avisoTemporario('▶ Abrindo no modo janelas…', 'info', 3000)
-    rota_iniciarFluxo({ fila: [{ numProc: processo, id, dadosLinha: [], params: [] }] })
+    let numProc = document.querySelector('pje-descricao-processo a').textContent || ''
+    if (!numProc) rota_avisoObrigatorio('Ocorreu um erro. Tente novamente.', 5)
+    let idURL = location.href.match(/pjekz\/processo\/(\d+)\/detalhe/)
+    let id = idURL[1]
+    enfileirar([{numProc, id}])
 }
 
 
