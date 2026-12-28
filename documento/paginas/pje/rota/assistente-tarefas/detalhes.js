@@ -56,7 +56,14 @@ async function janelaDetalhesObedecer(dados){
 }
 
 async function apreciarTodasAsPeticoes() {
-    await aguardarElemento('#apreciarTodos')
+    let seletores = ['#apreciarTodos', CARREGADA]
+    for (let s of seletores){
+        await aguardarElemento(s)
+    }
+    if (!document.querySelector('[style*="khaki"]')) {
+        rota_avisoObrigatorio('Não há petições para apreciar', 2)
+        return
+    }
     await suspender()
     clicar('#apreciarTodos')
     await Promise.race([

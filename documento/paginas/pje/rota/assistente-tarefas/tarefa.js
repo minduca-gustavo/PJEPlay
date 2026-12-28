@@ -52,6 +52,15 @@ async function tarefaAcoes(acao, parametros) {
     }
 
     async function remeterSegundoGrau(parametro) {
+        let processados = parametro?.processados || []
+        let observadorAcoes = parametro?.observadorAcoes || null
+        if (!processados.length){
+            rota_avisoObrigatorio('Não há recursos processados para remeter. Verifique', 4)
+            return
+        }
+        await movimentar('Remeter ao 2o Grau')
+        await aguardarElemento('pje-validacao-remessa .card-valido')
+        
         alert(JSON.stringify(parametro))
     }
 }
