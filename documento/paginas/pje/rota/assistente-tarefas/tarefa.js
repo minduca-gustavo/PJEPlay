@@ -137,7 +137,7 @@ async function tarefaAcoes(acao, parametros) {
                 let removerPassivo = passivos.find(d=> processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
                 console.log('%c[Rota PJE]%c removerPassivo' + JSON.stringify(removerPassivo), LOG.aviso, 'color:inherit')
                 if (removerPassivo){
-                    let botoes = [...document.querySelectorAll('button')]
+                    let botoes = [...document.querySelectorAll('pje-polo[polo="Polo Passivo"] button')]
                     let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerPassivo.textContent.trim())))
                     clicar(botao)
                 }
