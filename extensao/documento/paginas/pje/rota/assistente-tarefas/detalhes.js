@@ -148,7 +148,7 @@ async function triagem_inicial_dadosProntos(){
         let gigsAPI = await buscarGigsPorId(idURL) || []
         gig = gigsAPI.find(g => /GAB.*JU.*/i.test(g?.tipoAtividade?.descricaoConsulta || '')) ?? {}
     }
-    if (!timeline.length) timeline = buscarDocumentos(idURL) || []
+    if (!timeline.length) timeline = await buscarDocumentos(idURL) || []
     if (!processo.id) processo = await buscarProcesso(idURL) || {}
     if (!recursos.length) recursos = await rota_fetch(location.origin + '/pje-seguranca/api/token/permissoes/recursos')
     let gigNormalizado = normalizar(gig?.tipoAtividade?.descricao)

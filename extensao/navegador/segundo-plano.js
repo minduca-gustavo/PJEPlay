@@ -29,11 +29,13 @@ async function inicializar(){
 NAVEGADOR.runtime.onInstalled.addListener(async () => {
 	await PRONTO
 	definirIconeDaExtensaoPeloEstado(CONFIGURACAO.ativa)
+	await armazenar({rotapje_filaEmExecucao: false})
 })
 
 NAVEGADOR.runtime.onStartup.addListener(async () => {
 	await PRONTO
 	definirIconeDaExtensaoPeloEstado(CONFIGURACAO.ativa)
+	await armazenar({rotapje_filaEmExecucao: false})
 })
 
 NAVEGADOR.runtime.onMessage.addListener((msg, sender) => {

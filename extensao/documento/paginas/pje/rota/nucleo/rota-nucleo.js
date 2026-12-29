@@ -1240,7 +1240,7 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
             montarUrl: ({id, docs}) => {
                 if(!docs || !docs.length) return null
                 return docs.map(d =>
-                    ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d + '/conteudo'
+                    ultimaOrigem + '/pjekz/processo/' + id + '/documento/' + d.id + '/conteudo'
                 )
             },
         },

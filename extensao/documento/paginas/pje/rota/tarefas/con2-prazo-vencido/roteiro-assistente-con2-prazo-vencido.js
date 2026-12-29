@@ -522,8 +522,8 @@ ${formatarPartes(dados?.partes)}`,
 `
         let recursosDenegar = recursos.filter(d => !d?.marcado && !d?.naoProcessar)
         let recorrenteDenegar = []
-        let motivo = []
         for (let recurso of recursosDenegar){
+            let motivo = []
             let tipo = tipos.find(d => d.nome == recurso.tipo)?.label
             if (recurso.intempestivo){
                 motivo.push('intempestivo')

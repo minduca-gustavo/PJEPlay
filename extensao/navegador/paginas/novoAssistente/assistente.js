@@ -329,7 +329,8 @@ async function novoAssistente() {
             for (let slot of tarefa?.slots){
                 let {posicao, tipo, tipoDoc, selecao} = slot
                 await suspender(200)
-                let urlSlot = await definirURLDoSlot(tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc, tipoDoc, selecao})
+                let urlSlot = await definirURLDoSlot(tipo, {ultimaOrigem: rotapje_ultimaOrigem, idProc: dadosBasicos?.dados[0].id, numProc, tipoDoc, selecao}) || null
+                if (!urlSlot) continue
                 console.log('%c[Rota PJE]%c urlSlot' + JSON.stringify(urlSlot), 'background:#ffb730;color:black', 'color:inherit', urlSlot)
                 let janelaPje = '&rotapje_janela=' + tipo
                 if (Array.isArray(urlSlot)){

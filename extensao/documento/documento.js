@@ -99,16 +99,21 @@ async function novoAssistenteAoAbrir(){
 	// dupla garantia
 	if (novo?.rotapje_janela == 'detalhe'){
 		await Promise.race([
-			await aguardarElemento('pje-timeline'),
-			await suspender(2000)
+			aguardarElemento('pje-timeline'),
+			suspender(2000)
 		])
 		await suspender()
-		if (!document.querySelector('.texto-tarefa-processo')){
+		if (!document.querySelector('.texto-tarefa-processo') && !novo.rotapjeTentativa){
 			novo.rotapje_perfilTrocar = false
+			novo.rotapjeTentativa = true
 			window.name = JSON.stringify(novo)
 			irParaAOJDesteProcesso()
 		}
 		await armazenar({rota_trocaPerfil: true})
+		if (novo.rotapjeTentativa && !document.querySelector('.texto-tarefa-processo')){
+			rota_avisoObrigatorio('Ocorreu um erro. Confira se o perfil está na mesma OJ do processo e tente novamente.', 2)
+			return
+		}
 	}
 
 	novoInjetarWidget({id: novo?.rotapje_janela})

@@ -119,9 +119,9 @@ async function tarefaAcoes(acao, parametros) {
                 let antes = contaPoloAtivo()
                 let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
                 let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
-                let removerAtivo = ativos.find(d=> processados.some(p=> !normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
+                let removerAtivo = ativos.find(d=> !processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
                 if (removerAtivo){
-                    let botoes = [...document.querySelectorAll('button')]
+                    let botoes = [...document.querySelectorAll('pje-polo[polo="Polo Ativo"] button')]
                     let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerAtivo.textContent.trim())))
                     clicar(botao)
                 }
