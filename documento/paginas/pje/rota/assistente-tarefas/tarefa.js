@@ -70,6 +70,7 @@ async function tarefaAcoes(acao, parametros) {
         alert(JSON.stringify(parametro))
 
         async function escolherTipoDeRecurso(movimento){
+            console.log('%c[Rota PJE]%c movimento' + JSON.stringify(movimento), 'background:#ffb730;color:black', 'color:inherit')
             let tipos = [
                 {
                     tipo: 'Agravo de Instrumento em Agravo de Petição',
@@ -96,7 +97,8 @@ async function tarefaAcoes(acao, parametros) {
                     movimento: ''
                 }
             ]
-            let tipo = tipos.find(d => movimento.includes(d.movimento)).tipo || 
+            let tipo = tipos.find(d => !!d.movimento && movimento.includes(d.movimento)).tipo || 'Recurso Ordinário Trabalhista'
+            console.log('%c[Rota PJE]%c tipo' + JSON.stringify(tipo), 'background:#ffb730;color:black', 'color:inherit')
             await aguardarElemento('mat-select[placeholder="Classe judicial"] .mat-select-trigger')
             await preencherCampoComEscolhaDeOpcao('mat-select[placeholder="Classe judicial"] .mat-select-trigger', tipo)
             await aguardarElemento('mat-select[placeholder="Selecione uma competência"]')
