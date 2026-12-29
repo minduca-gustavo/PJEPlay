@@ -119,9 +119,7 @@ async function tarefaAcoes(acao, parametros) {
                 let antes = contaPoloAtivo()
                 let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
                 let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
-                console.log('%c[Rota PJE]%c ativos' + JSON.stringify(ativos), LOG.info, 'color:inherit')
                 let removerAtivo = ativos.find(d=> processados.some(p=> !normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
-                console.log('%c[Rota PJE]%c removerAtivo' + JSON.stringify(removerAtivo), LOG.aviso, 'color:inherit')
                 if (removerAtivo){
                     let botoes = [...document.querySelectorAll('button')]
                     let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerAtivo.textContent.trim())))
@@ -136,11 +134,11 @@ async function tarefaAcoes(acao, parametros) {
                 let antes = contaPoloAtivo(true)
                 let poloPassivo = document.querySelector('pje-polo[polo="Polo Passivo"]')
                 let passivos = [...poloPassivo.querySelectorAll('.nome-parte')]
-                let removerPassivo = passivos.find(d=> processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d).trim())))
+                let removerPassivo = passivos.find(d=> processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
                 console.log('%c[Rota PJE]%c removerPassivo' + JSON.stringify(removerPassivo), LOG.aviso, 'color:inherit')
                 if (removerPassivo){
                     let botoes = [...document.querySelectorAll('button')]
-                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(removerPassivo))
+                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerPassivo.textContent.trim())))
                     clicar(botao)
                 }
                 while(contaPoloAtivo(true) == antes){
