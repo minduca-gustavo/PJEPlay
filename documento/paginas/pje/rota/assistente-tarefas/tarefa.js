@@ -61,6 +61,100 @@ async function tarefaAcoes(acao, parametros) {
         await movimentar('Remeter ao 2o Grau')
         await aguardarElemento('pje-validacao-remessa .card-valido')
         
+        await escolherTipoDeRecurso(processados[0].titulo)
+
+        await suspender()
+
+        await resolverPolos(processados)
+
         alert(JSON.stringify(parametro))
+
+        async function escolherTipoDeRecurso(movimento){
+            let tipos = [
+                {
+                    tipo: 'Agravo de Instrumento em Agravo de Petição',
+                    movimento: ''
+                },
+                {
+                    tipo: 'Agravo de Instrumento em Recurso Ordinário',
+                    movimento: ''
+                },
+                {
+                    tipo: 'Agravo de Petição',
+                    movimento: ''
+                },
+                {
+                    tipo: 'Recurso Ordinário Trabalhista',
+                    movimento: 'o(s) Recurso Ordinário de'
+                },
+                {
+                    tipo: 'Remessa Necessária / Recurso Ordinário',
+                    movimento: ''
+                },
+                {
+                    tipo: 'Remessa Necessária Trabalhista',
+                    movimento: ''
+                }
+            ]
+            let tipo = tipos.find(d => movimento.includes(d.movimento)).tipo || 
+            await aguardarElemento('mat-select[placeholder="Classe judicial"] .mat-select-trigger')
+            await preencherCampoComEscolhaDeOpcao('mat-select[placeholder="Classe judicial"] .mat-select-trigger', tipo)
+            await aguardarElemento('mat-select[placeholder="Selecione uma competência"]')
+            await suspender()
+            await preencherCampoComEscolhaDeOpcao('mat-select[placeholder="Selecione uma competência"]', 'TRT - Turmas')
+            while(document.querySelector('mat-dialog')){
+                await suspender()
+            }
+        }
+
+        async function resolverPolos(processados) {
+            await aguardarElemento('button[id="duplicarPolos"]')
+            await suspender()
+            let antes = contaPoloAtivo()
+            clicar('button[id="duplicarPolos"]')
+            while(contaPoloAtivo() == antes){
+                await suspender()
+            }
+            while(contaPoloAtivo() > processados.length){
+                let antes = contaPoloAtivo()
+                let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
+                let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
+                console.log('%c[Rota PJE]%c ativos' + JSON.stringify(ativos), LOG.info, 'color:inherit')
+                let removerAtivo = ativos.find(d=> processados.some(p=> !normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
+                console.log('%c[Rota PJE]%c removerAtivo' + JSON.stringify(removerAtivo), LOG.aviso, 'color:inherit')
+                if (removerAtivo){
+                    let botoes = [...document.querySelectorAll('button')]
+                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerAtivo.textContent.trim())))
+                    clicar(botao)
+                }
+                while(contaPoloAtivo() == antes){
+                    await suspender()
+                }
+                await suspender()
+            }
+            if (processados.length == 1){
+                let antes = contaPoloAtivo(true)
+                let poloPassivo = document.querySelector('pje-polo[polo="Polo Passivo"]')
+                let passivos = [...poloPassivo.querySelectorAll('.nome-parte')]
+                let removerPassivo = passivos.find(d=> processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d).trim())))
+                console.log('%c[Rota PJE]%c removerPassivo' + JSON.stringify(removerPassivo), LOG.aviso, 'color:inherit')
+                if (removerPassivo){
+                    let botoes = [...document.querySelectorAll('button')]
+                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(removerPassivo))
+                    clicar(botao)
+                }
+                while(contaPoloAtivo(true) == antes){
+                    await suspender()
+                }
+                await suspender()
+            }
+
+            function contaPoloAtivo(passivo = false){
+                let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
+                if (passivo) poloAtivo = document.querySelector('pje-polo[polo="Polo Passivo"]')
+                let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
+                return ativos.length
+            }
+        }
     }
 }
