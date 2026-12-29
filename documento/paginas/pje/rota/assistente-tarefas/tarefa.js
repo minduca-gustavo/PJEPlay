@@ -67,8 +67,6 @@ async function tarefaAcoes(acao, parametros) {
 
         await resolverPolos(processados)
 
-        alert(JSON.stringify(parametro))
-
         async function escolherTipoDeRecurso(movimento){
             console.log('%c[Rota PJE]%c movimento' + JSON.stringify(movimento), 'background:#ffb730;color:black', 'color:inherit')
             let tipos = [
