@@ -7,12 +7,13 @@ async function intimarAcoes(acao, parametros){
 async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorPrazo = 5, tipoDocumento = null, descricao = null, modelo = null, texto = null, assinar = false, observadorAcoes = null, clicarEmPolo = [], garantirPolos = false, fechar = false}) {
     console.log('%c[Rota PJE]%c tipoPrazo' + JSON.stringify(tipoPrazo), LOG.info, 'color:inherit')
     
-    let elementos = ['.mat-select-trigger', 'mat-radio-group', '.pec-item-botoes-ato-agrupado', CARREGADA]
+    let elementos = ['.mat-select-trigger', 'mat-radio-group', '.pec-item-botoes-ato-agrupado']
     
-    elementos.map(async (d) => await aguardarElemento(d))
+    await Promise.all([
+        ...elementos.map(d => aguardarElemento(d)),
+        aguardarCarregamento()
+    ])
 
-    console.log('%c[Rota PJE]%c 16' + JSON.stringify(16), LOG.info, 'color:inherit')
-    
     await suspender()
     
     preencherCampoComEscolhaDeOpcao('.mat-select-trigger', tipoExpediente)
@@ -44,7 +45,7 @@ async function intimar({tipoExpediente = 'Intimação', tipoPrazo = null, valorP
         '.area-conteudo[contenteditable]',
     ]
 
-    elementos.map(async (d) => await aguardarElemento(d))
+    await Promise.all(elementos.map(d => aguardarElemento(d)))
 
     await suspender()
 

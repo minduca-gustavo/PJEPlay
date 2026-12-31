@@ -141,6 +141,16 @@ async function pje_aguardarMensagem(texto=''){
 	return elemento
 }
 
+async function aguardarCarregamento(limite = 15000) {
+	return Promise.race([
+		aguardarElemento(
+			'//*[contains(@class,"sr-only") and @role="region" and contains(., "carregada")]',
+			{ xpath: true, caracteres: true }
+		).then(() => true),
+		suspender(limite).then(() => false)
+	])
+}
+
 
 // ── Espera com timeout ────────────────────────────────────────
 //

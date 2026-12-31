@@ -323,7 +323,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
                 erroNaTelaDetalhes('Não há audiências marcadas.', 4)
                 return
             }
-            let modeloIntimacao = definirModeloEscolhido() || await modeloPorTipoDeAudiencia('despacho', temAudiencia?.tipo?.descricao) 
+            let modeloIntimacao = definirModeloEscolhido() || await modeloPorTipoDeAudiencia('intimacao', temAudiencia?.tipo?.descricao) 
             let certidao = await defineCertidao('designacao')
             console.log('%c[Rota PJE]%c certidao' + JSON.stringify(certidao), LOG.info, 'color:inherit')
             await armazenar({observadorAcoes: null})

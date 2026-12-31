@@ -99,15 +99,15 @@ async function novoAssistenteAoAbrir(){
 	// dupla garantia
 	if (novo?.rotapje_janela == 'detalhe'){
 		await Promise.race([
-			aguardarElemento('pje-timeline'),
-			suspender(2000)
+			aguardarCarregamento(),
+			await aguardarElemento('.texto-tarefa-processo')
 		])
 		await suspender()
 		if (!document.querySelector('.texto-tarefa-processo') && !novo.rotapjeTentativa){
 			novo.rotapje_perfilTrocar = false
 			novo.rotapjeTentativa = true
 			window.name = JSON.stringify(novo)
-			irParaAOJDesteProcesso()
+			await irParaAOJDesteProcesso()
 		}
 		await armazenar({rota_trocaPerfil: true})
 		if (novo.rotapjeTentativa && !document.querySelector('.texto-tarefa-processo')){
