@@ -696,7 +696,7 @@ function _rota_itemMenuTarefa(emoji, rotulo, ativo, aoClicar){
 // AÇÃO: LISTA
 // ════════════════════════════════════════════════════════════
 
-function _rota_aoClicarLista(btnRef){
+async function _rota_aoClicarLista(btnRef){
 
 	// Toggle: fecha se já está aberto
 	if(_rota_painelLista){ _rota_fecharPainelLista(); return }
@@ -876,7 +876,7 @@ function _rota_aoClicarLista(btnRef){
 	btnPlay.addEventListener('mouseenter', () => { btnPlay.style.background = ROTA_C.laranjaEsc; btnPlay.style.color = '#fff' })
 	btnPlay.addEventListener('mouseleave', () => { btnPlay.style.background = ROTA_C.laranja;    btnPlay.style.color = ROTA_C.azulEsc })
 
-	btnPlay.addEventListener('click', () => {
+	btnPlay.addEventListener('click', async () => {
 		window.name = 'rotapje_fluxoEmCurso'
 		let fila = checkbox.checked
 			? rota_parsearListaComParametros(area.value).fila
@@ -891,9 +891,11 @@ function _rota_aoClicarLista(btnRef){
 		if(checkbox.checked){
 			let mapaParams = {}
 			fila.forEach(item => { mapaParams[item.numProc] = item.params })
-			localStorage.setItem('rotapje_params', JSON.stringify(mapaParams))
+			await armazenar({rotapje_params: mapaParams})
+			//localStorage.setItem('rotapje_params', JSON.stringify(mapaParams))
 		} else {
-			localStorage.removeItem('rotapje_params')
+			//localStorage.removeItem('rotapje_params')
+			await removerArmazenamento('rotapje_params')
 		}
 
 		_rota_fecharPainelLista()

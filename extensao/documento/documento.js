@@ -201,6 +201,30 @@ async function novoInjetarWidget({id}) {
 		}
 		bot.style.width = '50%'
 	}
+	let comParametros = CONFIGURACAO?.rotapje_params || null
+	if (comParametros){
+		let filaPosicao = CONFIGURACAO?.rotapje_filaPosicao || ''
+		if (filaPosicao){
+			let parametros = comParametros[filaPosicao]
+			let i = 0
+			for (let parametro of parametros){
+				let id = idg('parametro', JSON.stringify(i++))
+				let botao = criaBotaoAzul({
+					id,
+					ancestral: widget.corpo.id,
+					texto: parametro,
+					acao: async () => {
+						navigator.clipboard.writeText(parametro)
+						document.getElementById(id).textContent = 'Copiado ☑️'
+						await suspender(2000)
+						document.getElementById(id).textContent = parametro
+					}
+				})
+				trocarCorDoBotao(botao, '#dddddd', '#aaaaaa')
+				botao.style.color = '#333333'
+			}
+		}
+	}
 	async function proximoOuEncerrarContent(proxOuEnc, idInput) {
 		let valor = document.getElementById(idInput)?.value || ''
 		if (valor) {
