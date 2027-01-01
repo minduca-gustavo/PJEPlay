@@ -119,26 +119,7 @@ async function evitaQueda() {
         evitaQueda_limparGuarda()   // uma nova queda futura recomeça do zero
         return
     }
-    console.log('%c[Rota PJE]%c 122 evita: ' + JSON.stringify(122), LOG.info, 'color:inherit')
-    if(window.name == 'rotapje_fluxoEmCurso'){
-        console.log('%c[Rota PJE]%c 124 evita: ' + JSON.stringify(124), LOG.info, 'color:inherit')
-        await Promise.race([
-            aguardarElemento('meta[id="rotapje-cursor"]'),
-            suspender(2000)
-        ])
-        if (interceptador_ler('cursor') == 'ok'){
-            await rota_fluxo_salvar(
-                _rota_slots_ativos,
-                _rota_tarefaUnica_ativa,
-                _rota_temporizador_ativo,
-                false
-            )
-        } else {
-            await removerArmazenamento('rotapje_fluxo_retomar')
-        }
-        console.log('%c[Rota PJE]%c 126 evita: ' + JSON.stringify(126), LOG.info, 'color:inherit')
-        document.querySelector('meta[id="rotapje-cursor"]')?.remove()
-    }
+    
     
 
     evitaQueda_gravarGuarda({tentativas: guarda.tentativas + 1, ultimo: Date.now()})
