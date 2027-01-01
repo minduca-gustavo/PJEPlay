@@ -34,7 +34,7 @@ async function inserirComentarioNaTelaDeDetalhesDoProcesso({descricao = '', visi
         await aguardarElemento(elemento)
     }
     await suspender()
-    preencher('textarea[id="descricao"]', descricao)
+    preencherRota('textarea[id="descricao"]', descricao)
     await suspender()
     let botao = [...document.querySelectorAll('mat-radio-button')]?.find(b=> b.textContent.includes(visibilidade))
     clicar(botao.querySelector('input'))

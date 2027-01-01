@@ -384,15 +384,24 @@ ${formatarPartes(dados?.partes)}`,
             document.getElementById(idg(tarefaNome, bloco, 'IASolicitar')).textContent = 'Aguarde. Consulta ao CHAT-JT em andamento.'
             await buscarCustasDepositoIA('inputCustas', 'inputDeposito', 'inputFianca')
             document.getElementById(idg(tarefaNome, bloco, 'IASolicitar')).textContent = 'Buscar custas, depósito e fiança usando IA'
-            criaBotaoLaranja({
-                id: 'salvarComoComentario',
-                texto: 'Salvar depósitos e custas como comentário',
-                ancestral: 'custasDepositos',
-                acao: ()=> enviar('detalhe', 'inserirComentario', {descricao: 'teste'})
-            })
+            
         }
     })
-
+    criaBotaoLaranja({
+        id: 'salvarComoComentario',
+        texto: 'Salvar depósitos e custas como comentário',
+        ancestral: 'custasDepositos',
+        acao: ()=> {
+            let custas = document.getElementById('inputCustas').value || '0,00'
+            let deposito = document.getElementById('inputDeposito').value || '0,00'
+            let fianca = document.getElementById('inputFianca').value || '0,00'
+            let descricao = `Para posterior lançamento automático de custas e depósito na remessa.
+Custas: ${custas}.
+Depósito: ${deposito}.
+Fiança: ${fianca}`
+            enviar('detalhe', 'inserirComentario', {descricao})
+        }
+    })
     let preparoIAAutomatico = CONFIGURACAO?.preparoIAAutomatico || false
     let textoIAAutomatico = preparoIAAutomatico ? 'Buscar com IA automaticamente - ATIVADO' : 'Buscar com IA automaticamente - DESATIVADO'
     let botaoIAAutomatico = criaBotaoAzul({
