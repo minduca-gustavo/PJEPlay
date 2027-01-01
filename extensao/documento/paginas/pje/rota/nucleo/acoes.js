@@ -21,6 +21,103 @@ async function tarefa_abrirUrl({janela, tarefa, execucao, parametros}) {
 }
 
 
+async function inserirComentarioNaTelaDeDetalhesDoProcesso({descricao = '', visibilidade = 'Global', tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovoComentario = true, dataInicio = '', soma = false}){
+    let sucesso = true
+    if (clicarEmNovoComentario){
+        await aguardarElemento('#novo-comentario')
+        await suspender()
+        clicar('#novo-comentario')
+    }
+    await aguardarElemento('mat-dialog-container')
+    let elementos = ['mat-dialog-container', 'textarea[id="descricao"]', 'mat-radio-button']
+    for (let elemento of elementos){
+        await aguardarElemento(elemento)
+    }
+    await suspender()
+    preencher('textarea[id="descricao"]', descricao)
+    await suspender()
+    let botao = [...document.querySelectorAll('mat-radio-button')]?.find(b=> b.textContent.includes(visibilidade))
+    clicar(botao.querySelector('input'))
+    await suspender()
+    if (salvar && descricao){
+        let botao = [...document.querySelectorAll('button')]?.find(b=> b.textContent.includes('Salvar'))
+        clicar(botao)
+    }
+    return
+    if (soma){
+        await aguardarElemento('pje-gigs-cadastro-atividades #dataInicio')
+        await suspender (200)
+        let elemento = document.querySelector('pje-gigs-cadastro-atividades #dataPrazo')
+        let data = elemento?.value || ''
+        if (data && dataInicio){
+            dataCompara = data.split('/')[2] + data.split('/')[1] + data.split('/')[0]
+            inicioCompara = dataInicio.split('/')[2] + dataInicio.split('/')[1] + dataInicio.split('/')[0]
+            console.log('%c[Rota PJE]%c dataCompara: ' + JSON.stringify(dataCompara), LOG.info, 'color:inherit')
+            console.log('%c[Rota PJE]%c inicioCompara: ' + JSON.stringify(inicioCompara), LOG.info, 'color:inherit')
+            if (dataCompara < inicioCompara){
+                preencher('pje-gigs-cadastro-atividades #dataPrazo', dataInicio)
+                //return
+            }
+        }
+        preencher('pje-gigs-cadastro-atividades #dataInicio', dataInicio)
+    }
+    let dataPrazoPreencher = dataPrazo
+    await aguardarElemento('pje-gigs-cadastro-atividades #dataInicio')
+    if (hoje){
+        dataPrazoPreencher = document.querySelector('pje-gigs-cadastro-atividades #dataInicio').value
+    }
+    if (dias && !dataPrazoPreencher){
+        let inputDias = await aguardarElementoNovo('detalhesDoProcessoInputDiasGigs')
+        await suspender (200)
+        preencher(inputDias, dias)
+    }
+    if (dataPrazoPreencher){
+        let inputData = await aguardarElementoNovo('detalhesDoProcessoInputDataPrazoGigs')
+        await suspender (200)
+        preencher(inputData, dataPrazoPreencher)
+    }
+    if (responsavel){
+        let inputResponsavel = await aguardarElementoNovo('detalhesDoProcessoInputResponsavelGigs')
+        focar(inputResponsavel)
+        await suspender (200)
+        let preenchimento = await preencherCampoComEscolhaDeOpcao(inputResponsavel, responsavel)
+        if (!preenchimento) sucesso = false
+    }
+    if (observacao){
+        let inputObservacao = await aguardarElementoNovo('detalhesDoProcessoInputObservacaoGigs')
+        await suspender (200)
+        preencherRota(inputObservacao, observacao)
+    }
+    if (corridosOuUteis){
+        await aguardarElemento('pje-gigs-cadastro-atividades #' + corridosOuUteis + ' input')
+        await suspender (200)
+        clicar('pje-gigs-cadastro-atividades #' + corridosOuUteis + ' input')
+        await suspender (200)
+    }
+    if (destaque){
+        await aguardarElemento('pje-gigs-cadastro-atividades #destaque')
+        await suspender (200)
+        clicar('pje-gigs-cadastro-atividades #destaque')
+        await suspender (200)
+    }
+    aguardarElemento('pje-gigs-cadastro-atividades #tipoAtividade')
+    await suspender (200)
+    let inputTipoAtividade = document.querySelector('pje-gigs-cadastro-atividades #tipoAtividade')
+    if (inputTipoAtividade.value != tipoAtividade && tipoAtividade){
+        focar(inputTipoAtividade)
+        let preenchimento = await preencherCampoComEscolhaDeOpcao(inputTipoAtividade, tipoAtividade)
+        if (!preenchimento) sucesso = false
+    }
+    if (salvar && sucesso){
+        let botaoSalvar = await aguardarElementoNovo('detalhesDoProcessoBotaoSalvarGigs')
+        await suspender (200)
+        clicar(botaoSalvar)
+        await suspender (2000)
+    }
+    
+    return sucesso
+
+}
 async function inserirGigsNaTelaDeDetalhesDoProcesso({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false}){
     let sucesso = true
     if (clicarEmNovaAtividade){

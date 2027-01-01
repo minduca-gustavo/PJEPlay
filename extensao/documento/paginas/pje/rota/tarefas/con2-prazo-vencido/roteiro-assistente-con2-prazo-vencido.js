@@ -50,7 +50,7 @@ Clique para fixar/desafixar.`,
     - Esta tarefa foi pensada para o prazo vencido da CON2, portanto, contempla o prazo vencido de sentença (admissibilidade de RO), e também de contrarrazões (remessa ao TRT).
     - Esta primeira seção traz informações úteis a ambas as tarefas. No bloco de soluções, todas as soluções existentes são mostradas. Passe o mouse para maiores detalhes.
     - No bloco de documentos, ao clicar em cada opção, o assistente buscará o próximo documento daquele tipo (sentença, recurso, procuração, etc.), se houver.
-    - As instruções e tarefas referentes à admissibilidade de recursos e remessa ao TRT ficam abaixo, e podem ser recolhidas.
+    - As instruções e tarefas referentes à admissibilidade de recursos e remessa ao TRT ficam abaixo.
 `,
         ancestral: idg(tarefaNome, bloco)
     })
@@ -205,6 +205,33 @@ ${formatarPartes(dados?.partes)}`,
         textoAoLado.addEventListener('click', () => enviar('detalhe', 'clicarEmDocumento', recurso))//comandar(['con2_prazo_vencido_abrir_documentos'],[recurso]))
         await definirPreparo(ancestral, check, coluna)
         
+        
+
+        let anexos = recurso?.anexos?.length ? recurso?.anexos : []
+        if (anexos.length){
+            let div = criaDiv({
+                id: ancestral + '_anexos',
+                ancestral: coluna,
+            })
+        }
+        for (let anexo of anexos){
+            let {idUnicoDocumento, data, participacaoProcesso, titulo} = anexo || {}
+            let texto = criaTexto({
+                id: ancestral + '_anexos_texto',
+                ancestral: ancestral + '_anexos',
+                texto: 'Anexo - ' + idUnicoDocumento + ' - ' + new Date(data).toLocaleDateString() + ' - ' + participacaoProcesso.split(',')[0] + ' - ' + titulo
+            })
+            texto.style.padding = '0px 0px 0px 0px'
+            texto.style.marginLeft = '35px'
+            texto.style.cursor = 'pointer'
+            texto.addEventListener('click', () => enviar('detalhe', 'clicarEmDocumento', anexo))//comandar(['con2_prazo_vencido_abrir_documentos'],[anexo]))
+            criaTooltip({
+                id: ancestral + '_tip',
+                texto: 'Clique para abrir este anexo na janela do processo.',
+                elemento: texto
+            })
+        }
+
         async function definirPreparo(ancestral, check, coluna){
             console.log('%c[Rota PJE]%c check: ' + JSON.stringify(check), LOG.info, 'color:inherit', check)
             if (!document.getElementById(ancestral + '_preparo')) {
@@ -303,33 +330,8 @@ ${formatarPartes(dados?.partes)}`,
                 }
             }
         }
-
-        let anexos = recurso?.anexos?.length ? recurso?.anexos : []
-        if (anexos.length){
-            let div = criaDiv({
-                id: ancestral + '_anexos',
-                ancestral: coluna,
-            })
-        }
-        for (let anexo of anexos){
-            let {idUnicoDocumento, data, participacaoProcesso, titulo} = anexo || {}
-            let texto = criaTexto({
-                id: ancestral + '_anexos_texto',
-                ancestral: ancestral + '_anexos',
-                texto: 'Anexo - ' + idUnicoDocumento + ' - ' + new Date(data).toLocaleDateString() + ' - ' + participacaoProcesso.split(',')[0] + ' - ' + titulo
-            })
-            texto.style.padding = '0px 0px 0px 0px'
-            texto.style.marginLeft = '35px'
-            texto.style.cursor = 'pointer'
-            texto.addEventListener('click', () => enviar('detalhe', 'clicarEmDocumento', anexo))//comandar(['con2_prazo_vencido_abrir_documentos'],[anexo]))
-            criaTooltip({
-                id: ancestral + '_tip',
-                texto: 'Clique para abrir este anexo na janela do processo.',
-                elemento: texto
-            })
-        }
         
-        console.log('%c[Rota PJE]%c textoAoLado', LOG.aviso, 'color:inherit', textoAoLado)
+        
     }
     let botaoProcessar = criaBotaoLaranja({
         id: idg(tarefaNome, 'processarRecursos'),
@@ -344,6 +346,73 @@ ${formatarPartes(dados?.partes)}`,
         texto: 'Somente os recursos selecionados serão processados. Aos demais será denegado seguimento.',
         elemento: botaoProcessar
     })
+
+    criaTitulo({
+        id: idg(tarefaNome, bloco, 'depositos'),
+        texto: 'Depósitos e custas',
+        ancestral: 'rota_corpo'
+    })
+
+    criaDiv({
+        id: 'custasDepositos',
+        ancestral: 'rota_corpo'
+    })
+
+    criaInput({
+        id: 'inputCustas',
+        textoEmCima: 'Custas Processuais',
+        ancestral: 'custasDepositos',
+        placeholder: 'Ex: 500,00'
+    })
+    criaInput({
+        id: 'inputDeposito',
+        textoEmCima: 'Depósito Judicial',
+        ancestral: 'custasDepositos',
+        placeholder: 'Ex: 2.500,00'
+    })
+    criaInput({
+        id: 'inputFianca',
+        textoEmCima: 'Fiança/Seguro',
+        ancestral: 'custasDepositos',
+        placeholder: 'Ex: 3.500,00'
+    })
+    criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'IASolicitar'),
+        texto: 'Buscar custas, depósito e fiança usando IA',
+        ancestral: 'rota_corpo',
+        acao: async () => {
+            document.getElementById(idg(tarefaNome, bloco, 'IASolicitar')).textContent = 'Aguarde. Consulta ao CHAT-JT em andamento.'
+            await buscarCustasDepositoIA('inputCustas', 'inputDeposito', 'inputFianca')
+            document.getElementById(idg(tarefaNome, bloco, 'IASolicitar')).textContent = 'Buscar custas, depósito e fiança usando IA'
+            criaBotaoLaranja({
+                id: 'salvarComoComentario',
+                texto: 'Salvar depósitos e custas como comentário',
+                ancestral: 'custasDepositos',
+                acao: ()=> enviar('detalhe', 'inserirComentario', {descricao: 'teste'})
+            })
+        }
+    })
+
+    let preparoIAAutomatico = CONFIGURACAO?.preparoIAAutomatico || false
+    let textoIAAutomatico = preparoIAAutomatico ? 'Buscar com IA automaticamente - ATIVADO' : 'Buscar com IA automaticamente - DESATIVADO'
+    let botaoIAAutomatico = criaBotaoAzul({
+        id: idg(tarefaNome, bloco, 'IAAutomatico'),
+        texto: textoIAAutomatico,
+        ancestral: 'rota_corpo',
+        acao: async () => {
+            preparoIAAutomatico = !preparoIAAutomatico
+            await armazenar({preparoIAAutomatico})
+            if (preparoIAAutomatico) {
+                trocarCorDoBotao(document.getElementById(idg(tarefaNome, bloco, 'IAAutomatico')), 'verde')
+                document.getElementById(idg(tarefaNome, bloco, 'IAAutomatico')).textContent = 'Buscar com IA automaticamente - ATIVADO'
+            } else {
+                trocarCorDoBotao(document.getElementById(idg(tarefaNome, bloco, 'IAAutomatico')), 'vermelho')
+                document.getElementById(idg(tarefaNome, bloco, 'IAAutomatico')).textContent = 'Buscar com IA automaticamente - DESATIVADO'
+            }
+        }
+    })
+    if (!preparoIAAutomatico) trocarCorDoBotao(botaoIAAutomatico, 'vermelho')
+    else trocarCorDoBotao(botaoIAAutomatico, 'verde')
 
     criaTitulo({
         id: idg(tarefaNome, bloco, 'titulo_processados'),
@@ -411,6 +480,20 @@ ${formatarPartes(dados?.partes)}`,
         texto: 'Remete para a instância superior, considerando os recursos já processados.',
         elemento: botaoRemeter
     })
+
+    async function buscarCustasDepositoIA(idCustas, idDeposito, idFianca) {
+        let tipos = ['das custas processuais recolhidas (as custas processuais são pagas através de GRU)', 'do depósito judicial comprovado', 'da fiança ou seguro bancário apresentados']
+        let resultado = []
+        for (let tipo of tipos){
+            let prompt = `Você receberá um número de processo. Seu dever é consultar o processo, e responder, apenas com números, qual o valor ${tipo} pagas por ocasião da interposição do recurso ordinário. Você deve responder APENAS COM NÚMEROS. Em hipótese alguma acrescente caractere que não seja número. Caso não encontre, responda 0,00. Processo: ` + numProc
+            let resposta = await rota_IAConsulta('', prompt) || ''
+            resultado.push(resposta)
+        }
+        document.getElementById(idCustas).value = resultado[0] || '0,00'
+        document.getElementById(idDeposito).value = resultado[1] || '0,00'
+        document.getElementById(idFianca).value = resultado[2] || '0,00'
+        console.log('%c[Rota PJE]%c resultado' + JSON.stringify(resultado), LOG.info, 'color:inherit')
+    }
 
     function criaTabelaDeSolucoes(solucoes){
         let nomeTabela = 'tabelaSolucoes'

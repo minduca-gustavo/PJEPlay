@@ -37,6 +37,17 @@ async function janelaDetalhesObedecer(dados){
         await suspender()
         if (observadorAcoes) await armazenar({observadorAcoes})
     }
+    if (acao == 'inserirComentario'){
+        let mostrarOuEsconder = await aguardarElemento('.botao-esconder-gigs')
+        if (mostrarOuEsconder.ariaLabel == 'Mostrar o GIGS') {
+            await suspender(1000)
+            clicar('.botao-esconder-gigs')
+        }
+        // ({tipoAtividade = '', dataPrazo = null, dias = null, responsavel = '', observacao = '', salvar = false, corridosOuUteis = 'diasUteis', destaque = false, hoje = false, clicarEmNovaAtividade = true, dataInicio = '', soma = false})
+        await inserirComentarioNaTelaDeDetalhesDoProcesso(parametros)
+        await suspender()
+        if (observadorAcoes) await armazenar({observadorAcoes})
+    }
     if (acao == 'inserirGig'){
         let mostrarOuEsconder = await aguardarElemento('.botao-esconder-gigs')
         if (mostrarOuEsconder.ariaLabel == 'Mostrar o GIGS') {

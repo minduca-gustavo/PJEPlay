@@ -1,10 +1,14 @@
+//const CONFIGURACAO = await obterArmazenamento('')
+
 async function novoAssistenteIniciar(){
     let janela = location.href.includes('/documento/paginas/pje/rota/assistente-tarefas/pagina.htm')    
     if (!janela) {
         return
     }
+
     // LISTENER DO STORAGE
-    let armazenamento = await obterArmazenamento(['rotapje_fila', 'rotapje_filaPosicao', 'tarefaAtivaIsSistema', 'dadosProntos'])
+    let armazenamento = await obterArmazenamento()
+    CONFIGURACAO = armazenamento
     let {rotapje_fila, rotapje_filaPosicao, tarefaAtivaIsSistema} = armazenamento
     
     let posicao = (rotapje_fila.findIndex(d=> d.numProc == rotapje_filaPosicao) + 1) + '/' + rotapje_fila.length
