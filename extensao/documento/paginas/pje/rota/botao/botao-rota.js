@@ -877,7 +877,6 @@ async function _rota_aoClicarLista(btnRef){
 	btnPlay.addEventListener('mouseleave', () => { btnPlay.style.background = ROTA_C.laranja;    btnPlay.style.color = ROTA_C.azulEsc })
 
 	btnPlay.addEventListener('click', async () => {
-		window.name = 'rotapje_fluxoEmCurso'
 		let fila = checkbox.checked
 			? rota_parsearListaComParametros(area.value).fila
 			: rota_parsearListaProcessos(area.value)
