@@ -341,7 +341,8 @@ async function novoAssistente() {
                         await suspender(200)
                     }
                 } else {
-                    let url = urlSlot + complementoUrl + janelaPje
+                    let complemento = urlSlot.includes('?') ? complementoUrl.replace('?', '&') : complementoUrl
+                    let url = urlSlot + complemento + janelaPje
                     let {largura, altura, horizontal, vertical} = calcularDimensoesDaJanela(posicao || 'esquerda')
                     abrirURL({url, largura, altura, horizontal, vertical})
                 }

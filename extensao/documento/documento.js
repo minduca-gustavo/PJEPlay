@@ -100,7 +100,7 @@ async function novoAssistenteAoAbrir(){
 	if (novo?.rotapje_janela == 'detalhe'){
 		await Promise.race([
 			aguardarCarregamento(),
-			await aguardarElemento('.texto-tarefa-processo')
+			aguardarElemento('.texto-tarefa-processo')
 		])
 		await suspender()
 		if (!document.querySelector('.texto-tarefa-processo') && !novo.rotapjeTentativa){

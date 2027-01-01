@@ -1277,7 +1277,7 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
     if (tipoSelecionado?.tipo == 'homologacaoAcordo'){
         let busca = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/acordos/?codigoAcordoJudicialTipo=A'})
         if (!busca.sucesso) return null
-        let idAcordo = busca?.dados?.[0].idAcordoJudicial || null
+        let idAcordo = busca?.dados?.[0]?.idAcordoJudicial || null
         console.log('%c[Rota PJE]%c idAcordo' + JSON.stringify(idAcordo), 'background:#ffb730;color:black', 'color:inherit')
         if (!idAcordo) return null
         let buscaDocHom = await requisicoesAssistente({requisicao: 'processo', id: idProc, complemento: '/acordos/id/' + idAcordo + '/documentohomologatorio'})
@@ -1292,7 +1292,8 @@ async function definirURLDoSlot(tipo, {ultimaOrigem = null, idProc, numProc, tip
         if (tipoSelecionado?.tipo == 'documento')       docs = busca?.dados.filter(d=> normalizar(d?.tipo).includes(normalizar(tipoDoc)) || normalizar(d?.titulo).includes(normalizar(tipoDoc)))
         if (tipoSelecionado?.tipo == 'nao_apreciados')  docs = busca?.dados.filter(d=> d?.documentoApreciavel)
         if (tipoSelecionado?.tipo == 'nao_apreciados')   return tipoSelecionado?.montarUrl({id: idProc, docs: docs})
-        if (selecao == 'recente')   return tipoSelecionado?.montarUrl({id: idProc, docs: [docs[0]]})
+        if (!docs.length) return null
+		if (selecao == 'recente')   return tipoSelecionado?.montarUrl({id: idProc, docs: [docs[0]]})
         if (selecao == 'antigo')    return tipoSelecionado?.montarUrl({id: idProc, docs: [docs[docs.length-1]]})
         if (selecao == 'ultimos5')  return tipoSelecionado?.montarUrl({id: idProc, docs: docs.slice(0,5)})
     }

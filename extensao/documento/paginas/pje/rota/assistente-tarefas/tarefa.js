@@ -95,7 +95,7 @@ async function tarefaAcoes(acao, parametros) {
                     movimento: ''
                 }
             ]
-            let tipo = tipos.find(d => !!d.movimento && movimento.includes(d.movimento)).tipo || 'Recurso Ordinário Trabalhista'
+            let tipo = tipos.find(d => !!d.movimento && movimento.includes(d.movimento))?.tipo || 'Recurso Ordinário Trabalhista'
             console.log('%c[Rota PJE]%c tipo' + JSON.stringify(tipo), 'background:#ffb730;color:black', 'color:inherit')
             await aguardarElemento('mat-select[placeholder="Classe judicial"] .mat-select-trigger')
             await preencherCampoComEscolhaDeOpcao('mat-select[placeholder="Classe judicial"] .mat-select-trigger', tipo)

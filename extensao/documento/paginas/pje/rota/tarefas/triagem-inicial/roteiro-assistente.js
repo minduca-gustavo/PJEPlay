@@ -603,7 +603,7 @@ ${formatarPartes(dadosTriagem?.partes)}`,
             return modelo
         }
         if (opcao == 'intimacao'){
-            let modelo = tiposAudienciaIntimacao?.[tipo] || 'SCBAU_TI_INI_ORD'
+            let modelo = tiposAudienciaIntimacao?.[tipo] || 'SCBAU_TI_NOT_INI'
             return modelo
         }
 

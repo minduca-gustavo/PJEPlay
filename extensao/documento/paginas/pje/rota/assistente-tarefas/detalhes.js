@@ -57,8 +57,8 @@ async function janelaDetalhesObedecer(dados){
 
 async function apreciarTodasAsPeticoes() {
     await Promise.all([
-        await aguardarElemento('#apreciarTodos'),
-        await aguardarCarregamento()
+        aguardarElemento('#apreciarTodos'),
+        aguardarCarregamento()
     ])
     if (!document.querySelector('[style*="khaki"]')) {
         rota_avisoObrigatorio('Não há petições para apreciar', 2)
@@ -159,6 +159,7 @@ async function triagem_inicial_dadosProntos(){
         rota_avisoObrigatorio('Esta funcionalidade só está disponível para processos que estão na CON1.', 4)
         await armazenar({rota_dadosTriagemInicial: 'Processo não está na CON1'})
         await armazenar({dadosProntos: true})
+        return
     }
     //let salas = await buscarSalas(processo?.orgaoJulgador?.id) || []
     //let salaJuizes = []
