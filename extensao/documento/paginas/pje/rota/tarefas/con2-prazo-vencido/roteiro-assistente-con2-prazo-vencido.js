@@ -165,6 +165,7 @@ ${formatarPartes(dados?.partes)}`,
     })
     let recursosPrimeiroGrau = documentosTimeline.filter(d => (normalizar(d?.tipo).includes('recurso') || normalizar(d?.titulo).includes('recurso')) && (['autor', 'reu', 'procurador', 'advogado'].some(c=> normalizar(d?.participacaoProcesso).includes(c))) && normalizar(d?.instancia).includes(normalizar('1º Grau')) && !normalizar(d?.tipo).includes('contrarraz') && !normalizar(d?.titulo).includes('contrarraz')) || []
     console.log('%c[Rota PJE]%c recursosUm' + JSON.stringify(recursosPrimeiroGrau), LOG.aviso, 'color:inherit', recursosPrimeiroGrau)
+    let dataPreparo = recursosPrimeiroGrau.find(d=> d.participacaoProcesso.includes('RÉU'))?.data || null
     let caixas = []
     for(let i = 0; i < recursosPrimeiroGrau.length; i++){
         let recurso = recursosPrimeiroGrau[i]
@@ -399,7 +400,7 @@ ${formatarPartes(dados?.partes)}`,
 Custas: ${custas}.
 Depósito: ${deposito}.
 Fiança: ${fianca}`
-            enviar('detalhe', 'inserirComentario', {descricao})
+            enviar('detalhe', 'inserirComentario', {descricao, salvar: true})
         }
     })
     let preparoIAAutomatico = CONFIGURACAO?.preparoIAAutomatico || false
@@ -476,8 +477,9 @@ Fiança: ${fianca}`
             await enviar('detalhe', 'apreciarTodasAsPeticoes', {observadorAcoes: 'apreciarTodasAsPeticoes'})
             await observador('apreciarTodasAsPeticoes')
             console.log('%c[Rota PJE]%c 400' + JSON.stringify(400), 'background:#ffb730;color:black', 'color:inherit')
+            let preparo = obterCamposCustasEDepositos()
             await armazenar({observadorAcoes: null})
-            await enviar('tarefa', 'remeterSegundoGrau', {idProc, numProc, parametro: {processados, observadorAcoes: 'remeterSegundoGrau'}})//comandar(['con2_prazo_vencido_devolverRemeter'], ['remeter'])
+            await enviar('tarefa', 'remeterSegundoGrau', {idProc, numProc, parametro: {processados, preparo, dataPreparo, observadorAcoes: 'remeterSegundoGrau'}})//comandar(['con2_prazo_vencido_devolverRemeter'], ['remeter'])
             await observador('remeterSegundoGrau')
         }
     })
@@ -564,6 +566,13 @@ Fiança: ${fianca}`
             return ''
         }
 
+    }
+
+    function obterCamposCustasEDepositos(){
+        let custas = document.getElementById('inputCustas')?.value || '0,00'
+        let deposito = document.getElementById('inputDeposito')?.value || '0,00'
+        let fianca = document.getElementById('inputFianca')?.value || '0,00'
+        return({custas, deposito, fianca})
     }
 
     async function processarRecursosSelecionados(caixas) {

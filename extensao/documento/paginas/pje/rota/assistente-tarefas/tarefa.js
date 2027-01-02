@@ -54,6 +54,8 @@ async function tarefaAcoes(acao, parametros) {
     async function remeterSegundoGrau(parametro) {
         let processados = parametro?.processados || []
         let observadorAcoes = parametro?.observadorAcoes || null
+        let {custas, deposito, fianca} = parametro?.preparo
+        let dataPreparo = parametro?.dataPreparo
         if (!processados.length){
             rota_avisoObrigatorio('Não há recursos processados para remeter. Verifique', 4)
             return
@@ -66,6 +68,15 @@ async function tarefaAcoes(acao, parametros) {
         await suspender()
 
         await resolverPolos(processados)
+
+        await cadastrarCustasEDeposito(custas, deposito, fianca, dataPreparo)
+
+        async function cadastrarCustasEDeposito(custas, deposito, fianca, dataPreparo) {
+            console.log('%c[Rota PJE]%c custas' + JSON.stringify(custas), LOG.info, 'color:inherit')
+            console.log('%c[Rota PJE]%c deposito' + JSON.stringify(deposito), LOG.info, 'color:inherit')
+            console.log('%c[Rota PJE]%c fianca' + JSON.stringify(fianca), LOG.aviso, 'color:inherit')
+            console.log('%c[Rota PJE]%c dataPreparo' + JSON.stringify(dataPreparo), LOG.aviso, 'color:inherit')
+        }
 
         async function escolherTipoDeRecurso(movimento){
             console.log('%c[Rota PJE]%c movimento' + JSON.stringify(movimento), 'background:#ffb730;color:black', 'color:inherit')
@@ -108,51 +119,57 @@ async function tarefaAcoes(acao, parametros) {
         }
 
         async function resolverPolos(processados) {
+            const ATIVO = 'pje-polo[polo="Polo Ativo"]'
+            const PASSIVO = 'pje-polo[polo="Polo Passivo"]'
             await aguardarElemento('button[id="duplicarPolos"]')
             await suspender()
-            let antes = contaPoloAtivo()
+
+            let partes = [...nomesDoPolo(ATIVO), ...nomesDoPolo(PASSIVO)]
+            let recorrentes = processados.map(p => parteNoTexto(p.titulo, partes))
+            if (recorrentes.includes(null)) {
+                rota_avisoObrigatorio('Não identifiquei o recorrente em um dos movimentos. Ajuste os polos manualmente.', 10)
+                return
+            }
+            recorrentes = [...new Set(recorrentes)]
+
+            let antes = nomesDoPolo(ATIVO).length
             clicar('button[id="duplicarPolos"]')
-            while(contaPoloAtivo() == antes){
-                await suspender()
+            while (nomesDoPolo(ATIVO).length == antes) await suspender()
+
+            for (let nome of nomesDoPolo(ATIVO).filter(n => !recorrentes.includes(n))) {
+                if (!await removerDoPolo(ATIVO, nome)) return
             }
-            while(contaPoloAtivo() > processados.length){
-                let antes = contaPoloAtivo()
-                let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
-                let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
-                let removerAtivo = ativos.find(d=> !processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
-                if (removerAtivo){
-                    let botoes = [...document.querySelectorAll('pje-polo[polo="Polo Ativo"] button')]
-                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerAtivo.textContent.trim())))
-                    clicar(botao)
-                }
-                while(contaPoloAtivo() == antes){
-                    await suspender()
-                }
-                await suspender()
-            }
-            if (processados.length == 1){
-                let antes = contaPoloAtivo(true)
-                let poloPassivo = document.querySelector('pje-polo[polo="Polo Passivo"]')
-                let passivos = [...poloPassivo.querySelectorAll('.nome-parte')]
-                let removerPassivo = passivos.find(d=> processados.some(p=> normalizar(p.titulo).trim().includes(normalizar(d.textContent).trim())))
-                console.log('%c[Rota PJE]%c removerPassivo' + JSON.stringify(removerPassivo), LOG.aviso, 'color:inherit')
-                if (removerPassivo){
-                    let botoes = [...document.querySelectorAll('pje-polo[polo="Polo Passivo"] button')]
-                    let botao = botoes.find(d=> normalizar(d.ariaLabel).includes(normalizar(removerPassivo.textContent.trim())))
-                    clicar(botao)
-                }
-                while(contaPoloAtivo(true) == antes){
-                    await suspender()
-                }
-                await suspender()
+            
+            if (recorrentes.length == 1 && nomesDoPolo(PASSIVO).includes(recorrentes[0])) {
+                await removerDoPolo(PASSIVO, recorrentes[0])
             }
 
-            function contaPoloAtivo(passivo = false){
-                let poloAtivo = document.querySelector('pje-polo[polo="Polo Ativo"]')
-                if (passivo) poloAtivo = document.querySelector('pje-polo[polo="Polo Passivo"]')
-                let ativos = [...poloAtivo.querySelectorAll('.nome-parte')]
-                return ativos.length
+            function limpar(texto) {
+                return normalizar(texto).replace(/[^a-z0-9]+/g, ' ').trim()
+            }
+            function nomesDoPolo(polo) {
+                return [...document.querySelectorAll(polo + ' .nome-parte')].map(d => limpar(d.textContent))
+            }
+            
+            function parteNoTexto(texto, nomes) {
+                let alvo = ' ' + limpar(texto) + ' '
+                return nomes
+                    .filter(n => n && alvo.includes(' ' + n + ' '))
+                    .sort((a, b) => b.length - a.length)[0] || null
+            }
+            async function removerDoPolo(polo, nome) {
+                let nomes = nomesDoPolo(polo)
+                let botao = [...document.querySelectorAll(polo + ' button')]
+                    .find(b => parteNoTexto(b.ariaLabel, nomes) == nome)
+                if (botao) clicar(botao)
+                for (let i = 0; botao && i < 15; i++) {
+                    await suspender()
+                    if (nomesDoPolo(polo).length < nomes.length) return true
+                }
+                rota_avisoObrigatorio('Não consegui remover uma parte do polo. Ajuste os polos manualmente.', 10)
+                return false
             }
         }
+
     }
 }

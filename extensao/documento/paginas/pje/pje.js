@@ -211,9 +211,6 @@ async function mutacaoGigs(){
 
 function rota_iniciarRetomadas(){
 
-	// botao/janelas.js — fluxo persistido antes do reload por troca de OJ
-	rota_fluxo_retomar()
-
 	// nucleo/movimentar.js — destino pendente de movimentação
 	rota_movimentar_retomar()
 
